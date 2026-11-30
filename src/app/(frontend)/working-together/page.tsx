@@ -79,7 +79,7 @@ function EngagementExamples({ examples }: { examples: EngagementExample[] }) {
           Examples
         </h3>
       </div>
-      <HScrollContainer className="-mx-5 mt-5 tablet:-mx-10 desktop:hidden" maskOnMobile={false}>
+      <HScrollContainer className="-mx-5 mt-5 tablet:-mx-10 desktop:hidden [&>div]:overflow-y-hidden" maskOnMobile={false}>
         <div className="pl-5 tablet:grid tablet:min-w-full tablet:grid-cols-12 tablet:gap-14 tablet:px-10">
           <div className="flex w-max items-stretch gap-4 pr-5 tablet:col-span-10 tablet:col-start-3 tablet:gap-5 tablet:pr-10">
             {examples.map((example) => (
@@ -133,7 +133,7 @@ export default async function WorkingTogetherPage() {
     <div className="engagement-models-page bg-background text-text-strong">
       <section
         id="engagements"
-        className="flex min-h-[calc(100vh-94px)] flex-col scroll-mt-6 px-5 py-20 tablet:min-h-[calc(100vh-114px)] tablet:px-10 tablet:py-28"
+        className="flex min-h-[calc(100vh-94px)] flex-col scroll-mt-6 px-5 pb-5 pt-20 tablet:min-h-[calc(100vh-114px)] tablet:px-10 tablet:pb-10 tablet:pt-28"
       >
         <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-12 tablet:gap-14">
           <div className="flex flex-col gap-6 tablet:gap-8">
@@ -161,7 +161,7 @@ export default async function WorkingTogetherPage() {
                       {engagement.availability}
                     </span>
                   </div>
-                  <div className="flex flex-1 flex-col gap-3">
+                  <div className="flex flex-1 flex-col gap-3 pb-15 tablet:pb-18">
                     <h2 id={`${engagement.slug}-summary`} className="text-balance text-h4 desktop:text-h3">
                       {engagement.name}
                     </h2>

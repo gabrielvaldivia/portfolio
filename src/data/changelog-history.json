@@ -1,6 +1,11 @@
 {
-  "throughCommit": "c7fe163fa5fdea7da7cb0f28e64c6b630bb80371",
+  "throughCommit": "4c048637d0317b19c26186d29427491a5d09348b",
   "commits": [
+    {
+      "hash": "4c048637d0317b19c26186d29427491a5d09348b",
+      "date": "2026-11-30",
+      "subject": "Skip working-together email capture for owner visits"
+    },
     {
       "hash": "c7fe163fa5fdea7da7cb0f28e64c6b630bb80371",
       "date": "2026-11-24",
