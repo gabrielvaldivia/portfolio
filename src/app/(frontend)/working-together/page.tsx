@@ -10,57 +10,8 @@ import { HScrollContainer } from '@/components/HScrollContainer'
 import { ProjectCard } from '@/components/ProjectCard'
 import { cn } from '@/lib/cn'
 import { ENGAGEMENT_ACCESS_COOKIE, hasEngagementAccess } from '@/lib/engagementAccess'
-import { getProjects } from '@/lib/queries'
+import { getWorkingTogether } from '@/lib/workingTogether'
 import type { ResponsiveImageMedia } from '@/lib/responsiveImage'
-
-const engagements = [
-  {
-    number: '01',
-    slug: 'design-partner',
-    name: 'Design Partner',
-    price: '$10,000',
-    cadence: '/ week',
-    availability: '1 available',
-    summary:
-      'Work directly with me as a creative partner to shape your product, brand, and user experience, with close collaboration from day one.',
-    description:
-      'I become a thought partner to the founders, bringing years of 0–1 product experience into shaping the product, its brand, and its user experience. Best for early-stage teams facing consequential decisions who want a close, ongoing creative partnership.',
-    terms: 'Billed every two weeks. Cash/equity negotiable.',
-    steps: [
-      'I embed with your team and we collaborate to define goals and deliverables each week. No scope is too large.',
-      'Available for Zoom or in-person check-ins on Tuesdays and Thursdays. Heads-down design time the rest of the week.',
-      'Once we reach product market fit (typically after 9–12 months) I help hire and onboard your in-house design team.',
-    ],
-    examples: [
-      { slug: 'dex', name: 'Dex' },
-      { slug: 'workmate', name: 'Workmate' },
-      { slug: 'twinsi', name: 'Twinsi' },
-    ],
-  },
-  {
-    number: '02',
-    slug: 'designer-in-residence',
-    name: 'Designer in Residence',
-    price: '$5,000',
-    cadence: '/ week',
-    availability: '2 available',
-    summary:
-      'A designer from my team embeds with yours to own execution, with design direction and hands-on guidance from me.',
-    description:
-      'A designer from my team takes ownership of a well-defined problem and carries it through execution. Every designer has been trained by me in the intricacies of 0–1 work and consistently meets my quality bar. There’s less back-and-forth in this model and more focused, independent delivery.',
-    terms: 'Billed every two weeks. Three-month minimum.',
-    steps: [
-      'A Designer in Residence embeds with your team by joining your Slack and attending weekly meetings.',
-      'I act as a design manager—providing direction, feedback, and coaching throughout the week.',
-      'The Designer in Residence and I host weekly reviews to share progress and align on the next priorities.',
-    ],
-    examples: [
-      { slug: 'sensible', name: 'Sensible' },
-      { slug: 'supper', name: 'Supper' },
-      { slug: 'ora', name: 'ORA' },
-    ],
-  },
-] as const
 
 type EngagementExample = {
   featuredImage?: ResponsiveImageMedia
@@ -119,15 +70,8 @@ export default async function WorkingTogetherPage() {
     )
   }
 
-  const exampleSlugs = new Set<string>(
-    engagements.flatMap((engagement) => engagement.examples.map((example) => example.slug)),
-  )
-  const { docs: projects } = await getProjects({ includeHidden: true, slugs: [...exampleSlugs] })
-  const projectsBySlug = new Map(
-    projects
-      .filter((project) => exampleSlugs.has(project.slug))
-      .map((project) => [project.slug, project]),
-  )
+  const content = await getWorkingTogether()
+  const { engagements } = content
 
   return (
     <div className="engagement-models-page bg-background text-text-strong">
@@ -138,11 +82,10 @@ export default async function WorkingTogetherPage() {
         <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-12 tablet:gap-14">
           <div className="flex flex-col gap-6 tablet:gap-8">
             <h1 className="text-balance">
-              Working together
+              {content.title}
             </h1>
             <p className="max-w-xl text-pretty text-body-large">
-              Two engagement models, each shaped for a different kind of 0–1 challenge. The details
-              below outline how each engagement is structured.
+              {content.introduction}
             </p>
           </div>
           <div className="mt-auto">
@@ -224,21 +167,7 @@ export default async function WorkingTogetherPage() {
                 </div>
 
                 <div className="order-3 min-w-0 tablet:col-span-12 tablet:col-start-1 desktop:col-span-10 desktop:col-start-3">
-                  <EngagementExamples
-                    examples={engagement.examples.flatMap((example) => {
-                      const project = projectsBySlug.get(example.slug)
-                      if (!project) return []
-
-                      return [{
-                        featuredImage: typeof project.featuredImage === 'object'
-                          ? project.featuredImage as ResponsiveImageMedia
-                          : undefined,
-                        slug: example.slug,
-                        subtitle: project.subtitle || undefined,
-                        title: project.title || example.name,
-                      }]
-                    })}
-                  />
+                  <EngagementExamples examples={engagement.examples} />
                 </div>
 
                 <div className="order-4 flex flex-col gap-5 tablet:col-span-8 tablet:col-start-3 desktop:col-span-10 desktop:col-start-3">
@@ -268,7 +197,7 @@ export default async function WorkingTogetherPage() {
       >
         <div className="mx-auto flex max-w-[1600px] flex-col items-center gap-10 tablet:gap-12 desktop:gap-16">
           <h2 className="contact-prompt max-w-4xl text-center font-normal text-balance">
-            Building something new? Let&apos;s talk.
+            {content.contactHeading}
           </h2>
           <div className="w-full max-w-[720px] rounded-[20px] bg-background-alt p-6 tablet:rounded-[30px] tablet:p-8 desktop:rounded-[40px] desktop:p-10">
             <ContactForm email="gabe@valdivia.works" />

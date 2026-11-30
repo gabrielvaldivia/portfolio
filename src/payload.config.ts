@@ -22,6 +22,7 @@ import { NoteSubscribers } from './collections/NoteSubscribers'
 
 import { SiteSettings } from './globals/SiteSettings'
 import { Timeline } from './globals/Timeline'
+import { WorkingTogether } from './globals/WorkingTogether'
 import { getPayloadSecret } from './lib/payloadSecret'
 import { withContentRevalidation, withGlobalRevalidation } from './lib/contentRevalidation'
 import { withCmsUserAccess, withGlobalCmsUserAccess } from './lib/cmsAccess'
@@ -174,7 +175,7 @@ export default buildConfig({
     },
   },
   collections: [Pages, Notes, NoteSubscribers, Projects, SideProjects, Clients, People, Services, Conversations, Photos, Users, Media].map((collection) => withContentRevalidation(withCmsUserAccess(collection))),
-  globals: [SiteSettings, Timeline].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
+  globals: [SiteSettings, Timeline, WorkingTogether].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
   editor: lexicalEditor(),
   secret: getPayloadSecret(),
   cors: {

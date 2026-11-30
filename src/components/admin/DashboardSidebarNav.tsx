@@ -92,6 +92,15 @@ export function DashboardSidebarNav({ payload, permissions }: ServerProps) {
     })
   }
 
+  if (canReadGlobal(permissions, 'working-together')) {
+    siteItems.push({
+      href: formatAdminURL({ adminRoute, path: '/globals/working-together' }),
+      icon: 'services',
+      id: 'working-together',
+      label: 'Working together',
+    })
+  }
+
   const readableItems = (collections: CollectionNavItem[]) =>
     collections
       .filter((item) => canReadCollection(permissions, item.slug))
