@@ -1,8 +1,8 @@
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
 
-/** Older note uploads share the Photos collection; keep them out of public galleries. */
-export async function findGalleryPhotos(payload: Pick<Payload, 'find' | 'db'>) {
+/** Older note uploads share Photos; exclude them from both the admin and public galleries. */
+export async function getGalleryPhotoFilter(payload: Pick<Payload, 'db'>): Promise<Where | null> {
   // Include both saved content and the latest autosave: an unpublished edit may
   // contain a new image, or may have removed one that is still in the live note.
   // Extract just upload IDs in Postgres instead of transferring every note body.
@@ -25,11 +25,16 @@ export async function findGalleryPhotos(payload: Pick<Payload, 'find' | 'db'>) {
     if (typeof id === 'number' || typeof id === 'string') notePhotoIDs.add(id)
   }
 
+  return notePhotoIDs.size ? { id: { not_in: [...notePhotoIDs] } } : null
+}
+
+export async function findGalleryPhotos(payload: Pick<Payload, 'find' | 'db'>) {
+  const where = await getGalleryPhotoFilter(payload)
   return payload.find({
     collection: 'photos',
     limit: 500,
     depth: 0,
     sort: '-captureDate',
-    ...(notePhotoIDs.size ? { where: { id: { not_in: [...notePhotoIDs] } } } : {}),
+    ...(where ? { where } : {}),
   })
 }

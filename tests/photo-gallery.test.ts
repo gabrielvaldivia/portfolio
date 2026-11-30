@@ -4,6 +4,7 @@ import type { Payload } from 'payload'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { findGalleryPhotos } from '../src/lib/photoGallery'
+import { Photos } from '../src/collections/Photos'
 
 const upload = (value: unknown, relationTo = 'photos') => ({ type: 'upload', relationTo, value })
 const body = (...children: unknown[]) => ({ root: { type: 'root', children } })
@@ -60,4 +61,25 @@ test('obsolete autosaves do not hide unrelated gallery images', async () => {
   await client.query('INSERT INTO _notes_v VALUES ($1::jsonb, false)', [JSON.stringify(body(upload(42)))])
   await findGalleryPhotos(payload)
   assert.deepEqual(calls[0].where.id.not_in, [41])
+})
+
+test('the admin Photos list excludes the same saved and draft note images as the public gallery', async () => {
+  const { payload, calls } = await fixture(
+    [body(upload(39), upload(42, 'media'))],
+    [body(upload({ id: 40 }))],
+  )
+  const baseFilter = Photos.admin?.baseFilter
+  assert.ok(baseFilter)
+  const where = await baseFilter({ req: { payload }, limit: 500, page: 1, sort: '-createdAt' } as never)
+  assert.deepEqual(where, { id: { not_in: [39, 40] } })
+
+  await findGalleryPhotos(payload)
+  assert.deepEqual(where, calls[0].where)
+})
+
+test('the admin Photos list stays unfiltered when no notes use gallery uploads', async () => {
+  const { payload } = await fixture([body(upload(39, 'media'))], [])
+  const baseFilter = Photos.admin?.baseFilter
+  assert.ok(baseFilter)
+  assert.equal(await baseFilter({ req: { payload }, limit: 500, page: 1, sort: '-createdAt' } as never), null)
 })

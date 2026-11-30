@@ -1,6 +1,11 @@
 {
-  "throughCommit": "b4af37d73374ef86e96c4d42c843407104822212",
+  "throughCommit": "35faa01357544c65a9d73458fe60316e1db53b55",
   "commits": [
+    {
+      "hash": "35faa01357544c65a9d73458fe60316e1db53b55",
+      "date": "2026-11-30",
+      "subject": "Update Designer in Residence pricing to $5,000 per week"
+    },
     {
       "hash": "b4af37d73374ef86e96c4d42c843407104822212",
       "date": "2026-11-30",

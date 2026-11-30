@@ -2,6 +2,7 @@ import { createPhotoRenditions } from '../lib/photoRenditions'
 import type { CollectionConfig } from 'payload'
 import { extractPhotoExif, type ExtractedPhotoExif } from '../lib/photoExif'
 import { normalizeCloudUploadBuffers } from '../lib/payloadUploadBuffers'
+import { getGalleryPhotoFilter } from '../lib/photoGallery'
 
 function slugifyFilename(filename: string): string {
   return filename
@@ -61,6 +62,7 @@ export const Photos: CollectionConfig = {
     read: () => true,
   },
   admin: {
+    baseFilter: ({ req }) => getGalleryPhotoFilter(req.payload),
     components: {
       beforeListTable: ['./components/admin/PhotosListActions#PhotosListUploadStatus'],
       edit: {
