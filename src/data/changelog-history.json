@@ -1,6 +1,11 @@
 {
-  "throughCommit": "4c048637d0317b19c26186d29427491a5d09348b",
+  "throughCommit": "b4af37d73374ef86e96c4d42c843407104822212",
   "commits": [
+    {
+      "hash": "b4af37d73374ef86e96c4d42c843407104822212",
+      "date": "2026-11-30",
+      "subject": "Balance engagement card spacing and constrain example scrolling"
+    },
     {
       "hash": "4c048637d0317b19c26186d29427491a5d09348b",
       "date": "2026-11-30",

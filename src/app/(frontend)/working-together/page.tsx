@@ -41,7 +41,7 @@ const engagements = [
     number: '02',
     slug: 'designer-in-residence',
     name: 'Designer in Residence',
-    price: '$4,000',
+    price: '$5,000',
     cadence: '/ week',
     availability: '2 available',
     summary:
