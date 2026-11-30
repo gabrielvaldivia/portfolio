@@ -21,12 +21,15 @@ process.env.PAYLOAD_SECRET = 'engagement-access-test-secret'
 process.env.RESEND_API_KEY = 're_test_only'
 const { getPayload } = await import('../src/lib/payload')
 const { POST: handlePost } = await import('../src/app/api/engagement-models/access/route')
-async function POST(request: NextRequest) {
+async function POST(request: NextRequest, expectNotification = true) {
   // Run the actual cache invalidation in the request context supplied by Next.
   const store = { route: '/api/engagement-models/access', incrementalCache: {} } as any
   const response = await workAsyncStorage.run(store, () => handlePost(request))
   if (response.status === 200 && !request.cookies.has(ENGAGEMENT_ACCESS_COOKIE)) {
-    assert.ok(store.pendingRevalidatedTags?.some((entry: { tag: string }) => entry.tag === 'background-work'))
+    assert.equal(
+      Boolean(store.pendingRevalidatedTags?.some((entry: { tag: string }) => entry.tag === 'background-work')),
+      expectNotification,
+    )
   }
   return response
 }
@@ -136,6 +139,27 @@ test('existing access neither sends another notification nor consumes the rate l
   assert.equal(storage.mock.callCount(), 0)
   assert.equal(send.mock.callCount(), 0)
   assert.equal(response.headers.has('set-cookie'), false)
+})
+
+test('the owner gets access without storing their email, sending notifications, or consuming the rate limit', async () => {
+  const storage = mock.method(payload.db.drizzle, 'execute', async () => { throw new Error('Storage unavailable') })
+  const send = mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected email request') })
+
+  for (const email of ['gabe@valdivia.works', ' Gabe@Valdivia.Works ']) {
+    const response = await POST(request({ email }), false)
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { ok: true })
+    const cookie = response.headers.get('set-cookie')!
+    assert.equal(hasEngagementAccess(cookie.split(';')[0].split('=')[1]), true)
+    assert.equal(cookie.includes('gabe'), false)
+    assert.match(cookie, /HttpOnly/i)
+    assert.match(cookie, /SameSite=lax/i)
+    assert.match(cookie, /Max-Age=86400/i)
+    assert.equal(response.headers.get('cache-control'), 'private, no-store')
+  }
+
+  assert.equal(storage.mock.callCount(), 0)
+  assert.equal(send.mock.callCount(), 0)
 })
 
 test('rate limiting blocks email and access with a retry time', async () => {

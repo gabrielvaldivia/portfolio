@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-11-30",
+  "title": "Direct access for owner visits",
+  "changes": [
+   "Working together now lets Gabriel open the page with his own email without saving it to the visitor list or sending a notification."
+  ]
+ },
+ {
   "date": "2026-11-24",
   "title": "Case studies get a sidebar on big screens",
   "changes": [
