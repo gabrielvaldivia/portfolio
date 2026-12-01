@@ -1,6 +1,11 @@
 {
-  "throughCommit": "197eaca70cb5dacf939500dd8b5658fee1aea01a",
+  "throughCommit": "f2f3adec8c1bbe2c68c2644f674848f160911254",
   "commits": [
+    {
+      "hash": "f2f3adec8c1bbe2c68c2644f674848f160911254",
+      "date": "2026-12-01",
+      "subject": "Toggle note dates between absolute and relative time"
+    },
     {
       "hash": "197eaca70cb5dacf939500dd8b5658fee1aea01a",
       "date": "2026-12-01",
