@@ -27,9 +27,69 @@ function measureRow(row: Element) {
   return { slots, gap: parseFloat(getComputedStyle(track).columnGap) || 0 }
 }
 
+type Rows = [LikedWorkMarqueeItem[], LikedWorkMarqueeItem[]]
+
+function isRows(value: unknown): value is Rows {
+  return Array.isArray(value) && value.length === 2 && value.every(Array.isArray)
+}
+
+/**
+ * The page ships the first cards of each row; fetch the rest when the browser is idle.
+ * Changing a row's items restarts its motion, so swap only while the marquee is off screen.
+ */
+function useFullRows(initialRows: Rows, fullRowsUrl: string | undefined, containerRef: React.RefObject<HTMLDivElement | null>) {
+  const [rows, setRows] = useState(initialRows)
+
+  useEffect(() => {
+    setRows(initialRows)
+    const container = containerRef.current
+    if (!fullRowsUrl || !container) return
+
+    const controller = new AbortController()
+    let pending: Rows | null = null
+    let visible = false
+    const swap = () => {
+      if (!pending || visible) return
+      setRows(pending)
+      pending = null
+      observer.disconnect()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      swap()
+    })
+    observer.observe(container)
+
+    const load = () => {
+      fetch(fullRowsUrl, { signal: controller.signal })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (!isRows(data?.rows)) return
+          pending = data.rows
+          swap()
+        })
+        // The first cards still loop on their own, so a failed fetch only means fewer cards.
+        .catch(() => {})
+    }
+    // Safari has no requestIdleCallback.
+    const canIdle = typeof window.requestIdleCallback === 'function'
+    const idle = canIdle ? window.requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 1500)
+
+    return () => {
+      controller.abort()
+      observer.disconnect()
+      if (canIdle) window.cancelIdleCallback(idle as number)
+      else clearTimeout(idle)
+    }
+  }, [initialRows, fullRowsUrl, containerRef])
+
+  return rows
+}
+
 /** Two marquees moving in opposite directions; a clicked card expands across both rows. */
-export function LikedWorkMarqueeRows({ rows }: { rows: [LikedWorkMarqueeItem[], LikedWorkMarqueeItem[]] }) {
+export function LikedWorkMarqueeRows({ rows: initialRows, fullRowsUrl }: { rows: Rows; fullRowsUrl?: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const rows = useFullRows(initialRows, fullRowsUrl, containerRef)
   const [expansion, setExpansion] = useState<Expansion | null>(null)
   const collapse = useCallback(() => setExpansion(null), [])
 

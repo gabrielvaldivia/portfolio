@@ -29,3 +29,14 @@ test('never repeats or drops items, even when one project is all that is left', 
   const [top, bottom] = splitIntoAlternatingRows(items, project)
   assert.deepEqual([...top, ...bottom].sort(), [...items].sort())
 })
+
+test('the homepage ships the start of each marquee row and fetches the rest', async () => {
+  const { getInitialLikedWorkRows, INITIAL_LIKED_WORK_PER_ROW } = await import('../src/lib/likedWorkMarquee')
+  const row = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => ({ id: `${prefix}${index}` }))
+  const full = [row('a', 85), row('b', 3)] as any
+  const initial = getInitialLikedWorkRows(full)
+  // The fetched rows extend these cards, so swapping them in keeps the same opening cards.
+  assert.deepEqual(initial[0], full[0].slice(0, INITIAL_LIKED_WORK_PER_ROW))
+  assert.deepEqual(initial[1], full[1])
+  assert.ok(INITIAL_LIKED_WORK_PER_ROW >= 12, 'a 2560px screen shows up to 12 cards per row')
+})

@@ -6,16 +6,15 @@ import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
 import { normalizeSocialLink } from '@/lib/socialLinks'
-import { slimResponsiveImage, slimResponsiveImageSizes } from '@/lib/responsiveImage'
+import { slimResponsiveImage } from '@/lib/responsiveImage'
 import { ContactForm } from '@/components/ContactForm'
 import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
 import { HomeHeroHeading } from '@/components/HomeHeroHeading'
 import { HomeHeroProjects } from '@/components/HomeHeroProjects'
 import { normalizeHeroPills } from '@/lib/heroProjectPills'
 import { resolveHeroTestimonial } from '@/lib/heroTestimonial'
-import type { LikedWorkMarqueeItem } from '@/components/LikedWorkMarquee'
 import { LikedWorkMarqueeRows } from '@/components/LikedWorkMarqueeRows'
-import { splitIntoAlternatingRows } from '@/lib/likedWorkRows'
+import { buildLikedWorkMarqueeItems, getInitialLikedWorkRows, splitLikedWorkRows } from '@/lib/likedWorkMarquee'
 import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { buildPageMetadata } from '@/lib/pageMetadata'
 import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
@@ -221,88 +220,6 @@ function resolveHeroProjects(slides: any[], projects: any[]) {
   })
 }
 
-/** Most-liked first, alternating rows, with each project's cards kept apart. */
-function splitLikedWorkRows(items: LikedWorkMarqueeItem[]): [LikedWorkMarqueeItem[], LikedWorkMarqueeItem[]] {
-  // Cards from one project share a page, so the path without its module hash identifies the project.
-  return splitIntoAlternatingRows(items, (item) => item.href.split('#')[0])
-}
-
-function buildLikedWorkMarqueeItems(items: any[]): LikedWorkMarqueeItem[] {
-  return items.flatMap((item, index) => {
-    const target = item?.target
-    const thumbnail = target?.thumbnail
-    const type = thumbnail?.type
-    const url = typeof thumbnail?.url === 'string' ? thumbnail.url : ''
-    const href = typeof target?.href === 'string' ? target.href : ''
-    const likeCount = Math.max(0, Math.trunc(Number(item.likeCount) || 0))
-
-    if (
-      (type !== 'image' && type !== 'video')
-      || !url
-      || !href
-      || href === '#'
-      || likeCount < 1
-      || href.startsWith('/photos/')
-    ) return []
-
-    const frame = thumbnail.frame?.url && thumbnail.frame?.aspectRatio
-      ? {
-          id: String(thumbnail.frame.id || 'frame'),
-          url: String(thumbnail.frame.url),
-          aspectRatio: String(thumbnail.frame.aspectRatio),
-          screen: thumbnail.frame.screen || {},
-        }
-      : undefined
-    const width = Number(thumbnail.width)
-    const height = Number(thumbnail.height)
-    const numericMediaAspectRatio = width > 0 && height > 0 ? width / height : 4 / 3
-    const isBrowserModule = target?.block?.blockType === 'browser'
-    const isSquareFrame = frame?.id.startsWith('iphone') === true || frame?.id === 'dc1'
-    const cropTallImage = type === 'image' && !frame && numericMediaAspectRatio < 1
-    const mediaAspectRatio = width > 0 && height > 0 ? `${width} / ${height}` : '4 / 3'
-    const isWebsiteCard = Boolean(thumbnail.imageBorder && thumbnail.padding)
-    const aspectRatio = isSquareFrame
-      ? '1 / 1'
-      : isBrowserModule || isWebsiteCard
-      ? '4 / 3'
-      : cropTallImage
-        ? '1 / 1'
-        : frame?.aspectRatio || mediaAspectRatio
-
-    return [{
-      id: String(item.id || item.targetId || index),
-      href,
-      // The project name alone; the module caption stays in the thumbnail's alt text.
-      title: String(target.sourceTitle || target.label || 'Work'),
-      likeCount,
-      aspectRatio,
-      thumbnail: {
-        type,
-        url,
-        alt: String(thumbnail.alt || target.label || target.sourceTitle || ''),
-        width: width > 0 ? width : undefined,
-        height: height > 0 ? height : undefined,
-        sizes: slimResponsiveImageSizes(thumbnail.sizes),
-        fit: thumbnail.fit === 'contain' ? 'contain' as const : 'cover' as const,
-        padding: typeof thumbnail.padding === 'string' ? thumbnail.padding : undefined,
-        backgroundColor: typeof thumbnail.backgroundColor === 'string'
-          ? thumbnail.backgroundColor
-          : undefined,
-        imageBorder: Boolean(thumbnail.imageBorder),
-        rounded: Boolean(thumbnail.rounded),
-        cropFromTop: cropTallImage,
-        browser: isBrowserModule
-          ? {
-              address: typeof target.block?.address === 'string'
-                ? target.block.address
-                : undefined,
-            }
-          : undefined,
-        frame,
-      },
-    }]
-  })
-}
 
 function SectionWithTitle({
   title,
@@ -380,7 +297,10 @@ export default async function HomePage() {
   ))?.testimonials || []
   const faqItems = getFAQItemsFromSections(sections)
   const likedWorkItems = buildLikedWorkMarqueeItems(likedWorkResult as any[])
-  const likedWorkRows = splitLikedWorkRows(likedWorkItems)
+  const allLikedWorkRows = splitLikedWorkRows(likedWorkItems)
+  // The rest of the cards load from /api/liked-work after the page appears.
+  const likedWorkRows = getInitialLikedWorkRows(allLikedWorkRows)
+  const hasMoreLikedWork = likedWorkRows.some((row, index) => row.length < allLikedWorkRows[index].length)
   const suggestedQuestions = (askedQuestions as { normalized: string; question: string }[])
     .map(({ normalized, question }) => {
       const authored = faqItems.find((item) => normalizeAskedQuestion(item.question) === normalized)
@@ -593,7 +513,7 @@ export default async function HomePage() {
               </div>
             </HomeContainer>
             <div className="home-work-marquee mt-10 tablet:mt-12 desktop:mt-16">
-              <LikedWorkMarqueeRows rows={likedWorkRows} />
+              <LikedWorkMarqueeRows rows={likedWorkRows} fullRowsUrl={hasMoreLikedWork ? '/api/liked-work' : undefined} />
             </div>
           </section>
         )
