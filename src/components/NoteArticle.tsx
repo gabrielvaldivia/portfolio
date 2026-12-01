@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Container } from './Container'
+import { NoteDate } from './NoteDate'
 import { PayloadImage } from './PayloadImage'
 import { RichText } from './RichText'
 
@@ -35,7 +36,11 @@ export function NoteArticle({ note, bodyContent, children }: {
         <div className="mx-auto max-w-[760px]">
           <header className="flex flex-col gap-4 pb-12 text-left tablet:pt-20 tablet:pb-16 tablet:text-center desktop:pt-25 desktop:pb-20">
             <h1 className="note-page-title">{note.title || 'Untitled note'}</h1>
-            {noteDate ? <p className="text-[16px] text-text-muted tablet:text-[18px]">{noteDate}</p> : null}
+            {noteDate ? (
+              <p className="text-[16px] text-text-muted tablet:text-[18px]">
+                <NoteDate key={date.toISOString()} dateTime={date.toISOString()} label={noteDate} />
+              </p>
+            ) : null}
           </header>
         </div>
 

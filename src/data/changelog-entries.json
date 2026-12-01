@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-01",
-  "title": "A lighter homepage that Bing hears about fast",
+  "title": "A lighter homepage and flexible note dates",
   "changes": [
-   "The homepage HTML is about half its old size: the liked-work marquee ships its first cards with the page and loads the rest in the background, swapping them in while off screen. Published edits now reach Bing and other IndexNow search engines right away."
+   "The homepage HTML is about half its old size, with more Work cards loading in the background. Published edits reach Bing and other IndexNow search engines right away. Click a note’s date to switch between its calendar date and relative time, like “5 months ago.”"
   ]
  },
  {

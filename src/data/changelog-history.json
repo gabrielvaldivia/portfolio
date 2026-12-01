@@ -1,6 +1,11 @@
 {
-  "throughCommit": "2c54259317ba7cdd0b05efc2e524beac644be8c8",
+  "throughCommit": "197eaca70cb5dacf939500dd8b5658fee1aea01a",
   "commits": [
+    {
+      "hash": "197eaca70cb5dacf939500dd8b5658fee1aea01a",
+      "date": "2026-12-01",
+      "subject": "Notify Bing through IndexNow when published content changes"
+    },
     {
       "hash": "2c54259317ba7cdd0b05efc2e524beac644be8c8",
       "date": "2026-12-01",
