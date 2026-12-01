@@ -1,5 +1,6 @@
 import type { CollectionConfig, GlobalConfig, PayloadRequest } from 'payload'
 import { BACKGROUND_WORK_CACHE_TAG, PUBLIC_CONTENT_CACHE_TAGS } from './contentCacheTags'
+import { indexNowPaths, notifyIndexNow } from './indexNow'
 
 const publicCollections = new Set([
   'pages', 'notes', 'projects', 'side-projects', 'clients', 'people',
@@ -86,6 +87,11 @@ export function withContentRevalidation(
             }
           }
           await schedule(req, collection.slug === 'notes' ? noteContent : publicContent)
+          // Tell Bing about the page itself, and about the old address when a slug or visibility changed.
+          await notifyIndexNow([
+            ...indexNowPaths(collection.slug, doc),
+            ...(previousDoc ? indexNowPaths(collection.slug, previousDoc) : []),
+          ])
           return doc
         },
       ],

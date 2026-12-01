@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-01",
-  "title": "A lighter homepage",
+  "title": "A lighter homepage that Bing hears about fast",
   "changes": [
-   "The homepage HTML is about half its old size: the liked-work marquee ships its first cards with the page and loads the rest in the background, swapping them in while it's off screen so it never jumps."
+   "The homepage HTML is about half its old size: the liked-work marquee ships its first cards with the page and loads the rest in the background, swapping them in while off screen. Published edits now reach Bing and other IndexNow search engines right away."
   ]
  },
  {
