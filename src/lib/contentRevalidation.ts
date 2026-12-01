@@ -6,6 +6,9 @@ const publicCollections = new Set([
   'services', 'photos', 'media',
 ])
 
+/** The implicit tag Next.js gives every page under the root layout; revalidatePath('/', 'layout') expires it. */
+export const ALL_PAGES_CACHE_TAG = '_N_T_/layout'
+
 type RevalidationOptions = { tags: readonly string[]; pages: boolean }
 const scheduledRequests = new WeakMap<PayloadRequest, { tags: Set<string>; pages: boolean }>()
 type ScheduleRevalidation = (req: PayloadRequest, options: RevalidationOptions) => void | Promise<void>
@@ -26,12 +29,15 @@ async function scheduleContentRevalidation(req: PayloadRequest, options: Revalid
   const { after } = await import('next/server')
   try {
     after(async () => {
-      const { revalidatePath, revalidateTag } = await import('next/cache')
+      const { revalidateTag } = await import('next/cache')
+      // Data expires at once, so a page refresh never rebuilds from stale settings or content.
       for (const tag of pending.tags) {
         revalidateTag(tag, { expire: 0 })
       }
       // CMS relationships can appear on several pages. Invalidate on edits, not visits.
-      if (pending.pages) revalidatePath('/', 'layout')
+      // Unlike revalidatePath('/', 'layout'), which blocks the next visitor on a full
+      // render, this serves the cached page while the fresh one renders in the background.
+      if (pending.pages) revalidateTag(ALL_PAGES_CACHE_TAG, 'max')
     })
     scheduledRequests.set(req, pending)
   } catch (error) {

@@ -6,6 +6,7 @@ import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
 import { normalizeSocialLink } from '@/lib/socialLinks'
+import { slimResponsiveImage, slimResponsiveImageSizes } from '@/lib/responsiveImage'
 import { ContactForm } from '@/components/ContactForm'
 import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
 import { HomeHeroHeading } from '@/components/HomeHeroHeading'
@@ -18,7 +19,7 @@ import { splitIntoAlternatingRows } from '@/lib/likedWorkRows'
 import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { buildPageMetadata } from '@/lib/pageMetadata'
 import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
-import { SITE_TAGLINE } from '@/lib/siteMetadata'
+import { SITE_DESCRIPTION, SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
 import { getHomePage, getRepeatedQuestions } from '@/lib/queries'
@@ -87,12 +88,16 @@ async function getPublicHomepagePreview() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = (await getHomePage()).docs[0] as Parameters<typeof buildPageMetadata>[0] | undefined
+  const page = (await getHomePage()).docs[0] as { meta?: { title?: string | null; description?: string | null } | null } | undefined
+  const meta = page?.meta
+  // A description that only repeats the title gives search results nothing new to show.
+  const description = meta?.description && meta.description.trim() !== meta.title?.trim()
+    ? meta.description
+    : SITE_DESCRIPTION
 
-  return withSiteSocialDefaults(buildPageMetadata(page, {
-    fallbackTitle: 'Gabriel Valdivia',
-    fallbackDescription: SITE_TAGLINE,
-    appendSiteName: false,
+  return withSiteSocialDefaults(buildPageMetadata({ ...page, meta: { ...meta, description } }, {
+    fallbackTitle: SITE_TAGLINE.replace(/\.$/, ''),
+    fallbackDescription: SITE_DESCRIPTION,
     canonicalPath: '/',
   }))
 }
@@ -170,8 +175,8 @@ function buildHeroProjects(projects: any[], testimonials: any[]) {
       subtitle: project.subtitle || undefined,
       pills: normalizeHeroPills(project.heroPills),
       gradientColor: typeof project.heroGradientColor === 'string' ? project.heroGradientColor : undefined,
-      featuredImage: typeof project.featuredImage === 'object' && project.featuredImage?.url
-        ? project.featuredImage
+      featuredImage: typeof project.featuredImage === 'object'
+        ? slimResponsiveImage(project.featuredImage)
         : undefined,
       testimonial: resolveHeroTestimonial({
         projectId,
@@ -277,7 +282,7 @@ function buildLikedWorkMarqueeItems(items: any[]): LikedWorkMarqueeItem[] {
         alt: String(thumbnail.alt || target.label || target.sourceTitle || ''),
         width: width > 0 ? width : undefined,
         height: height > 0 ? height : undefined,
-        sizes: thumbnail.sizes,
+        sizes: slimResponsiveImageSizes(thumbnail.sizes),
         fit: thumbnail.fit === 'contain' ? 'contain' as const : 'cover' as const,
         padding: typeof thumbnail.padding === 'string' ? thumbnail.padding : undefined,
         backgroundColor: typeof thumbnail.backgroundColor === 'string'
@@ -332,16 +337,6 @@ function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | n
 }
 
 export default async function HomePage() {
-  const structuredData = buildSiteStructuredData([{
-    '@type': 'WebPage',
-    '@id': absoluteSiteUrl('/#webpage'),
-    url: absoluteSiteUrl('/'),
-    name: 'Gabriel Valdivia',
-    description: SITE_TAGLINE,
-    inLanguage: 'en-US',
-    isPartOf: websiteReference(),
-    mainEntity: personReference(),
-  }])
   const payload = await getPayload()
   const usePublicPreview = process.env.NODE_ENV === 'development' && isPayloadUnavailable(payload)
   const [pageResult, services, askedQuestions, projectsResult, likedWorkResult] = usePublicPreview
@@ -366,6 +361,20 @@ export default async function HomePage() {
       ])
   const page = pageResult.docs[0] || null
   const sections = (page?.sections || []) as any[]
+  const heroHeading = sections.find((section: any) => section.blockType === 'hero')?.heading
+  // Describe the page with the headline visitors actually see.
+  const structuredData = buildSiteStructuredData([{
+    '@type': 'WebPage',
+    '@id': absoluteSiteUrl('/#webpage'),
+    url: absoluteSiteUrl('/'),
+    name: 'Gabriel Valdivia',
+    description: (typeof heroHeading === 'string' && heroHeading.trim()
+      ? heroHeading
+      : HOME_HERO_TAGLINE).replace(/\s+/g, ' ').trim(),
+    inLanguage: 'en-US',
+    isPartOf: websiteReference(),
+    mainEntity: personReference(),
+  }])
   const homepageTestimonials = sections.find((section: any) => (
     section.blockType === 'hScroll' && section.source === 'featuredTestimonials'
   ))?.testimonials || []

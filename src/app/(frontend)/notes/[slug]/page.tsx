@@ -7,6 +7,7 @@ import { getNoteHighlightText } from '@/lib/noteHighlightAnchors'
 import { highlightTextVersion } from '@/lib/noteHighlightStore'
 import { getNoteLikeTargetId } from '@/lib/moduleLikes'
 import { buildPageMetadata } from '@/lib/pageMetadata'
+import { lexicalToPlainText } from '@/lib/agentMarkdown'
 import { getPublishedNoteBySlug, getPublishedNoteSlugs, getReadNextNotes } from '@/lib/queries'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -36,6 +37,14 @@ export async function generateStaticParams() {
   }
 }
 
+/** Opening of the note, cut at a word boundary, for notes without an excerpt. */
+function summarizeNoteBody(body: unknown, maxLength = 160) {
+  const text = lexicalToPlainText(body)
+  if (text.length <= maxLength) return text
+  const cut = text.slice(0, maxLength - 1)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 0) || cut.length).replace(/[\s,.;:!?-]+$/, '')}…`
+}
+
 export async function generateMetadata({ params }: NotePageProps): Promise<Metadata> {
   const { slug } = await params
   const note = await getPublishedNoteBySlug(slug)
@@ -52,7 +61,7 @@ export async function generateMetadata({ params }: NotePageProps): Promise<Metad
     {
       meta: {
         title: note.meta?.title || note.title,
-        description: note.meta?.description || note.excerpt,
+        description: note.meta?.description || note.excerpt || summarizeNoteBody(note.body),
         image: {
           url: imageURL.toString(),
           width: 1200,

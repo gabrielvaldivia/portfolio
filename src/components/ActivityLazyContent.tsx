@@ -684,7 +684,7 @@ function ActivityItems({
         <div className="space-y-10">
           {groups.map((group) => (
             <section key={group.title}>
-              <h4 className="mb-2 text-text-body">{group.title}</h4>
+              <h2 className="heading-4 mb-2 text-text-body">{group.title}</h2>
               <div>
                 {group.items.map((item, index) => (
                   <ActivityRow key={item.id} item={item} nowMs={nowMs} isFirst={index === 0} />

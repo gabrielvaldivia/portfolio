@@ -41,9 +41,10 @@
   const home = await fetch('/')
   assert(home.ok, 'Homepage loads')
   const homeDoc = new DOMParser().parseFromString(await home.text(), 'text/html')
-  const tagline = 'Your design partner for first-generation products.'
-  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
-    assert(homeDoc.querySelector(selector)?.content === tagline, `Homepage tagline: ${selector}`)
+  const description = homeDoc.querySelector('meta[name="description"]')?.content
+  assert(description && /startups/i.test(description), 'Homepage description mentions startups')
+  for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    assert(homeDoc.querySelector(selector)?.content === description, `Homepage description: ${selector}`)
   }
   return { passed: checks.length, checks }
 })()

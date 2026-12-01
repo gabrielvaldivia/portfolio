@@ -1,4 +1,4 @@
-import { SITE_ORIGIN, SITE_TAGLINE } from './siteMetadata'
+import { SITE_ORIGIN, SITE_JOB_TITLE, SITE_PROFILE_URLS, SITE_TAGLINE } from './siteMetadata'
 
 type JsonLdNode = Record<string, unknown>
 
@@ -36,6 +36,9 @@ export function buildSiteStructuredData(nodes: JsonLdNode[], origin = SITE_ORIGI
         url: absoluteSiteUrl('/about', normalizedOrigin),
         image: absoluteSiteUrl('/avatar.jpg', normalizedOrigin),
         description: SITE_TAGLINE,
+        jobTitle: SITE_JOB_TITLE,
+        knowsAbout: ['Product design', 'Design leadership', 'Startups', 'Early-stage product development', 'Brand design'],
+        sameAs: SITE_PROFILE_URLS,
       },
       {
         '@type': 'WebSite',

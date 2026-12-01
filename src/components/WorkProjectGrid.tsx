@@ -86,6 +86,7 @@ export function WorkProjectGrid({ projects }: { projects: WorkProject[] }) {
             subtitle={project.subtitle}
             featuredImage={project.featuredImage}
             emphasizeHover
+            headingLevel={2}
           />
         ))}
       </div>

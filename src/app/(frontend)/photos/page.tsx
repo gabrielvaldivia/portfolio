@@ -8,7 +8,7 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Photos — Gabriel Valdivia',
-  description: 'Photographs by Gabriel Valdivia',
+  description: 'A gallery of photographs taken by Gabriel Valdivia, a designer and fractional Head of Design.',
   alternates: {
     canonical: '/photos',
     types: { 'application/feed+json': PHOTO_FEED_URL },
@@ -22,8 +22,7 @@ export default async function PhotosPage() {
     '@type': 'CollectionPage',
     '@id': absoluteSiteUrl('/photos#collection-page'),
     url: absoluteSiteUrl('/photos'),
-    name: 'Photos by Gabriel Valdivia',
-    description: 'Photographs by Gabriel Valdivia',
+    name: 'Photos',
     inLanguage: 'en-US',
     isPartOf: websiteReference(),
     mainEntity: {
@@ -40,6 +39,7 @@ export default async function PhotosPage() {
   return (
     <>
       <JsonLd data={structuredData} />
+      <h1 className="sr-only">Photos</h1>
       <PhotoGallery />
     </>
   )

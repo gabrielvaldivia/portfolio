@@ -7,7 +7,7 @@ export const revalidate = 3600
 export function GET() {
   const markdown = markdownDocument('Gabriel Valdivia', [
     `> ${SITE_TAGLINE}`,
-    'Gabriel Valdivia is a product designer who works with early-stage teams on first-generation products. This file is a curated guide to the public, canonical material on this website.',
+    'Gabriel Valdivia is a fractional Head of Design for early-stage startups, helping founders move quickly from idea to product, with prior design roles at Meta, Google, CNN, and Patreon. This file is a curated guide to the public, canonical material on this website.',
     [
       '## Start here',
       markdownListItem('About Gabriel', absoluteSiteUrl('/about.md'), 'Biography, experience, talks, interviews, patents, and selected experiments.'),

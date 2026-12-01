@@ -64,7 +64,7 @@ export function PeopleGrid({ people }: { people: Person[] }) {
             <div className="flex items-center gap-3 group">
               <Avatar name={person.name} photo={photo} size={40} showTooltip={false} />
               <div className="flex-1 min-w-0 flex items-center gap-1">
-                <h4 className="truncate">{person.name}</h4>
+                <h2 className="heading-4 truncate">{person.name}</h2>
                 {href && (
                   <svg className="shrink-0 text-text-body opacity-0 group-hover:opacity-100 transition-opacity" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M7 17L17 7M17 7H9M17 7V15" /></svg>
                 )}

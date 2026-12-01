@@ -93,3 +93,13 @@ test('new media uploads do not refresh the site until content links them', async
   await change({ doc: { id: 1 }, previousDoc: { id: 1 }, operation: 'update', context: {}, req: {} } as any)
   assert.equal(refreshes, 1)
 })
+
+test('CMS edits refresh every page through the same implicit tag revalidatePath uses', async () => {
+  const { ALL_PAGES_CACHE_TAG } = await import('../src/lib/contentRevalidation')
+  const { NEXT_CACHE_IMPLICIT_TAG_ID } = await import('next/dist/lib/constants.js')
+  // If Next.js renames its implicit tags, edits would stop refreshing pages until hourly expiry.
+  assert.equal(ALL_PAGES_CACHE_TAG, `${NEXT_CACHE_IMPLICIT_TAG_ID}/layout`)
+  const revalidate = await import('next/dist/server/web/spec-extension/revalidate.js')
+  const source = revalidate.revalidatePath.toString()
+  assert.match(source, /normalizedPath \+= `\$\{normalizedPath\.endsWith\('\/'\) \? '' : '\/'\}\$\{type\}`/)
+})

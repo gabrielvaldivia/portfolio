@@ -68,8 +68,8 @@ test('both social metadata formats use the custom image and its accessible descr
   assert.equal(metadata.title, 'A quilt for generations — Gabriel Valdivia')
 })
 
-test('the default metadata uses the new design partner tagline', () => {
-  assert.equal(SITE_TAGLINE, 'Your design partner for first-generation products.')
+test('the default metadata positions the site for early-stage startups', () => {
+  assert.equal(SITE_TAGLINE, 'Fractional Head of Design for early-stage startups.')
 })
 
 test('new note slugs can render after deployment and have a dynamic image endpoint', async () => {

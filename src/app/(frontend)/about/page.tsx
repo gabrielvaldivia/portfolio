@@ -73,7 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return withSiteSocialDefaults(buildPageMetadata(page, {
     fallbackTitle: 'About',
-    fallbackDescription: 'Designer and creative technologist',
+    fallbackDescription: 'Gabriel Valdivia is a fractional Head of Design for early-stage startups, with experience at Meta, Google, CNN, and Patreon.',
     canonicalPath: '/about',
     markdownPath: '/about.md',
   }))
@@ -102,12 +102,14 @@ export default async function AboutPage() {
   const { image: portraitImage, darkImage } = getAboutPortraits(
     homeSections.find((section: any) => section.blockType === 'aboutSection'),
   )
+  // Match the JSON-LD to what the page shows: the bio headline is the page's h1.
+  const bioHeading = aboutSections.find((section: any) => section.blockType === 'aboutBioSection')?.title
   const structuredData = buildSiteStructuredData([{
     '@type': 'ProfilePage',
     '@id': absoluteSiteUrl('/about#profile-page'),
     url: absoluteSiteUrl('/about'),
-    name: 'About Gabriel Valdivia',
-    description: 'Designer and creative technologist',
+    name: 'About',
+    ...(typeof bioHeading === 'string' && bioHeading.trim() ? { description: bioHeading.trim() } : {}),
     inLanguage: 'en-US',
     isPartOf: websiteReference(),
     mainEntity: personReference(),
@@ -139,10 +141,10 @@ export default async function AboutPage() {
             <div className="tablet:flex-1">
               {item.url ? (
                 <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:opacity-60 transition-colors">
-                  <h4 className="inline">{item.title}<HoverArrow /></h4>
+                  <h3 className="heading-4 inline">{item.title}<HoverArrow /></h3>
                 </a>
               ) : (
-                <h4>{item.title}</h4>
+                <h3 className="heading-4">{item.title}</h3>
               )}
               <p className="text-text-muted" style={{ marginTop: '8px' }}>{item.event}{item.year && `, ${item.year}`}</p>
             </div>
@@ -165,7 +167,7 @@ export default async function AboutPage() {
             return href ? (
               <Link key={i} href={href} className="flex flex-col tablet:flex-row tablet:items-center gap-3 tablet:gap-6 group hover:opacity-60 transition-colors">
                 <div className="flex flex-col tablet:flex-row tablet:flex-1 tablet:items-baseline gap-1 tablet:gap-4">
-                  <h4>{project.title}</h4>
+                  <h3 className="heading-4">{project.title}</h3>
                   {project.description && (
                     <p className="text-text-muted inline-flex items-baseline gap-2">{project.description}<HoverChevron /></p>
                   )}
@@ -174,7 +176,7 @@ export default async function AboutPage() {
             ) : (
               <div key={i} className="flex flex-col tablet:flex-row tablet:items-center gap-3 tablet:gap-6">
                 <div className="flex flex-col tablet:flex-row tablet:flex-1 tablet:items-baseline gap-1 tablet:gap-4">
-                  <h4>{project.title}</h4>
+                  <h3 className="heading-4">{project.title}</h3>
                   {project.description && (
                     <p className="text-text-muted">{project.description}</p>
                   )}
@@ -211,7 +213,7 @@ export default async function AboutPage() {
               <AboutSharedElement name="bio">
                 <div>
                   <div className="flex flex-col gap-6">
-                    <h2 className="about-bio-heading text-balance">{section.title}</h2>
+                    <h1 className="heading-2 about-bio-heading text-balance">{section.title}</h1>
                     <AboutBio data={section.bio} />
                   </div>
                 </div>
@@ -246,12 +248,12 @@ export default async function AboutPage() {
             <div className="flex flex-col gap-8">
               {patents.map((patent: any, i: number) => patent.url ? (
                 <a key={i} href={patent.url} target="_blank" rel="noopener noreferrer" className="group hover:opacity-60 transition-colors">
-                  <h4 className="inline">{patent.title}<HoverArrow /></h4>
+                  <h3 className="heading-4 inline">{patent.title}<HoverArrow /></h3>
                 </a>
               ) : (
                 <div key={i} className="flex items-center gap-6">
                   <div className="flex-1">
-                    <h4>{patent.title}</h4>
+                    <h3 className="heading-4">{patent.title}</h3>
                   </div>
                 </div>
               ))}

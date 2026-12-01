@@ -78,3 +78,40 @@ export function getResponsiveImageSrcSet(
     ? candidates.map(({ url, width }) => `${url} ${width}w`).join(', ')
     : undefined
 }
+
+type ResponsiveImageSizeName = keyof NonNullable<ResponsiveImageMedia['sizes']>
+
+/**
+ * Keep only what srcset needs, so client components don't receive filenames,
+ * file sizes and variants wider than the image can ever display.
+ */
+export function slimResponsiveImageSizes(
+  sizes: ResponsiveImageMedia['sizes'],
+  names: ResponsiveImageSizeName[] = ['thumbnail', 'small', 'medium', 'large'],
+): ResponsiveImageMedia['sizes'] {
+  if (!sizes) return undefined
+  const slim: NonNullable<ResponsiveImageMedia['sizes']> = {}
+  for (const name of names) {
+    const variant = sizes[name]
+    if (typeof variant?.url === 'string' && variant.url) {
+      slim[name] = { url: variant.url, width: variant.width ?? null, height: variant.height ?? null }
+    }
+  }
+  return Object.keys(slim).length ? slim : undefined
+}
+
+/** A media document reduced to the fields image and video components read. */
+export function slimResponsiveImage(
+  media: ResponsiveImageMedia | null | undefined,
+  names?: ResponsiveImageSizeName[],
+): ResponsiveImageMedia | undefined {
+  if (typeof media?.url !== 'string' || !media.url) return undefined
+  return {
+    url: media.url,
+    width: media.width ?? null,
+    height: media.height ?? null,
+    mimeType: media.mimeType ?? null,
+    alt: media.alt ?? null,
+    sizes: slimResponsiveImageSizes(media.sizes, names ?? ['thumbnail', 'small', 'medium', 'large', 'xlarge']),
+  }
+}

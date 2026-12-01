@@ -27,8 +27,7 @@ export default async function WorkPage() {
     '@type': 'CollectionPage',
     '@id': absoluteSiteUrl('/work#collection-page'),
     url: absoluteSiteUrl('/work'),
-    name: 'Selected work by Gabriel Valdivia',
-    description: 'Selected projects and case studies',
+    name: 'Work',
     inLanguage: 'en-US',
     isPartOf: websiteReference(),
     mainEntity: {

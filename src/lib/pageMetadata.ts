@@ -58,7 +58,7 @@ export function buildPageMetadata(
 ): Metadata {
   const meta = getPageMeta(page)
   const titleText = getString(meta?.title) || fallbackTitle
-  const title = appendSiteName ? `${titleText} — ${SITE_NAME}` : titleText
+  const title = appendSiteName && !titleText.includes(SITE_NAME) ? `${titleText} — ${SITE_NAME}` : titleText
   const description = getString(meta?.description) || fallbackDescription
   const image = resolveMetaImage(meta?.image)
 

@@ -45,7 +45,7 @@ test('footer text, icons, and copyright share the muted role', () => {
 
 test('Playground descriptions are muted and year labels retain their body color', () => {
   const playground = readFileSync('src/app/(frontend)/playground/page.tsx', 'utf8')
-  assert.match(playground, /<h4 className="text-text-body[^\"]*">\{year\}/)
+  assert.match(playground, /<h2 className="[^\"]*text-text-body[^\"]*">\{year\}/)
   assert.equal(playground.match(/<p className="text-text-muted[^\"]*">\{project.description\}/g)?.length, 3)
 })
 

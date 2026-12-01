@@ -1,6 +1,11 @@
 {
-  "throughCommit": "c68c6c3e8a4d9001892780c057fd8e85c1390e11",
+  "throughCommit": "400069a766dad85613de59a4eab027551dadae92",
   "commits": [
+    {
+      "hash": "400069a766dad85613de59a4eab027551dadae92",
+      "date": "2026-11-30",
+      "subject": "Add an admin editor for the Working together page"
+    },
     {
       "hash": "c68c6c3e8a4d9001892780c057fd8e85c1390e11",
       "date": "2026-11-30",

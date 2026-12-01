@@ -81,7 +81,7 @@ export function ClientsList({ clients }: { clients: Client[] }) {
         {Object.entries(grouped).sort().map(([letter, letterClients]) => (
           <div key={letter} className="flex gap-4">
             <div className="w-[40px] tablet:w-[100px] shrink-0">
-              <h4 className="text-text-body sticky top-5 py-4">{letter}</h4>
+              <h2 className="heading-4 text-text-body sticky top-5 py-4">{letter}</h2>
             </div>
             <div className="flex-1">
               {letterClients.map((client) => {
@@ -95,7 +95,7 @@ export function ClientsList({ clients }: { clients: Client[] }) {
                     : null
                 const linkContent = (
                   <>
-                    <h4 className="shrink-0">{client.name}</h4>
+                    <h3 className="heading-4 shrink-0">{client.name}</h3>
                     {client.description ? (
                       <p className="text-text-body hidden tablet:inline-flex tablet:items-baseline tablet:gap-2">
                         {client.description}
@@ -119,7 +119,7 @@ export function ClientsList({ clients }: { clients: Client[] }) {
                       <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-baseline gap-2 hover:opacity-60 transition-colors">{linkContent}</a>
                     ) : (
                       <>
-                        <h4 className="shrink-0">{client.name}</h4>
+                        <h3 className="heading-4 shrink-0">{client.name}</h3>
                         {client.description && (
                           <p className="text-text-body hidden tablet:block">{client.description}</p>
                         )}

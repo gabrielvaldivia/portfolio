@@ -16,10 +16,13 @@ type Props = {
   variant?: 'default' | 'hero'
   tabIndex?: number
   emphasizeHover?: boolean
+  /** Heading level for the title; use 2 when the card sits directly under the page h1. */
+  headingLevel?: 2 | 3
 }
 
-export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, priority, sizes = '(max-width: 810px) 100vw, (max-width: 1280px) 50vw, 33vw', variant = 'default', tabIndex, emphasizeHover = false }: Props) {
+export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, priority, sizes = '(max-width: 810px) 100vw, (max-width: 1280px) 50vw, 33vw', variant = 'default', tabIndex, emphasizeHover = false, headingLevel = 3 }: Props) {
   const isHero = variant === 'hero'
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   return (
     <Link
@@ -72,9 +75,9 @@ export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, 
         </div>
         {/* Title and description */}
         <div className="shrink-0 p-5 tablet:p-7">
-          <h4 className="text-text-strong">
+          <Heading className="heading-4 text-text-strong">
             {title}
-          </h4>
+          </Heading>
           {subtitle && <p className="text-text-muted text-caption" style={{ marginTop: '8px' }}>{subtitle}</p>}
         </div>
       </div>
