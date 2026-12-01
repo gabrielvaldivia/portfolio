@@ -1,6 +1,11 @@
 {
-  "throughCommit": "fa9d6f8f848debb981df21eaf213f9b365b36775",
+  "throughCommit": "c48fc644e463e7ef1ec099d087e4750ad96f2258",
   "commits": [
+    {
+      "hash": "c48fc644e463e7ef1ec099d087e4750ad96f2258",
+      "date": "2026-12-01",
+      "subject": "Restore the hand cursor on note dates"
+    },
     {
       "hash": "fa9d6f8f848debb981df21eaf213f9b365b36775",
       "date": "2026-12-01",

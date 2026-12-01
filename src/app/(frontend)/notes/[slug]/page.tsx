@@ -1,7 +1,7 @@
 import { NoteArticle } from '@/components/NoteArticle'
 import { RichText } from '@/components/RichText'
 import { NoteHighlights } from '@/components/NoteHighlights'
-import { NotesSubscribeForm } from '@/components/NotesSubscribeForm'
+import { NoteSubscribePrompt } from '@/components/NoteSubscribePrompt'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { getNoteHighlightText } from '@/lib/noteHighlightAnchors'
 import { highlightTextVersion } from '@/lib/noteHighlightStore'
@@ -137,7 +137,7 @@ export default async function NotePage({ params }: NotePageProps) {
           </NoteHighlights>
         }
       >
-        <NotesSubscribeForm key={note.id} />
+        <NoteSubscribePrompt key={note.id} />
 
         <nav aria-label="Note navigation" className="mx-auto mt-16 flex max-w-[760px] items-center justify-between gap-4">
           <Link

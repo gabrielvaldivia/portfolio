@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-01",
-  "title": "A lighter homepage and flexible note dates",
+  "title": "A lighter homepage and quieter notes",
   "changes": [
-   "The homepage HTML is about half its old size, with more Work cards loading in the background. Published edits reach Bing and other IndexNow search engines right away. Note dates toggle between calendar and relative time, with a hand cursor and no text styling changes on hover."
+   "The homepage HTML is about half its old size, and published edits reach Bing via IndexNow. Note dates toggle between calendar and relative time without changing style on hover. Dismiss the email signup on any note to keep it hidden across notes in that browser."
   ]
  },
  {

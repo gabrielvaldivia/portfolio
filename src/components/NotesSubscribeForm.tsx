@@ -1,9 +1,13 @@
 'use client'
 
 import { useId, useState, type FormEvent } from 'react'
+import { X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-export function NotesSubscribeForm({ layout = 'wide' }: { layout?: 'wide' | 'sidebar' | 'modal' }) {
+export function NotesSubscribeForm({ layout = 'wide', onDismiss }: {
+  layout?: 'wide' | 'sidebar' | 'modal'
+  onDismiss?: () => void
+}) {
   const id = useId()
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent'>('idle')
   const [error, setError] = useState('')
@@ -45,13 +49,24 @@ export function NotesSubscribeForm({ layout = 'wide' }: { layout?: 'wide' | 'sid
       aria-labelledby={`${id}-heading`}
       className={cn(
         '@container',
+        onDismiss && 'group/subscribe relative',
         layout !== 'modal' && 'rounded-2xl border border-border bg-elevated p-6',
         layout === 'wide' && 'mx-auto mt-16 max-w-[760px] tablet:p-8 dark:border-transparent',
         layout === 'sidebar' && 'desktop:p-8 dark:bg-transparent',
       )}
     >
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss email signup"
+          className="absolute right-0 top-0 flex size-11 cursor-pointer items-center justify-center rounded-full text-text-muted opacity-0 hover:text-text-strong group-hover/subscribe:opacity-100 group-focus-within/subscribe:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content [@media(hover:none)]:opacity-100"
+        >
+          <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      ) : null}
       <div className="grid gap-2 @lg:grid-cols-2 @lg:gap-8">
-        <h2 id={`${id}-heading`} className={cn('notes-list-heading text-balance text-text-strong', layout === 'modal' && 'pr-8')}>
+        <h2 id={`${id}-heading`} className={cn('notes-list-heading text-balance text-text-strong', (layout === 'modal' || onDismiss) && 'pr-8')}>
           Get new notes by email
         </h2>
 
