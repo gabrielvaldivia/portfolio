@@ -3,7 +3,7 @@
   "date": "2026-12-01",
   "title": "A lighter homepage and flexible note dates",
   "changes": [
-   "The homepage HTML is about half its old size, with more Work cards loading in the background. Published edits reach Bing and other IndexNow search engines right away. Click a note’s date to switch between calendar and relative time, with no hover effects."
+   "The homepage HTML is about half its old size, with more Work cards loading in the background. Published edits reach Bing and other IndexNow search engines right away. Note dates toggle between calendar and relative time, with a hand cursor and no text styling changes on hover."
   ]
  },
  {

@@ -33,7 +33,7 @@ export function NoteDate({ dateTime, label }: { dateTime: string; label: string 
       type="button"
       onClick={() => setRelativeDate(relativeDate ? null : formatRelativeDate(dateTime))}
       aria-label={`${relativeDate || label}. ${action}`}
-      className="rounded-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"
+      className="cursor-pointer rounded-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"
     >
       <time dateTime={dateTime}>{relativeDate || label}</time>
     </button>
