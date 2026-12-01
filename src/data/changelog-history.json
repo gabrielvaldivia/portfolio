@@ -1,6 +1,11 @@
 {
-  "throughCommit": "19bd5548987d9692b03e7ec87ce87eebcc9081d0",
+  "throughCommit": "53dc641040ab59085afeefbf73f244caa373fcf0",
   "commits": [
+    {
+      "hash": "53dc641040ab59085afeefbf73f244caa373fcf0",
+      "date": "2026-11-30",
+      "subject": "Move the mobile hero arrow to the bottom right"
+    },
     {
       "hash": "19bd5548987d9692b03e7ec87ce87eebcc9081d0",
       "date": "2026-11-30",

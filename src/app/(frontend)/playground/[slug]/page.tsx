@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonicalPath = `/playground/${encodeURIComponent(slug)}`
   return withSiteSocialDefaults(buildProjectMetadata({
     ...project,
-    description: project.description || project.richDescription,
+    // The full write-up says what the project is; the short tagline alone is too thin for search results.
+    description: project.richDescription || project.description,
   }, { canonicalPath }))
 }
 

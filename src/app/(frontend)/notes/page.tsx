@@ -22,7 +22,7 @@ function getNoteYear(value?: string | null) {
 export async function generateMetadata(): Promise<Metadata> {
   return withSiteSocialDefaults(buildPageMetadata(null, {
     fallbackTitle: 'Notes',
-    fallbackDescription: 'Essays and notes by Gabriel Valdivia.',
+    fallbackDescription: 'Essays by Gabriel Valdivia on design, work, and building products, from a fractional Head of Design for early-stage startups.',
     canonicalPath: '/notes',
     markdownPath: '/notes/index.md',
   }))
@@ -34,8 +34,7 @@ export default async function NotesPage() {
     '@type': 'CollectionPage',
     '@id': absoluteSiteUrl('/notes#collection-page'),
     url: absoluteSiteUrl('/notes'),
-    name: 'Notes by Gabriel Valdivia',
-    description: 'Essays and notes by Gabriel Valdivia.',
+    name: 'Notes',
     inLanguage: 'en-US',
     isPartOf: websiteReference(),
     mainEntity: {
