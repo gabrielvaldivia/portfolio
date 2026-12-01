@@ -323,9 +323,15 @@ const MobileHeroSlide = memo(function MobileHeroSlide({
           {/* Taps elsewhere on the slide turn the page (see observeLoopingHeroCarousel),
               so only the call to action opens the project. */}
           <div className="hero-mobile-caption z-10 col-start-1 row-start-2 row-end-4 mx-5 grid grid-rows-subgrid">
-            <div className="flex items-center justify-between gap-5">
-              <h2 className="hero-project-title text-balance">{project.title}</h2>
-              {/* Testimonials stay on larger screens; phone slides keep to the work. */}
+            <h2 className="hero-project-title text-balance">{project.title}</h2>
+            {/* Testimonials stay on larger screens; phone slides keep to the work. */}
+            <div className="hero-mobile-details flex items-end gap-4 pt-2" style={{ paddingBottom: MOBILE_CONTENT_BOTTOM }}>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                {project.subtitle ? (
+                  <p className="max-w-2xl text-body text-pretty text-text-on-media-muted">{project.subtitle}</p>
+                ) : null}
+                <HeroProjectPills pills={project.pills} />
+              </div>
               <Link
                 href={`/work/${project.slug}`}
                 aria-label={`View ${project.title} project`}
@@ -336,12 +342,6 @@ const MobileHeroSlide = memo(function MobileHeroSlide({
                   <path d="M6 16h20M18 8l8 8-8 8" />
                 </svg>
               </Link>
-            </div>
-            <div className="hero-mobile-details flex flex-col gap-2 pt-2" style={{ paddingBottom: MOBILE_CONTENT_BOTTOM }}>
-              {project.subtitle ? (
-                <p className="max-w-2xl text-body text-pretty text-text-on-media-muted">{project.subtitle}</p>
-              ) : null}
-              <HeroProjectPills pills={project.pills} />
             </div>
           </div>
         </div>

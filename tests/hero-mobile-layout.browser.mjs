@@ -49,8 +49,8 @@ try {
             top: slide.getBoundingClientRect().top,
             height: slide.getBoundingClientRect().height,
             imageBottom: box.bottom,
-            // The title's row, which the round arrow can make taller than the text.
-            titleBottom: title.parentElement.getBoundingClientRect().bottom,
+            // The title fills its own grid row; the arrow sits at the bottom right of the details.
+            titleBottom: title.getBoundingClientRect().bottom,
             detailsTop: details.getBoundingClientRect().top,
             captionBottom: slide.querySelector('.hero-mobile-caption').getBoundingClientRect().bottom,
             imageCenter: box.top + box.height / 2,
