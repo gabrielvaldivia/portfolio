@@ -1,4 +1,5 @@
 import { getLinkedImage } from './richTextImages'
+import { smartDashes, withSmartPunctuation } from './smartPunctuation'
 
 export const MAX_HIGHLIGHT_LENGTH = 1_000
 const HIGHLIGHT_CONTEXT_LENGTH = 64
@@ -41,7 +42,7 @@ export function getNoteHighlightText(data: unknown): string {
     if (node.type === 'link' && getLinkedImage(node.fields?.url || '', node as Parameters<typeof getLinkedImage>[1])) return ''
     return (node.children || []).map(visit).join('')
   }
-  return normalizeHighlightText(visit(data))
+  return normalizeHighlightText(visit(withSmartPunctuation(data)))
 }
 
 export function makeHighlightAnchor(text: string, start: number, end: number): HighlightAnchor {
@@ -68,27 +69,38 @@ export function parseHighlightAnchor(value: unknown): HighlightAnchor | null {
   return { exact: anchor.exact, prefix: anchor.prefix, suffix: anchor.suffix, start: anchor.start, end: anchor.end }
 }
 
+/** Compare quotes regardless of curl: passages saved before smart punctuation hold straight marks. */
+function foldQuotes(text: string) {
+  return text.replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"')
+}
+
 /** Reattach by quote + context after edits. Never guess between repeated, ambiguous passages. */
-export function resolveHighlightAnchor(text: string, anchor: HighlightAnchor): HighlightAnchor | null {
+export function resolveHighlightAnchor(text: string, saved: HighlightAnchor): HighlightAnchor | null {
+  // Folding quotes keeps every offset; dashes shorten only the saved passage.
+  const fold = (value: string) => foldQuotes(smartDashes(value))
+  const anchor = { exact: fold(saved.exact), prefix: fold(saved.prefix), suffix: fold(saved.suffix) }
+  const folded = foldQuotes(text)
   const matches: number[] = []
-  let offset = text.indexOf(anchor.exact)
+  let offset = folded.indexOf(anchor.exact)
   while (offset !== -1) {
     matches.push(offset)
     if (matches.length > 500) return null
-    offset = text.indexOf(anchor.exact, offset + 1)
+    offset = folded.indexOf(anchor.exact, offset + 1)
   }
   if (matches.length === 1) return makeHighlightAnchor(text, matches[0], matches[0] + anchor.exact.length)
   if (!matches.length) return null
 
   const ranked = matches.map((start) => {
     const current = makeHighlightAnchor(text, start, start + anchor.exact.length)
+    const prefix = foldQuotes(current.prefix)
+    const suffix = foldQuotes(current.suffix)
     let score = 0
-    for (let i = 1; i <= Math.min(anchor.prefix.length, current.prefix.length); i++) {
-      if (anchor.prefix.at(-i) !== current.prefix.at(-i)) break
+    for (let i = 1; i <= Math.min(anchor.prefix.length, prefix.length); i++) {
+      if (anchor.prefix.at(-i) !== prefix.at(-i)) break
       score++
     }
-    for (let i = 0; i < Math.min(anchor.suffix.length, current.suffix.length); i++) {
-      if (anchor.suffix[i] !== current.suffix[i]) break
+    for (let i = 0; i < Math.min(anchor.suffix.length, suffix.length); i++) {
+      if (anchor.suffix[i] !== suffix[i]) break
       score++
     }
     return { current, score }

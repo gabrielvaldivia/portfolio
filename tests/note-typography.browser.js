@@ -8,6 +8,7 @@
   const desktop = innerWidth >= 1280;
   const tablet = innerWidth >= 810;
   const bodySize = tablet ? 20 : 18;
+  const bodyLeading = tablet ? 1.6 : 1.55;
   const titleSize = desktop ? 64 : tablet ? 60 : 34;
   const headingSizes = [desktop ? 100 : tablet ? 60 : 34, desktop ? 48 : tablet ? 36 : 28, desktop ? 30 : tablet ? 26 : 22, desktop ? 24 : tablet ? 22 : 20, tablet ? 20 : 18, tablet ? 14 : 13];
   const headingPadding = [[72, 24], [64, 16], [48, 16], [40, 12], [32, 8], [24, 8]];
@@ -59,11 +60,11 @@
     for (const selector of ['p', 'li', 'blockquote']) {
       const element = root.querySelector(selector);
       check(element, 'fontSize', `${bodySize}px`, `${selector} size`);
-      check(element, 'fontFamily', 'Inter, system-ui, sans-serif', `${selector} family`);
-      check(element, 'lineHeight', `${bodySize * 1.65}px`, `${selector} line height`);
+      check(element, 'fontFamily', 'Inter, "Inter Fallback", system-ui, sans-serif', `${selector} family`);
+      check(element, 'lineHeight', `${Number((bodySize * bodyLeading).toFixed(3))}px`, `${selector} line height`);
       check(element, 'color', bodyColor, `${selector} color`);
     }
-    check(root, 'textWrap', 'wrap', 'natural body wrapping');
+    check(root, 'textWrap', 'pretty', 'body wrapping avoids short last lines');
     check(root.querySelector('p + p'), 'marginTop', `${bodySize}px`, 'paragraph gap');
     for (const [index, size] of headingSizes.entries()) {
       const heading = root.querySelector(`h${index + 1}`);

@@ -48,7 +48,9 @@ test('note social images render valid 1200×630 PNGs with short, multiline, and 
 
 test('social card typography uses the site heading family and centered name layout', async () => {
   const css = await readFile(new URL('../src/app/(frontend)/globals.css', import.meta.url), 'utf8')
-  assert.ok(css.includes(`--font-heading: '${NOTE_OG_STYLE.fontFamily}'`))
+  // The site's variable Inter switches to its display cut at heading sizes; the card uses that cut as a static file.
+  assert.ok(css.includes('--font-heading: var(--font-inter)'))
+  assert.equal(NOTE_OG_STYLE.fontFamily, 'Inter Display')
   assert.ok(css.includes(`--text-h1: ${NOTE_OG_STYLE.titleSize}px`))
   assert.equal(NOTE_OG_STYLE.bylineSize, 64)
   assert.equal(NOTE_OG_STYLE.fontWeight, 400)

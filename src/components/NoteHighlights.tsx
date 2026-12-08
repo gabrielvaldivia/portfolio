@@ -249,7 +249,7 @@ export function NoteHighlights({ noteId, likeTargetId, version, children }: { no
       // clears the passage selection before its pointer handlers run.
       if ((event.target as Element).closest('[data-sonner-toast]')) window.getSelection()?.removeAllRanges()
     }}>
-      <div ref={rootRef} data-note-highlight-body tabIndex={-1} className="relative max-w-[760px] outline-none" onClick={(event) => {
+      <div ref={rootRef} data-note-highlight-body tabIndex={-1} className="relative outline-none" onClick={(event) => {
         // Mouse attribution follows hover; clicking must not pin it open.
         if (!touchSelection) return
         if (!ready || !visibleHighlights.length || window.getSelection()?.toString() || (event.target as Element).closest('a, button')) return

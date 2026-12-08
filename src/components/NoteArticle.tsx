@@ -3,6 +3,7 @@ import { Container } from './Container'
 import { NoteDate } from './NoteDate'
 import { PayloadImage } from './PayloadImage'
 import { RichText } from './RichText'
+import { smartQuotes, withSmartPunctuation } from '@/lib/smartPunctuation'
 
 export type NoteArticleData = {
   title?: string | null
@@ -35,9 +36,9 @@ export function NoteArticle({ note, bodyContent, children }: {
       <Container>
         <div className="mx-auto max-w-[760px]">
           <header className="flex flex-col gap-4 pb-12 text-left tablet:pt-20 tablet:pb-16 tablet:text-center desktop:pt-25 desktop:pb-20">
-            <h1 className="note-page-title">{note.title || 'Untitled note'}</h1>
+            <h1 className="note-page-title">{smartQuotes(note.title || 'Untitled note')}</h1>
             {noteDate ? (
-              <p className="text-[16px] text-text-muted tablet:text-[18px]">
+              <p className="text-[1rem] text-text-muted tablet:text-[1.125rem]">
                 <NoteDate key={date.toISOString()} dateTime={date.toISOString()} label={noteDate} />
               </p>
             ) : null}
@@ -57,8 +58,8 @@ export function NoteArticle({ note, bodyContent, children }: {
           </figure>
         ) : null}
 
-        <div className="longform-body mx-auto max-w-[760px]">
-          {bodyContent ?? <RichText data={note.body} renderLinkedImages />}
+        <div className="longform-body note-measure mx-auto">
+          {bodyContent ?? <RichText data={withSmartPunctuation(note.body)} renderLinkedImages />}
         </div>
         {children}
       </Container>

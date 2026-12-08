@@ -51,7 +51,7 @@ export function NotesSubscribeForm({ layout = 'wide', onDismiss }: {
         '@container',
         onDismiss && 'group/subscribe relative',
         layout !== 'modal' && 'rounded-2xl border border-border bg-elevated p-6',
-        layout === 'wide' && 'mx-auto mt-16 max-w-[760px] tablet:p-8 dark:border-transparent',
+        layout === 'wide' && 'note-measure mx-auto mt-16 tablet:p-8 dark:border-transparent',
         layout === 'sidebar' && 'desktop:p-8 dark:bg-transparent',
       )}
     >

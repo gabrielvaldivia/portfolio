@@ -116,8 +116,8 @@ html[data-credits-playing='true']::-webkit-scrollbar {
 }
 
 @theme {
-  --font-heading: 'Inter Display', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
   --font-mono: 'SFMono-Regular', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   --text-h1: 100px;
@@ -271,7 +271,8 @@ html {
   font-family: var(--font-body);
   color: var(--color-text-strong);
   background-color: var(--color-background);
-  font-size: 16px;
+  /* Follow the reader's browser text size; 16px by default. */
+  font-size: 100%;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

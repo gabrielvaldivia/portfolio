@@ -73,7 +73,9 @@ excerpts use the same indented, left-bordered quote treatment as note bodies.
   Changed or ambiguous quotes remain stored but are not displayed. Repeated
   quotes are never reattached based only on an old position.
 - Text extraction mirrors the actual rendered text nodes, excluding image links
-  rendered as images. Index positions are in normalized UTF-16 text.
+  rendered as images and including the curly quotes and em dashes applied at render
+  time (`smartPunctuation.ts`). Stored note text keeps what was typed. Passages saved
+  with straight punctuation still match. Index positions are in normalized UTF-16 text.
 - Postgres stores salted anonymous identities, never exposes them in responses,
   and enforces duplicate protection. Writes have shared per-browser and per-IP
   hourly rate limits (120 mutation requests per hour per browser and IP). Each

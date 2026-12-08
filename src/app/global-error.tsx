@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { fontVariables } from '@/lib/fonts'
 import './(frontend)/globals.css'
 
 export default function GlobalError({
@@ -15,7 +16,7 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body className="bg-background text-text-strong">
         <main className="mx-auto flex min-h-dvh w-full max-w-[700px] flex-col items-start justify-center px-5 py-20 tablet:px-10">
           <title>Something went wrong — Gabriel Valdivia</title>

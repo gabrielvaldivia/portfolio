@@ -16,4 +16,4 @@ export async function loadPublishedHighlightText(noteId: number) {
 }
 
 export const getPublishedHighlightText = unstable_cache(loadPublishedHighlightText,
-  ['note-highlight-text-v1'], { tags: ['note-highlight-text'], revalidate: 3600 })
+  ['note-highlight-text-v2'], { tags: ['note-highlight-text'], revalidate: 3600 })

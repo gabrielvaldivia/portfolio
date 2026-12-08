@@ -1,6 +1,11 @@
 {
-  "throughCommit": "c48fc644e463e7ef1ec099d087e4750ad96f2258",
+  "throughCommit": "08b231f12b26db1d38cf75a5e18ab0c2e23b814a",
   "commits": [
+    {
+      "hash": "08b231f12b26db1d38cf75a5e18ab0c2e23b814a",
+      "date": "2026-12-01",
+      "subject": "Remember dismissed email signup prompts on note pages"
+    },
     {
       "hash": "c48fc644e463e7ef1ec099d087e4750ad96f2258",
       "date": "2026-12-01",

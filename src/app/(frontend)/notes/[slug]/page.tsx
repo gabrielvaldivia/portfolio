@@ -7,6 +7,7 @@ import { getNoteHighlightText } from '@/lib/noteHighlightAnchors'
 import { highlightTextVersion } from '@/lib/noteHighlightStore'
 import { getNoteLikeTargetId } from '@/lib/moduleLikes'
 import { buildPageMetadata } from '@/lib/pageMetadata'
+import { withSmartPunctuation } from '@/lib/smartPunctuation'
 import { lexicalToPlainText } from '@/lib/agentMarkdown'
 import { getPublishedNoteBySlug, getPublishedNoteSlugs, getReadNextNotes } from '@/lib/queries'
 import type { Metadata } from 'next'
@@ -133,13 +134,13 @@ export default async function NotePage({ params }: NotePageProps) {
         note={note}
         bodyContent={
           <NoteHighlights key={note.id} noteId={String(note.id)} likeTargetId={getNoteLikeTargetId(note.slug)} version={highlightTextVersion(getNoteHighlightText(note.body))}>
-            <RichText data={note.body} renderLinkedImages />
+            <RichText data={withSmartPunctuation(note.body)} renderLinkedImages />
           </NoteHighlights>
         }
       >
         <NoteSubscribePrompt key={note.id} />
 
-        <nav aria-label="Note navigation" className="mx-auto mt-16 flex max-w-[760px] items-center justify-between gap-4">
+        <nav aria-label="Note navigation" className="note-measure mx-auto mt-16 flex items-center justify-between gap-4">
           <Link
             href="/notes"
             className="inline-flex min-h-11 items-center gap-2 text-body text-text-muted hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"

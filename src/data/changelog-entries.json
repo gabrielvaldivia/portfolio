@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-08",
+  "title": "Notes that are easier to read",
+  "changes": [
+   "The site now loads Inter, so type looks the same on every device. Notes have shorter lines, tidier paragraph endings, calmer spacing, curly quotes and proper dashes, and text that follows your browser’s font size. Images stay wide, and saved highlights stay in place."
+  ]
+ },
+ {
   "date": "2026-12-01",
   "title": "A lighter homepage and quieter notes",
   "changes": [

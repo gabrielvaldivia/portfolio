@@ -62,7 +62,7 @@ export function RichText({ data, renderLinkedImages = false }: { data: any; rend
 
             if (linkedImage) {
               return (
-                <span className="my-10 block overflow-hidden rounded-[16px] bg-background-alt">
+                <span className="note-linked-image my-10 block overflow-hidden rounded-[16px] bg-background-alt">
                   <Image
                     alt=""
                     className="h-auto w-full"
