@@ -1,6 +1,11 @@
 {
-  "throughCommit": "88e0d3100e1ffc4ab0e29edee8d71e6b0cd4243b",
+  "throughCommit": "7ecc8ca7f9ce50cd9f9d508686cd17f63aa3741f",
   "commits": [
+    {
+      "hash": "7ecc8ca7f9ce50cd9f9d508686cd17f63aa3741f",
+      "date": "2026-12-08",
+      "subject": "Count pages at the top left and wrap note text normally"
+    },
     {
       "hash": "88e0d3100e1ffc4ab0e29edee8d71e6b0cd4243b",
       "date": "2026-12-08",

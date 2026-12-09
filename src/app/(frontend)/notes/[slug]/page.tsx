@@ -2,6 +2,7 @@ import { NoteArticle } from '@/components/NoteArticle'
 import { RichText } from '@/components/RichText'
 import { NoteBook } from '@/components/NoteBook'
 import { NoteHighlights } from '@/components/NoteHighlights'
+import { NoteMenuNotes } from '@/components/NoteMenuNotes'
 import { NoteSubscribePrompt } from '@/components/NoteSubscribePrompt'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { getNoteHighlightText } from '@/lib/noteHighlightAnchors'
@@ -135,6 +136,7 @@ export default async function NotePage({ params }: NotePageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
+      <NoteMenuNotes notes={chapters} />
       <NoteArticle
         note={note}
         slug={note.slug}
