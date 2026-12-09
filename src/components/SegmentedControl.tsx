@@ -29,7 +29,7 @@ export function SegmentedControl({
           scroll={item.scroll}
           aria-current={item.selected ? 'page' : undefined}
           className={cn(
-            'flex h-8 items-center rounded-full px-4 text-[13px] transition-colors',
+            'flex h-8 items-center rounded-full px-4 text-sm transition-colors',
             item.selected ? 'bg-background text-text-strong' : 'text-text-body hover:text-text-strong',
           )}
         >

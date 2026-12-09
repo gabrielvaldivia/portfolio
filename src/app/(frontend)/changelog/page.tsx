@@ -62,7 +62,7 @@ export default function ChangelogPage() {
                       {entry.commits.map((commit) => (
                         <li key={commit.hash} className="text-pretty">
                           <span>{commit.subject}</span>
-                          <span className="ml-2 whitespace-nowrap font-mono text-xs tabular-nums text-text-subtle">{commit.hash.slice(0, 7)}</span>
+                          <span className="ml-2 whitespace-nowrap font-mono text-[13px] tablet:text-sm tabular-nums text-text-subtle">{commit.hash.slice(0, 7)}</span>
                         </li>
                       ))}
                     </ul>

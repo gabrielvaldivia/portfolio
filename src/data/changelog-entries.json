@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "The homepage now uses seven text sizes instead of ten, and its closing line matches the headline. Tapping a note's date scrambles it into relative time. Both work marquee rows start with their most-liked cards on the left, and videos keep their true shape."
+   "Every page now shares one seven-step type scale, so lists, titles and small labels match across the site. Your liked work shows a white heart pill. Tapping a note's date scrambles it into relative time, and marquee rows start with the most-liked work."
   ]
  },
  {

@@ -277,7 +277,7 @@ export function ChatMap() {
                 {selectedConversation.location || 'Unknown location'}
               </div>
               {selectedConversation.createdAt && (
-                <div className="text-[11px] text-text-muted truncate mt-0.5">
+                <div className="text-sm text-text-muted truncate mt-0.5">
                   {formatDateTime(selectedConversation.createdAt, selectedConversation.timezone)}
                 </div>
               )}

@@ -214,8 +214,8 @@ function rubberBandInfoCounterDragOffset(offset: number) {
 
 function PhotoInfoTile({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
-    <div className={cn('min-w-0 break-words rounded-xl bg-white/[0.07] px-2 pb-3 pt-2.5 font-mono text-[13px] leading-tight text-text-on-media-body tablet:px-4 tablet:text-[15px]', className)}>
-      <span className="mb-0.5 block text-[10px] leading-tight text-text-on-media-subtle tablet:text-[11px]">
+    <div className={cn('min-w-0 break-words rounded-xl bg-white/[0.07] px-2 pb-3 pt-2.5 font-mono text-[13px] tablet:text-sm leading-tight text-text-on-media-body tablet:px-4', className)}>
+      <span className="mb-0.5 block text-[13px] tablet:text-sm leading-tight text-text-on-media-subtle">
         {label}
       </span>
       {value}

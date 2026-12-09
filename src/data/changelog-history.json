@@ -1,6 +1,11 @@
 {
-  "throughCommit": "3a96b01dea0b8605d94edd651ea1f36568789fba",
+  "throughCommit": "b3668a10510126f9371e9473144db3806e3742e2",
   "commits": [
+    {
+      "hash": "b3668a10510126f9371e9473144db3806e3742e2",
+      "date": "2026-12-09",
+      "subject": "Simplify the homepage to a seven-step type scale"
+    },
     {
       "hash": "3a96b01dea0b8605d94edd651ea1f36568789fba",
       "date": "2026-12-09",

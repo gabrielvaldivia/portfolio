@@ -763,7 +763,11 @@ export function ModuleLikeButton({
           'touch-manipulation select-none items-center gap-1.5 rounded-full font-medium transition-colors duration-150',
           variant === 'pill'
             ? 'inline-grid h-11 min-w-11 grid-cols-[18px_minmax(1ch,auto)] justify-center px-3 text-sm hover:bg-background-alt'
-            : 'inline-flex h-8 bg-black/20 hover:bg-black/30 backdrop-blur-md px-2.5 text-caption',
+            : cn(
+                'inline-flex h-8 backdrop-blur-md px-2.5 text-caption',
+                // Once you've liked something, its pill turns white so your likes stand out on the media.
+                isHeartActive ? 'bg-white hover:bg-white/90' : 'bg-black/20 hover:bg-black/30',
+              ),
           'focus-visible:ring-2 focus-visible:ring-content/30 disabled:cursor-default',
           variant !== 'pill' && 'disabled:opacity-70',
           isHeartActive
@@ -922,7 +926,7 @@ export function ModuleLikeButton({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
-            className={cn('absolute rounded-full bg-content px-2 py-1 text-[11px] leading-none text-inverse shadow-sm', variant === 'pill' ? 'bottom-full left-0 mb-3 w-60' : 'right-0 top-full mt-1 whitespace-nowrap')}
+            className={cn('absolute rounded-full bg-content px-2 py-1 text-sm leading-none text-inverse shadow-sm', variant === 'pill' ? 'bottom-full left-0 mb-3 w-60' : 'right-0 top-full mt-1 whitespace-nowrap')}
           >
             {error}
           </motion.span>

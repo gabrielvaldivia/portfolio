@@ -80,7 +80,7 @@ export function ConversationSidebarList({
               }`}
               style={{ top: index * ROW_HEIGHT, height: ROW_CONTENT_HEIGHT }}
             >
-              <div className="truncate text-[13px] text-text-muted">{getConversationTitle(conversation.title)}</div>
+              <div className="truncate text-sm text-text-muted">{getConversationTitle(conversation.title)}</div>
               <div className="mt-0.5 truncate text-[16px] text-text-strong">
                 {conversation.preview || conversation.messages?.find((message) => message.role === 'user')?.content || 'No messages'}
               </div>

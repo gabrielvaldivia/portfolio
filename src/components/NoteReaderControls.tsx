@@ -57,7 +57,7 @@ export function NoteReaderControls() {
               <input type="radio" name={`${id}-font`} value={value} checked={font === value}
                 onChange={() => updateNoteReader({ font: value })} className="sr-only" />
               <span aria-hidden="true" className="text-2xl leading-none" style={{ fontFamily: family }}>Aa</span>
-              <span className="text-xs leading-none">{label}</span>
+              <span className="text-sm leading-none">{label}</span>
             </label>
           ))}
         </div>
