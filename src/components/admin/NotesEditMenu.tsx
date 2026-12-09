@@ -1,6 +1,6 @@
 'use client'
 
-import { FormSubmit, PopupList, toast, useConfig, useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
+import { FormSubmit, PopupList, toast, useConfig, useDocumentInfo, useForm, useFormFields, useFormModified } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 
 type NoteEditorView = 'writing' | 'metadata' | 'highlights'
@@ -10,8 +10,9 @@ const TAB_SELECTOR = '.notes-editor-tabs .tabs-field__tab-button'
 
 export function NotesPublishButton() {
   const publishDate = useFormFields(([fields]) => fields.publishedAt?.value) as string | undefined
-  const { id, data, hasPublishedDoc, hasPublishPermission, uploadStatus, setHasPublishedDoc,
+  const { id, data, hasPublishedDoc, hasPublishPermission, unpublishedVersionCount, uploadStatus, setHasPublishedDoc,
     setMostRecentVersionIsAutosaved, setUnpublishedVersionCount } = useDocumentInfo()
+  const modified = useFormModified()
   const { config: { routes: { api } } } = useConfig()
   const { submit } = useForm()
   const [pickerRequest, setPickerRequest] = useState(0)
@@ -80,12 +81,15 @@ export function NotesPublishButton() {
     setCompletedPublish({ previousData: data, hasBeenPublished, hadSchedule: Boolean(schedule) })
   }
 
+  // A published note with no edits since has nothing to publish. Autosave counts
+  // each saved edit as an unpublished version, and unsaved edits mark the form modified.
+  const upToDate = !future && hasPublishedDoc && !modified && unpublishedVersionCount === 0
   const publishLabel = future ? (schedule ? (scheduleChanged ? 'Save schedule' : 'Update schedule') : 'Schedule') : hasBeenPublished ? 'Publish changes' : 'Publish'
   const compactPublishLabel = future ? (schedule ? (scheduleChanged ? 'Save' : 'Update') : 'Schedule') : 'Publish'
 
   return (
     <FormSubmit buttonId="action-save" type="button" size="medium" aria-label={publishLabel}
-      disabled={uploadStatus === 'uploading'}
+      disabled={uploadStatus === 'uploading' || upToDate}
       onClick={schedule && future && !scheduleChanged ? () => setPickerRequest((request) => request + 1) : publish}>
       <span className="notes-publish-label-full">{publishLabel}</span>
       <span className="notes-publish-label-compact" aria-hidden="true">{compactPublishLabel}</span>
