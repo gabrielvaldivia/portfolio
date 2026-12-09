@@ -1,6 +1,11 @@
 {
-  "throughCommit": "85e67caeb17888311651cd9efb741efc96bb88ee",
+  "throughCommit": "7279766f3dcea10066dfb8575d86d43eb004f5b4",
   "commits": [
+    {
+      "hash": "7279766f3dcea10066dfb8575d86d43eb004f5b4",
+      "date": "2026-12-08",
+      "subject": "Show views first in the note controls"
+    },
     {
       "hash": "85e67caeb17888311651cd9efb741efc96bb88ee",
       "date": "2026-12-08",

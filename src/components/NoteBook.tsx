@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { animate } from 'motion/react'
 import { clearBookEntry, getBookEntry, setBookEntry, useNoteReader } from '@/components/useNoteReader'
 import { copySpread, createPageCurl, type Grip, type PageCurl } from '@/lib/notePageCurl'
-import { copyChapterSpread, copyOpeningBeside, getLoadedChapter, getPageNumber, getSpreadPages, loadChapter, measureBook, pageNumberClass, rememberChapter } from '@/lib/noteChapterPages'
+import { copyChapterSpread, copyOpeningBeside, getLoadedChapter, getPageLabels, getSpreadPages, loadChapter, measureBook, rememberChapter } from '@/lib/noteChapterPages'
 import { getAdjacentChapters, type NoteChapter } from '@/lib/noteReader'
 import { firstTextIn } from '@/lib/noteReaderPosition'
 
@@ -47,7 +47,7 @@ function Book({ chapters, slug }: NoteBookProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLElement | null>(null)
   const [flow, setFlow] = useState<HTMLElement | null>(null)
-  const [book, setBook] = useState({ step: 0, pages: 1, spreads: 1, columns: 1, lead: 0, width: 0 })
+  const [book, setBook] = useState({ step: 0, pages: 1, spreads: 1, columns: 1, lead: 0, width: 0, title: '' })
   const [spread, setSpread] = useState(0)
   const bookRef = useRef(book)
   // Where a turn is heading, so quick presses add up while a page is still sliding.
@@ -486,7 +486,9 @@ function Book({ chapters, slug }: NoteBookProps) {
         <span key={index} aria-hidden="true" className="note-book-spread" style={{ left: index * book.step, width: book.step }} />
       )), flow) : null}
       {flow && book.step ? createPortal(Array.from({ length: book.pages }, (_, index) => (
-        <PageNumber key={index} {...getPageNumber(book, index + 1)} />
+        getPageLabels(book, index + 1).map(({ left, width, className, text }) => (
+          <span key={`${index} ${className}`} aria-hidden="true" className={className} style={{ left, width }}>{text}</span>
+        ))
       )), flow) : null}
 
       <div ref={curlRef} />
@@ -501,8 +503,4 @@ function Book({ chapters, slug }: NoteBookProps) {
       <span role="status" aria-live="polite" className="sr-only">{`Page ${pageLabel}`}</span>
     </div>
   )
-}
-
-function PageNumber({ left, width, text }: ReturnType<typeof getPageNumber>) {
-  return <span aria-hidden="true" className={pageNumberClass} style={{ left, width }}>{text}</span>
 }

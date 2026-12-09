@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm'
 import {
   applyNoteReader, defaultNoteReader, getAdjacentChapters, getBookPages, noteReaderScript, parseNoteReader,
 } from '../src/lib/noteReader'
-import { endsOnLeft } from '../src/lib/noteChapterPages'
+import { endsOnLeft, getPageLabels } from '../src/lib/noteChapterPages'
 import { getFold } from '../src/lib/notePageCurl'
 
 function root() {
@@ -88,4 +88,13 @@ test('the next note starts beside one that ends on a left-hand page', () => {
   assert.equal(endsOnLeft({ pages: 12, columns: 2, lead: 1 }), true)
   assert.equal(endsOnLeft({ pages: 11, columns: 2, lead: 1 }), false)
   assert.equal(endsOnLeft({ pages: 12, columns: 1, lead: 0 }), false)
+})
+
+test('two-page spreads name the author on the left and the note on the right, except on its first page', () => {
+  const book = { step: 1000, pages: 4, columns: 2, lead: 1, width: 900, title: 'A note' }
+  const texts = (page: number) => getPageLabels(book, page).map(({ text }) => text)
+  assert.deepEqual(texts(1), ['1'])
+  assert.deepEqual(texts(2), ['2', 'Gabriel Valdivia'])
+  assert.deepEqual(texts(3), ['3', 'A note'])
+  assert.deepEqual(getPageLabels({ ...book, columns: 1, lead: 0 }, 2).map(({ text }) => text), ['2 of 4'])
 })

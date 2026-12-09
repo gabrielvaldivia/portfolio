@@ -42,7 +42,8 @@ export function measureBook(flow: HTMLElement) {
   const lead = columns === 2 ? 1 : 0
   const contentRight = flow.querySelector('.rich-text')!.getBoundingClientRect().right - box.left
   const { step, pages, spreads } = getBookPages({ contentRight, spreadWidth: box.width, gap: parseFloat(style.columnGap) || 0, columns })
-  return { step, pages: pages - lead, spreads, columns, lead, width: box.width }
+  const title = flow.querySelector('.note-page-title')?.textContent || ''
+  return { step, pages: pages - lead, spreads, columns, lead, width: box.width, title }
 }
 
 /** The numbered pages showing in a spread, counted from 1. */
@@ -50,17 +51,22 @@ export function getSpreadPages({ pages, columns, lead }: { pages: number; column
   return { first: Math.max(1, spread * columns + 1 - lead), last: Math.min((spread + 1) * columns - lead, pages) }
 }
 
-export const pageNumberClass = 'note-book-number text-sm min-[810px]:text-[10px] tabular-nums text-text-muted'
-
-export function getPageNumber({ step, pages, columns, lead, width }: ReturnType<typeof measureBook>, page: number) {
-  return {
-    left: (page - 1 + lead) * step / columns,
-    width: step / columns - (step - width),
-    text: columns === 1 ? `${page} of ${pages}` : String(page),
-  }
-}
-
 type Book = ReturnType<typeof measureBook>
+
+const labelClass = 'text-sm min-[810px]:text-[12px] tabular-nums text-text-muted'
+
+/**
+ * The small print around a page: its number and, with two showing, the author above the left page
+ * and the note's title above the right. A note's first page already shows its title.
+ */
+export function getPageLabels({ step, pages, columns, lead, width, title }: Omit<Book, 'spreads'>, page: number) {
+  const slot = page - 1 + lead
+  const place = { left: slot * step / columns, width: step / columns - (step - width) }
+  const labels = [{ ...place, className: `note-book-number ${labelClass}`, text: columns === 1 ? `${page} of ${pages}` : String(page) }]
+  const heading = columns === 1 || page === 1 ? '' : slot % 2 ? title : 'Gabriel Valdivia'
+  if (heading) labels.push({ ...place, className: `note-book-heading ${labelClass}`, text: heading })
+  return labels
+}
 
 /** Lays out a note that is not open for this window. */
 function layOutChapter(host: HTMLElement, flow: HTMLElement) {
@@ -76,12 +82,13 @@ function layOutChapter(host: HTMLElement, flow: HTMLElement) {
   const show = (spread: number) => {
     const { first, last } = getSpreadPages(book, spread)
     for (let index = first; index <= last; index++) {
-      const { left, width, text } = getPageNumber(book, index)
-      const number = document.createElement('span')
-      number.className = pageNumberClass
-      number.style.cssText = `left: ${left}px; width: ${width}px`
-      number.textContent = text
-      copy.append(number)
+      for (const { left, width, className, text } of getPageLabels(book, index)) {
+        const label = document.createElement('span')
+        label.className = className
+        label.style.cssText = `left: ${left}px; width: ${width}px`
+        label.textContent = text
+        copy.append(label)
+      }
     }
     copy.style.left = `${-spread * book.step}px`
     return page

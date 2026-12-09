@@ -502,8 +502,8 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
       --book-top: 72px;
       /* Clears the pill. */
       --book-bottom: calc(60px + var(--note-pill-bottom));
-      /* The page number sits above the text on a single page, level with the menu button, and
-         below it on two. These are its space, inside --book-top and --book-bottom. */
+      /* Space for the small print above and below the text, inside --book-top and --book-bottom.
+         A single page has its number above. Two have a heading above and a number below. */
       --book-head: 56px;
       --book-folio: 0px;
       --book-columns: 1;
@@ -566,11 +566,15 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     }
 
     /* Printed on the page, so it turns with it. */
-    .note-book-number {
+    .note-book-number,
+    .note-book-heading {
       position: absolute;
+      /* Level with the menu button. */
       top: calc(-1 * var(--book-head));
+      overflow: hidden;
       line-height: 40px;
       text-align: center;
+      text-overflow: ellipsis;
       white-space: nowrap;
       pointer-events: none;
       user-select: none;
@@ -656,9 +660,9 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     }
     /* The next note's opening page, printed beside the end of this one. */
     .note-book-flow > .note-curl-page {
-      top: 0;
+      top: calc(-1 * var(--book-head));
       left: calc(var(--spread-left) - var(--book-left));
-      height: calc(100% + var(--book-folio));
+      height: calc(100% + var(--book-head) + var(--book-folio));
       pointer-events: none;
     }
     .note-curl-through { opacity: 0.1; }
@@ -706,10 +710,10 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
   @media (min-width: 810px) and (orientation: landscape) {
     html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page {
       --book-columns: 2;
-      /* Level with the menu button. */
-      --book-top: 40px;
+      --book-menu-top: 40px;
+      --book-head: 52px;
+      --book-top: calc(var(--book-menu-top) + var(--book-head));
       --book-bottom: 68px;
-      --book-head: 0px;
       --book-folio: 44px;
       /* 56px between pages on an unfolded phone, up to 112px on a laptop. */
       --book-fold: clamp(56px, 11.5vw - 53px, 112px);
@@ -729,6 +733,9 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
       height: 1px;
       break-after: column;
     }
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page-header {
+      padding-top: max(1.5rem, 33svh - 4rem - var(--book-head));
+    }
     html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-book-number {
       top: auto;
       bottom: calc(-1 * var(--book-folio));
@@ -737,6 +744,6 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
   }
 
   @media (min-width: 810px) and (max-width: 1199px) and (max-height: 700px) {
-    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page { --book-top: 20px; }
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page { --book-menu-top: 20px; }
   }
 }
