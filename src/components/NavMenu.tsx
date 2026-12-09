@@ -375,7 +375,7 @@ function MorphMenu({
               className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col pb-2"
             >
               {/* The title starts where the note titles do, level with the chevron */}
-              <div className="relative flex h-10 items-center pl-8">
+              <div className="relative flex h-10 items-center pl-9">
                 <button
                   type="button"
                   onClick={() => {
@@ -391,11 +391,12 @@ function MorphMenu({
                     open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
                   )}
                 >
-                  <ChevronLeft className="size-[18px] translate-y-[4.75px] text-text-strong opacity-40 transition-opacity duration-150 group-hover/back:opacity-100 group-focus-visible/back:opacity-100" strokeWidth={1.5} aria-hidden="true" />
+                  {/* As tall as the open X (two 16px lines crossed at 45°), with the same 1.5px stroke */}
+                  <ChevronLeft className="size-[22.6px] translate-y-[4.75px] text-text-strong opacity-40 transition-opacity duration-150 group-hover/back:opacity-100 group-focus-visible/back:opacity-100" strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
                 </button>
                 <span
                   className={cn(
-                    'translate-y-[4.75px] text-body text-text-subtle transition-opacity duration-200',
+                    'translate-y-[4.75px] text-body text-text-strong transition-opacity duration-200',
                     open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
                   )}
                 >
@@ -419,7 +420,7 @@ function MorphMenu({
                       // Leaving for the pages, the notes slide off to the right in the same order
                       style={{ transitionDelay: shown ? '75ms' : `${Math.min(index, 8) * 20}ms` }}
                       className={cn(
-                        'flex items-baseline gap-2 py-1.5 text-body text-pretty transition-[color,opacity,translate] duration-200 ease-out motion-reduce:translate-x-0 motion-reduce:duration-0',
+                        'flex items-baseline gap-3 py-1.5 text-body text-pretty transition-[color,opacity,translate] duration-200 ease-out motion-reduce:translate-x-0 motion-reduce:duration-0',
                         shown ? 'translate-x-0 opacity-100' : 'opacity-0',
                         !shown && view === 'pages' && 'translate-x-3',
                         isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',
@@ -438,7 +439,7 @@ function MorphMenu({
                   onNavigate={(event) => onNavigate(event, '/notes')}
                   style={{ transitionDelay: open && view === 'notes' ? '75ms' : `${menuNotes.length * 20}ms` }}
                   className={cn(
-                    'flex items-baseline gap-2 py-1.5 text-body text-text-subtle transition-[color,opacity,translate] duration-200 ease-out hover:text-text-strong motion-reduce:translate-x-0 motion-reduce:duration-0',
+                    'flex items-baseline gap-3 py-1.5 text-body text-text-subtle transition-[color,opacity,translate] duration-200 ease-out hover:text-text-strong motion-reduce:translate-x-0 motion-reduce:duration-0',
                     open && view === 'notes' ? 'translate-x-0 opacity-100' : 'opacity-0',
                     !(open && view === 'notes') && view === 'pages' && 'translate-x-3',
                   )}
