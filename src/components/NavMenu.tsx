@@ -395,7 +395,7 @@ function MorphMenu({
                 </button>
                 <span
                   className={cn(
-                    'translate-y-[4.75px] text-body text-text-strong transition-opacity duration-200',
+                    'translate-y-[4.75px] text-body text-text-subtle transition-opacity duration-200',
                     open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
                   )}
                 >
