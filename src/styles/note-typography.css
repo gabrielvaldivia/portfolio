@@ -20,6 +20,9 @@
   --note-h3-space-after: 16px;
   --note-title-body-gap: 48px;
   --note-body-leading: 1.55;
+  /* Column width in body ems. Each font's value gives about 64-74 characters a line. */
+  --note-measure-em: 32;
+  --note-measure: calc(var(--note-measure-em) * var(--note-body-size));
 }
 
 .note-page {
@@ -27,10 +30,7 @@
   --note-rem: calc(1rem * var(--note-scale, 1) * var(--note-font-scale));
   /* The title follows the reader's text size, but not each font's body adjustment. */
   --note-title-rem: calc(1rem * var(--note-scale, 1));
-  /* Column width in body ems. Each font's value gives about 64-74 characters a line. */
   --note-font-scale: 1;
-  --note-measure-em: 32;
-  --note-measure: calc(var(--note-measure-em) * var(--note-body-size));
   --note-body-tracking: -0.01em;
   --note-title-tracking: -0.03em;
   --note-content: var(--color-text-strong);
@@ -253,8 +253,10 @@ html[data-theme='dark'] .collection-edit--notes {
   }
 }
 
-/* Follows the reading font and text size, so lines keep a comfortable length. */
-.note-measure {
+/* Follows the reading font and text size, so lines keep a comfortable length.
+   The editor shares it, so lines break in the same places while writing. */
+.note-measure,
+.collection-edit--notes .notes-editor-body {
   max-width: var(--note-measure, 40rem);
 }
 
@@ -428,8 +430,10 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
 
 /* With room beside the text, the note controls stand at the right, in line with the menu button. */
 @media (min-width: 810px) {
-  .note-page { --note-side-gutter: 112px; }
-  .note-page .note-measure { max-width: min(var(--note-measure), 100vw - 2 * var(--note-side-gutter)); }
+  .note-page,
+  .collection-edit--notes { --note-side-gutter: 112px; }
+  .note-page .note-measure,
+  .collection-edit--notes .notes-editor-body { max-width: min(var(--note-measure), 100vw - 2 * var(--note-side-gutter)); }
 
   [data-note-actions] {
     display: block;

@@ -1,6 +1,11 @@
 {
-  "throughCommit": "6c9ade9712f2d8c9db1d5621b09299b58ed097e7",
+  "throughCommit": "e04d461d192483435906acdc61cbd500b232f9d6",
   "commits": [
+    {
+      "hash": "e04d461d192483435906acdc61cbd500b232f9d6",
+      "date": "2026-12-08",
+      "subject": "Keep reading settings open between layouts and refine note controls"
+    },
     {
       "hash": "6c9ade9712f2d8c9db1d5621b09299b58ed097e7",
       "date": "2026-12-08",

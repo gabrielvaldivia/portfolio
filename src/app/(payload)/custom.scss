@@ -5050,8 +5050,9 @@ body:has(.collection-edit--notes) .app-header__step-nav > a:not(.step-nav__home)
 }
 
 .collection-edit--notes .document-fields--no-sidebar {
-  width: 100%;
-  max-width: none;
+  /* Outranks the width other collections share, leaving the title the 760px it has when published. */
+  width: 100% !important;
+  max-width: none !important;
   margin: 0;
 }
 
@@ -5180,8 +5181,7 @@ body:has(.collection-edit--notes) .app-header__step-nav > a:not(.step-nav__home)
 }
 
 .collection-edit--notes .notes-editor-body {
-  /* Same measure as the published note, so line breaks match while writing. */
-  max-width: 640px;
+  /* Its width comes from note-typography.css, with the published note's. */
   margin: 0 auto;
 }
 

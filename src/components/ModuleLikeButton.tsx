@@ -768,7 +768,7 @@ export function ModuleLikeButton({
           variant !== 'pill' && 'disabled:opacity-70',
           isHeartActive
             ? 'text-text-like hover:text-text-like-hover'
-            : variant === 'pill' ? 'text-text-body hover:text-text-strong' : 'text-white',
+            : variant === 'pill' ? 'text-text-body hover:text-text-strong' : 'text-text-on-media-strong',
         )}
         style={heartColor ? { color: heartColor } : undefined}
         animate={{
