@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "On a note, the menu now opens on your nine newest notes under a Notes title, with the current one marked and a View all link. The back arrow returns to the site's pages, which slide in one by one. In the editor, Publish stays off until a published note changes."
+   "On a note, the menu now opens on your nine newest notes with the current one marked and a View all link; the back arrow slides the site's pages back in. Highlights and reading controls open with a softer, gently bouncing motion. Publish stays off until a published note changes."
   ]
  },
  {
