@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "On a note, the menu now opens on your nine newest notes with the current one marked and a View all link; the back arrow slides the site's pages back in. Highlights and reading controls open with a quick, soft spring. Publish stays off until a published note changes."
+   "On a note, the menu opens on your nine newest notes, the current one marked, plus View all; back slides the site's pages in. Note controls open with a quick, soft spring. The name in the header matches the nav's size. Publish stays off until a published note changes."
   ]
  },
  {
