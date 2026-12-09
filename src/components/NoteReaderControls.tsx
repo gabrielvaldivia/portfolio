@@ -31,25 +31,25 @@ export function NoteReaderReset() {
   )
 }
 
-export function NoteReaderControls({ onLayoutChange }: { onLayoutChange: () => void }) {
+export function NoteReaderControls() {
   const id = useId()
   const { font, size, layout } = useNoteReader()
   return (
-    <div className={cn(noteReaderFontVariables, 'flex flex-col gap-5 px-4 pt-1 pb-4')}>
+    <div className={cn(noteReaderFontVariables, 'px-4 pt-1 pb-4')}>
       <fieldset>
         <legend className="sr-only">Layout</legend>
         <div className="grid grid-cols-2 gap-2">
           {layouts.map(({ value, label, Icon }) => (
             <label key={value} className={cn(optionClass, 'h-11 gap-2 text-sm')}>
               <input type="radio" name={`${id}-layout`} value={value} checked={layout === value}
-                onChange={() => { onLayoutChange(); updateNoteReader({ layout: value }) }} className="sr-only" />
+                onChange={() => updateNoteReader({ layout: value })} className="sr-only" />
               <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
               {label}
             </label>
           ))}
         </div>
       </fieldset>
-      <fieldset>
+      <fieldset className="mt-5">
         <legend className="sr-only">Font</legend>
         <div className="grid grid-cols-4 gap-2">
           {fonts.map(({ value, label, family }) => (
@@ -62,15 +62,19 @@ export function NoteReaderControls({ onLayoutChange }: { onLayoutChange: () => v
           ))}
         </div>
       </fieldset>
-      {/* Book pages size their text from the window. */}
-      {layout === 'book' ? null : <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="text-sm leading-none">A</span>
-        <input type="range" className="note-size-slider" aria-label="Text size" aria-valuetext={`${size}%`}
-          min={noteSizeRange.min} max={noteSizeRange.max} step={noteSizeRange.step} value={size}
-          style={{ '--note-size-progress': `${(size - noteSizeRange.min) / (noteSizeRange.max - noteSizeRange.min) * 100}%` } as React.CSSProperties}
-          onChange={(event) => updateNoteReader({ size: Number(event.target.value) })} />
-        <span aria-hidden="true" className="text-2xl leading-none">A</span>
-      </div>}
+      {/* Book pages size their text from the window, so the panel closes up over the slider. */}
+      <div className="note-size-row" data-open={layout !== 'book'} aria-hidden={layout === 'book'} inert={layout === 'book'}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="flex items-center gap-3 pt-5">
+            <span aria-hidden="true" className="text-sm leading-none">A</span>
+            <input type="range" className="note-size-slider" aria-label="Text size" aria-valuetext={`${size}%`}
+              min={noteSizeRange.min} max={noteSizeRange.max} step={noteSizeRange.step} value={size}
+              style={{ '--note-size-progress': `${(size - noteSizeRange.min) / (noteSizeRange.max - noteSizeRange.min) * 100}%` } as React.CSSProperties}
+              onChange={(event) => updateNoteReader({ size: Number(event.target.value) })} />
+            <span aria-hidden="true" className="text-2xl leading-none">A</span>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

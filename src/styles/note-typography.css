@@ -332,6 +332,16 @@ html[data-note-font='typewriter'] .note-page {
   }
 }
 
+/* Opens at the same pace as the panel around it, which grows to fit. */
+.note-size-row {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms;
+  &[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
 .note-size-slider {
   flex: 1;
   min-width: 0;
@@ -343,7 +353,7 @@ html[data-note-font='typewriter'] .note-page {
   touch-action: pan-y;
 }
 
-.note-size-slider:focus-visible { outline: 2px solid var(--color-content); border-radius: 8px; }
+.note-size-slider:focus-visible { outline: 2px solid var(--color-content); outline-offset: -2px; border-radius: 8px; }
 
 .note-size-slider::-webkit-slider-runnable-track {
   height: 4px;
@@ -435,7 +445,7 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     width: 40px;
     translate: 0 -50%;
   }
-  [data-note-actions-buttons] { flex-direction: column; padding: 0; }
+  [data-note-actions-buttons] { flex-direction: column; gap: 8px; padding: 0; }
 
   [data-note-actions-buttons] button {
     display: flex;

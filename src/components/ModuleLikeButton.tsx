@@ -816,9 +816,9 @@ export function ModuleLikeButton({
             animate={smallHeartAnimation}
             transition={smallHeartTransition}
           >
-            {variant === 'pill' && data.count === 0 && !isHeartActive
-              ? <Heart className="size-[18px]" aria-hidden="true" />
-              : <HeartIcon className={cn('size-[18px]', variant !== 'pill' && !isHeartActive && 'opacity-45')} />}
+            {isHeartActive
+              ? <HeartIcon className="size-[18px]" />
+              : <Heart size={17} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />}
           </motion.span>
 
           <AnimatePresence>

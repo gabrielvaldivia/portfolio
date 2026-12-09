@@ -24,6 +24,10 @@ const getServerMobileSnapshot = () => false
 
 const noteBody = '[data-note-highlight-body]'
 
+// Sized by eye, as each icon fills its square differently: a compact heart (17, in the like button)
+// looks as big as a wide, low eye or a thin highlighter. Every line is equally thick.
+const iconStroke = { strokeWidth: 1.5, absoluteStrokeWidth: true, 'aria-hidden': true } as const
+
 type PanelSide = 'top' | 'left'
 type NoteActionsProps = {
   noteId: string
@@ -80,7 +84,7 @@ function NoteViews({ noteId, panelSide, enabled, reveal, onLoadSettled }: { note
           className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
           aria-label={count === null ? 'Views unavailable' : `${count.toLocaleString('en-US')} ${count === 1 ? 'view' : 'views'}`}
           aria-describedby={tooltipOpen ? tooltipId : undefined} aria-controls={tooltipOpen ? tooltipId : undefined} aria-haspopup={undefined}>
-          <Eye className="size-[18px]" aria-hidden="true" />
+          <Eye size={19} {...iconStroke} className="shrink-0" />
           <NoteActivityCount value={count} reveal={reveal} compact />
         </button>
       </PopoverTrigger>
@@ -238,7 +242,7 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
           </NotePanel>
         ) : (
           <NotePanel open={open} title="Reading" label="Reading settings" headerAction={<NoteReaderReset />} returnFocus={returnFocus} onClose={close}>
-            <NoteReaderControls onLayoutChange={() => { returnFocus.current = noteBody; close() }} />
+            <NoteReaderControls />
           </NotePanel>
         )}
         <div ref={buttonsRef} data-note-actions-buttons aria-hidden={open} inert={open}
@@ -249,14 +253,14 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
             : <ModuleLikeButtonShell noun="note" variant="pill" />}
           <button type="button" aria-label={highlightsReady ? `${highlights.length} highlighted passages. Show highlights` : 'Show highlights'}
             aria-haspopup="dialog" aria-expanded={open && panel === 'highlights'} data-note-highlights-trigger onClick={() => openPanel('highlights')}
-            className="inline-grid h-11 min-w-11 grid-cols-[18px_minmax(1ch,auto)] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
-            <Highlighter className={cn('col-start-1 row-start-1 size-[18px]', highlightsReady && highlights.length === 0 && 'col-span-2 justify-self-center')} aria-hidden="true" />
+            className="inline-grid h-11 min-w-11 grid-cols-[19px_minmax(1ch,auto)] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
+            <Highlighter size={19} {...iconStroke} className={cn('col-start-1 row-start-1 shrink-0', highlightsReady && highlights.length === 0 && 'col-span-2 justify-self-center')} />
             <NoteActivityCount value={highlightsReady ? highlights.length : null} reveal={revealed} hideZero className="col-start-2 row-start-1 text-left" />
           </button>
           <button type="button" aria-label="Reading settings" aria-haspopup="dialog" aria-expanded={open && panel === 'reader'} data-note-reader-trigger
             onClick={() => openPanel('reader')}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
-            <ALargeSmall className="size-[22px]" strokeWidth={1.75} aria-hidden="true" />
+            <ALargeSmall size={20} {...iconStroke} className="shrink-0" />
           </button>
         </div>
       </motion.div>

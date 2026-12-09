@@ -15,26 +15,6 @@ type ModuleLikeButtonProps = {
   onLoadSettled?: () => void
 }
 
-const HEART_ICON_SIZE = 18
-
-function HeartIcon({ className, size = HEART_ICON_SIZE }: { className?: string; size?: number }) {
-  return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        fill="currentColor"
-        d="M12 21.75c-.33 0-.65-.12-.9-.35C5.18 16.05 2 13.06 2 8.8 2 5.43 4.6 3 7.8 3c1.8 0 3.36.78 4.2 2 .84-1.22 2.4-2 4.2-2C19.4 3 22 5.43 22 8.8c0 4.26-3.18 7.25-9.1 12.6-.25.23-.57.35-.9.35Z"
-      />
-    </svg>
-  )
-}
-
 export function ModuleLikeButtonShell({
   initialCount = 0,
   noun = 'module',
@@ -63,9 +43,7 @@ export function ModuleLikeButtonShell({
         )}
       >
         <span className={cn('relative inline-flex size-[18px] items-center justify-center overflow-visible', variant === 'pill' && 'col-start-1 row-start-1', variant === 'pill' && initialCount === 0 && 'col-span-2 justify-self-center')}>
-          {variant === 'pill' && initialCount === 0
-            ? <Heart className="size-[18px]" aria-hidden="true" />
-            : <HeartIcon className={cn('size-[18px]', variant !== 'pill' && 'opacity-45')} />}
+          <Heart size={17} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
         </span>
         <span aria-hidden="true" className={cn('relative h-[1em] min-w-[1ch] items-center overflow-hidden tabular-nums leading-none', initialCount === 0 && variant !== 'pill' ? 'hidden' : 'inline-flex', variant === 'pill' && 'col-start-2 row-start-1 font-mono text-text-muted', initialCount === 0 && variant === 'pill' && 'invisible')}>
           <span className="inline-block">{variant === 'pill' ? initialCount.toLocaleString('en-US', { notation: 'compact' }) : initialCount}</span>
