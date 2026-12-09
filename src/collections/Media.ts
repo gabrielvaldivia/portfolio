@@ -1,6 +1,30 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { normalizeCloudUploadBuffers } from '../lib/payloadUploadBuffers'
 import { protectNoteMedia } from '../lib/protectNoteMedia'
+import { readVideoDimensionsFromUrl } from '../lib/videoDimensions'
+
+/** Payload measures images only; save a video's size so cards and frames keep its shape before it loads. */
+const recordVideoDimensions: CollectionAfterChangeHook = async ({ doc, req }) => {
+  if (req.context?.recordingVideoDimensions) return doc
+  if (!String(doc.mimeType || '').startsWith('video/') || (doc.width && doc.height)) return doc
+  if (typeof doc.url !== 'string' || !/^https?:\/\//.test(doc.url)) return doc
+
+  try {
+    const dimensions = await readVideoDimensionsFromUrl(doc.url)
+    if (!dimensions) return doc
+    await req.payload.update({
+      collection: 'media',
+      id: doc.id,
+      data: dimensions,
+      req,
+      context: { recordingVideoDimensions: true },
+    })
+    return { ...doc, ...dimensions }
+  } catch (error) {
+    req.payload.logger.warn({ err: error, msg: `Could not read video dimensions for media ${doc.id}` })
+    return doc
+  }
+}
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -22,6 +46,7 @@ export const Media: CollectionConfig = {
         normalizeCloudUploadBuffers(req)
         return doc
       },
+      recordVideoDimensions,
     ],
   },
   admin: {

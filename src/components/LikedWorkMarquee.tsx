@@ -80,9 +80,7 @@ function WorkMedia({
     <PayloadImage
       media={thumbnail}
       alt=""
-      {...(thumbnail.browser && thumbnail.width && thumbnail.height
-        ? { width: thumbnail.width, height: thumbnail.height }
-        : { fill: true })}
+      fill
       sizes="(max-width: 809px) 384px, (max-width: 1279px) 512px, 560px"
       loading={imageLoading}
       className={className}
@@ -99,8 +97,8 @@ function WorkThumbnail({
 }) {
   const cropFromTop = Boolean(thumbnail.browser || thumbnail.cropFromTop)
   const mediaClassName = cn(
-    'block',
-    thumbnail.browser ? 'h-auto w-full' : 'size-full',
+    'block size-full',
+    thumbnail.browser && 'absolute inset-0',
     cropFromTop
       ? 'object-cover object-top'
       : thumbnail.fit === 'contain'
@@ -365,7 +363,7 @@ export function LikedWorkMarquee({
   const lead = expanded && !renderAllItems ? effectiveWindowSize : 0
   const leadOffsetRef = useRef(0)
   const isRightward = direction === 'right' && !renderAllItems
-  // Rightward rows start with their top-ranked card at the right edge.
+  // Rightward rows start with their top-ranked card at the left edge, with the next ranks entering from the left.
   const orderedItems = useMemo(
     () => isRightward ? orderRightwardMarqueeItems(items, effectiveWindowSize) : items,
     [isRightward, items, effectiveWindowSize],
@@ -415,17 +413,8 @@ export function LikedWorkMarquee({
       : 0
     loopDistanceRef.current = distance
 
-    const marquee = marqueeRef.current
-    const track = marquee?.querySelector('.liked-work-marquee-track')
-    if (!isRightward || !marquee || !track || distance <= 0) {
-      x.set(0)
-      return
-    }
-    // Align the first window's last card, the top-ranked one, to the right edge.
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
-    const offset = marquee.clientWidth - (distance - gap)
-    x.set(Math.min(0, Math.max(offset, -distance + 1)))
-  }, [effectiveWindowSize, renderAllItems, isRightward, orderedItems, x])
+    x.set(0)
+  }, [effectiveWindowSize, renderAllItems, orderedItems, x])
 
   // Keep cards visually still when the extra lead window mounts or unmounts.
   useLayoutEffect(() => {

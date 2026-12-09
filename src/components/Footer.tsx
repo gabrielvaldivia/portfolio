@@ -2,13 +2,12 @@
 
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { SocialIcon } from './Icons'
+import { useScrambleText } from '@/lib/useScrambleText'
 
 const ALTERNATE_COPYRIGHT = '© Copyright is a fallacy'
-const SCRAMBLE_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?#$%&'
-const SCRAMBLE_DURATION = 600
 const FOOTER_TEXT_LINK_CLASS =
   'font-mono text-sm uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content'
 const FOOTER_LINKS = [
@@ -35,72 +34,18 @@ export function Footer({
   const year = new Date().getFullYear()
   const original = copyright || `© Copyright ${year}`
   const [flipped, setFlipped] = useState(false)
-  const [displayedCopyright, setDisplayedCopyright] = useState(original)
-  const displayedCopyrightRef = useRef(original)
+  const [displayedCopyright, scrambleCopyrightTo] = useScrambleText(original)
   const flippedRef = useRef(false)
-  const animationFrameRef = useRef<number | null>(null)
   const footerSocialLinks = [
     { platform: 'Email', url: `mailto:${email}` },
     ...socialLinks,
   ]
 
-  useEffect(() => {
-    return () => {
-      if (animationFrameRef.current !== null) {
-        cancelAnimationFrame(animationFrameRef.current)
-      }
-    }
-  }, [])
-
-  const updateDisplayedCopyright = (value: string) => {
-    displayedCopyrightRef.current = value
-    setDisplayedCopyright(value)
-  }
-
   const handleCopyrightClick = () => {
     const nextFlipped = !flippedRef.current
-    const target = nextFlipped ? ALTERNATE_COPYRIGHT : original
-
     flippedRef.current = nextFlipped
     setFlipped(nextFlipped)
-
-    if (animationFrameRef.current !== null) {
-      cancelAnimationFrame(animationFrameRef.current)
-    }
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      updateDisplayedCopyright(target)
-      return
-    }
-
-    const source = displayedCopyrightRef.current
-    const characterCount = Math.max(source.length, target.length)
-    const startedAt = performance.now()
-
-    const scramble = (now: number) => {
-      const progress = Math.min((now - startedAt) / SCRAMBLE_DURATION, 1)
-      const resolvedCharacters = Math.floor(progress * characterCount)
-
-      const nextText = Array.from({ length: characterCount }, (_, index) => {
-        if (index < resolvedCharacters || progress === 1) {
-          return target[index] ?? ' '
-        }
-
-        return SCRAMBLE_CHARACTERS[
-          Math.floor(Math.random() * SCRAMBLE_CHARACTERS.length)
-        ]
-      }).join('')
-
-      updateDisplayedCopyright(progress === 1 ? target : nextText)
-
-      if (progress < 1) {
-        animationFrameRef.current = requestAnimationFrame(scramble)
-      } else {
-        animationFrameRef.current = null
-      }
-    }
-
-    animationFrameRef.current = requestAnimationFrame(scramble)
+    scrambleCopyrightTo(nextFlipped ? ALTERNATE_COPYRIGHT : original)
   }
 
   if (pathname.startsWith('/chat') || pathname === '/timeline') return null

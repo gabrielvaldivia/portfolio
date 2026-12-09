@@ -84,10 +84,10 @@ test('opens a matching gap in the other row around the center', () => {
   assert.equal(row.expandedPosition, undefined)
 })
 
-test('puts top ranks at the end of a rightward row and next ranks before it', () => {
+test('starts a rightward row in rank order and enters the next ranks from the left', () => {
   const ordered = orderRightwardMarqueeItems(['1', '2', '3', '4', '5', '6'], 3)
-  // The first window reads 3, 2, 1 left to right, so 1 starts at the right edge.
-  assert.deepEqual(ordered.slice(0, 3), ['3', '2', '1'])
-  // Wrapping left from the window continues down the ranks: 4, 5, 6.
+  // The first window reads 1, 2, 3 left to right, so 1 starts at the left edge.
+  assert.deepEqual(ordered.slice(0, 3), ['1', '2', '3'])
+  // Cards entering from the left continue down the ranks: 4, then 5, then 6.
   assert.deepEqual(getCircularMarqueeEntries(ordered, -3, 3).map(({ item }) => item), ['6', '5', '4'])
 })

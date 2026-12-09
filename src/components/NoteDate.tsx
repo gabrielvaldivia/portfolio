@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useScrambleText } from '@/lib/useScrambleText'
 
 const relativeFormatter = new Intl.RelativeTimeFormat('en-US', { numeric: 'always' })
 const minute = 60_000
@@ -26,16 +27,23 @@ function formatRelativeDate(dateTime: string) {
 
 export function NoteDate({ dateTime, label }: { dateTime: string; label: string }) {
   const [relativeDate, setRelativeDate] = useState<string | null>(null)
+  const [displayedDate, scrambleDateTo] = useScrambleText(label)
   const action = relativeDate ? 'Show absolute date' : 'Show relative date'
+
+  const handleClick = () => {
+    const next = relativeDate ? null : formatRelativeDate(dateTime)
+    setRelativeDate(next)
+    scrambleDateTo(next || label)
+  }
 
   return (
     <button
       type="button"
-      onClick={() => setRelativeDate(relativeDate ? null : formatRelativeDate(dateTime))}
+      onClick={handleClick}
       aria-label={`${relativeDate || label}. ${action}`}
       className="cursor-pointer rounded-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"
     >
-      <time dateTime={dateTime}>{relativeDate || label}</time>
+      <time dateTime={dateTime} className="whitespace-pre">{displayedDate}</time>
     </button>
   )
 }

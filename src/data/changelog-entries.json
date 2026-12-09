@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "On a note, the menu opens on your nine newest notes, the current one marked, plus View all; back slides the site's pages in. Note controls open with a quick, soft spring. The name in the header matches the nav's size. Publish stays off until a published note changes."
+   "The note menu opens on your nine newest notes. Tapping a note's date scrambles it into relative time. Both work marquee rows start with their most-liked cards on the left, and videos keep their true shape. Approach titles match their descriptions' size."
   ]
  },
  {

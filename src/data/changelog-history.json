@@ -1,6 +1,41 @@
 {
-  "throughCommit": "63434585e14fc49de3e4c45e85c6616f7ddfda83",
+  "throughCommit": "0ed0dc197cacc932d04d76c7f799a31e89e167f3",
   "commits": [
+    {
+      "hash": "0ed0dc197cacc932d04d76c7f799a31e89e167f3",
+      "date": "2026-12-09",
+      "subject": "Match the header name's size to the nav links"
+    },
+    {
+      "hash": "fb188c47d54d15b1a52d051b6796daa0bc80c524",
+      "date": "2026-12-09",
+      "subject": "Speed up the note controls' open spring to 450ms"
+    },
+    {
+      "hash": "e976176e728fdfca402ec5591626ef607c84aafb",
+      "date": "2026-12-09",
+      "subject": "Open the note controls with a softer, slower spring"
+    },
+    {
+      "hash": "f350ff53cee9eb29c5375bb460b556ae9da7e0e0",
+      "date": "2026-12-09",
+      "subject": "Keep Publish disabled until a published note has changes"
+    },
+    {
+      "hash": "8e1203e5d5c6bbc22535a0778fc743e4492327f0",
+      "date": "2026-12-09",
+      "subject": "Match the note menu's back arrow to the close icon and give the text more room"
+    },
+    {
+      "hash": "4410bb62532de2b1b30f4d75cb56d98f127013e2",
+      "date": "2026-12-09",
+      "subject": "Make the note menu's Notes title gray"
+    },
+    {
+      "hash": "1c986020b1f9555e06cf92dc6b9295b6c6456b76",
+      "date": "2026-12-09",
+      "subject": "Set the note menu's Notes title in the menu's regular weight"
+    },
     {
       "hash": "63434585e14fc49de3e4c45e85c6616f7ddfda83",
       "date": "2026-12-09",
