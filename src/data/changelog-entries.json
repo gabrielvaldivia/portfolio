@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "On a note, the menu now opens on a list of every note under a Notes title, with the one you're reading marked. The back arrow beside it returns to the site's pages, which slide in from the left one after another."
+   "On a note, the menu now opens on your nine newest notes under a quiet Notes title, with the one you're reading marked and a View all link to the full list. The back arrow beside it returns to the site's pages, which slide in from the left one after another."
   ]
  },
  {
