@@ -45,14 +45,14 @@ function MobileNotesSubscribe() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <LayoutGroup id={layoutId}>
         <Dialog.Portal forceMount>
-          <motion.div layoutRoot className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-5 lg:hidden">
+          <motion.div layoutRoot className="pointer-events-none fixed inset-x-0 bottom-(--note-pill-bottom) z-40 flex justify-center px-5 lg:hidden">
             <Dialog.Trigger asChild>
               <motion.button
                 layoutId={reduceMotion ? undefined : 'subscribe-surface'}
-                style={{ borderRadius: 28 }}
+                style={{ borderRadius: 20 }}
                 transition={surfaceTransition}
                 type="button"
-                className="pointer-events-auto flex h-14 cursor-pointer items-center justify-center bg-floating px-6 text-sm font-medium text-text-body backdrop-blur-[40px] hover:bg-background-alt-hover hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
+                className="pointer-events-auto flex h-10 cursor-pointer items-center justify-center bg-floating px-5 text-sm font-medium text-text-body backdrop-blur-[40px] hover:bg-background-alt-hover hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
               >
                 <motion.span
                   animate={{ opacity: open ? 0 : 1 }}
@@ -91,7 +91,7 @@ function MobileNotesSubscribe() {
                     layoutId={reduceMotion ? undefined : 'subscribe-surface'}
                     style={{ borderRadius: 16 }}
                     transition={surfaceTransition}
-                    className="pointer-events-auto absolute inset-x-5 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] mx-auto max-h-[calc(100dvh-3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-lg overflow-y-auto overscroll-contain bg-elevated p-6 text-text-strong outline-none"
+                    className="pointer-events-auto absolute inset-x-5 bottom-(--note-pill-bottom) mx-auto max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-var(--note-pill-bottom))] max-w-lg overflow-y-auto overscroll-contain bg-elevated p-6 text-text-strong outline-none"
                   >
                     <motion.div
                       className="relative"

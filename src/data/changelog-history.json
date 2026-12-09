@@ -1,6 +1,11 @@
 {
-  "throughCommit": "e04d461d192483435906acdc61cbd500b232f9d6",
+  "throughCommit": "49321753e38adaca7b69f61ccdc30a1cd84069c2",
   "commits": [
+    {
+      "hash": "49321753e38adaca7b69f61ccdc30a1cd84069c2",
+      "date": "2026-12-08",
+      "subject": "Match the note editor's width to published notes"
+    },
     {
       "hash": "e04d461d192483435906acdc61cbd500b232f9d6",
       "date": "2026-12-08",

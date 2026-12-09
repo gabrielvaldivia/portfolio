@@ -237,7 +237,7 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
         style={{ visibility: revealed ? 'visible' : 'hidden' }}
         className="pointer-events-auto relative max-w-full">
         {panel === 'highlights' ? (
-          <NotePanel open={open} title="Highlights" label="Highlighted passages" headerAction={visibilityControls} className="h-112" returnFocus={returnFocus} onClose={close}>
+          <NotePanel open={open} title="Highlights" label="Highlighted passages" headerAction={visibilityControls} className="h-[calc(28rem+2*var(--spare))]" returnFocus={returnFocus} onClose={close}>
             {contents}
           </NotePanel>
         ) : (
