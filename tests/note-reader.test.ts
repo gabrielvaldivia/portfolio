@@ -96,5 +96,5 @@ test('two-page spreads name the author on the left and the note on the right, ex
   assert.deepEqual(texts(1), ['1'])
   assert.deepEqual(texts(2), ['2', 'Gabriel Valdivia'])
   assert.deepEqual(texts(3), ['3', 'A note'])
-  assert.deepEqual(getPageLabels({ ...book, columns: 1, lead: 0 }, 2).map(({ text }) => text), ['2 of 4'])
+  assert.deepEqual(getPageLabels({ ...book, columns: 1, lead: 0 }, 2).map(({ text }) => text), ['2 of 4 pages'])
 })

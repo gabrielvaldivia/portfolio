@@ -1,6 +1,11 @@
 {
-  "throughCommit": "49321753e38adaca7b69f61ccdc30a1cd84069c2",
+  "throughCommit": "88e0d3100e1ffc4ab0e29edee8d71e6b0cd4243b",
   "commits": [
+    {
+      "hash": "88e0d3100e1ffc4ab0e29edee8d71e6b0cd4243b",
+      "date": "2026-12-08",
+      "subject": "Line up the subscribe button with the note pill and add its bounce"
+    },
     {
       "hash": "49321753e38adaca7b69f61ccdc30a1cd84069c2",
       "date": "2026-12-08",

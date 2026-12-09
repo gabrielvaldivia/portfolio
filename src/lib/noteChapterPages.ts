@@ -62,7 +62,7 @@ const labelClass = 'text-sm min-[810px]:text-[12px] tabular-nums text-text-muted
 export function getPageLabels({ step, pages, columns, lead, width, title }: Omit<Book, 'spreads'>, page: number) {
   const slot = page - 1 + lead
   const place = { left: slot * step / columns, width: step / columns - (step - width) }
-  const labels = [{ ...place, className: `note-book-number ${labelClass}`, text: columns === 1 ? `${page} of ${pages}` : String(page) }]
+  const labels = [{ ...place, className: `note-book-number ${labelClass}`, text: columns === 1 ? `${page} of ${pages} ${pages === 1 ? 'page' : 'pages'}` : String(page) }]
   const heading = columns === 1 || page === 1 ? '' : slot % 2 ? title : 'Gabriel Valdivia'
   if (heading) labels.push({ ...place, className: `note-book-heading ${labelClass}`, text: heading })
   return labels

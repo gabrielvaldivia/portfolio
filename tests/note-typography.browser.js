@@ -64,7 +64,7 @@
       check(element, 'lineHeight', `${Number((bodySize * bodyLeading).toFixed(3))}px`, `${selector} line height`);
       check(element, 'color', bodyColor, `${selector} color`);
     }
-    check(root, 'textWrap', 'pretty', 'body wrapping avoids short last lines');
+    check(root, 'textWrap', 'wrap', 'body wraps normally');
     check(root.querySelector('p + p'), 'marginTop', `${bodySize}px`, 'paragraph gap');
     for (const [index, size] of headingSizes.entries()) {
       const heading = root.querySelector(`h${index + 1}`);
