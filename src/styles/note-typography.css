@@ -418,10 +418,10 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     clip-path: inset(calc(50% - var(--pill-height, 0px) / 2) var(--spare) calc(50% - var(--pill-height, 0px) / 2) calc(100% - var(--spare) - var(--pill-width, 0px)) round 20px);
   }
   &[data-animated='true'] { transition: clip-path 300ms cubic-bezier(0.32, 0.72, 0, 1); }
-  /* A slow, soft spring (0.45s response, 0.2 bounce): it eases out and settles with a
+  /* A soft spring (0.34s response, 0.2 bounce): it eases out and settles with a
      1.5% overshoot, about 6px on a full panel, which the spare surface covers. */
   &[data-animated='true'][data-open='true'] {
-    transition: clip-path 600ms linear(0, 0.02, 0.07, 0.141, 0.223, 0.311, 0.399, 0.485, 0.565, 0.639, 0.705, 0.763, 0.813, 0.856, 0.893, 0.922, 0.947, 0.966, 0.981, 0.992, 1.001, 1.007, 1.011, 1.014, 1.015, 1.015, 1.015, 1.014, 1.013, 1.012, 1.01, 1.009, 1.008, 1.007, 1.005, 1.004, 1.004, 1.003, 1.002, 1.002, 1);
+    transition: clip-path 450ms linear(0, 0.02, 0.07, 0.141, 0.223, 0.311, 0.399, 0.485, 0.565, 0.639, 0.705, 0.763, 0.813, 0.856, 0.893, 0.922, 0.947, 0.966, 0.981, 0.992, 1.001, 1.007, 1.011, 1.014, 1.015, 1.015, 1.015, 1.014, 1.013, 1.012, 1.01, 1.009, 1.008, 1.007, 1.005, 1.004, 1.004, 1.003, 1.002, 1.002, 1);
   }
   @media (prefers-reduced-motion: reduce) { &[data-animated][data-open] { transition: none; } }
   &[data-open='true'] { clip-path: inset(var(--spare) round 20px); }
