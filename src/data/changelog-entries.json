@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
-   "The note menu opens on your nine newest notes. Tapping a note's date scrambles it into relative time. Both work marquee rows start with their most-liked cards on the left, and videos keep their true shape. Approach titles match their descriptions' size."
+   "The homepage now uses seven text sizes instead of ten, and its closing line matches the headline. Tapping a note's date scrambles it into relative time. Both work marquee rows start with their most-liked cards on the left, and videos keep their true shape."
   ]
  },
  {

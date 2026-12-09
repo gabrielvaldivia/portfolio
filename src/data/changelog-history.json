@@ -1,6 +1,11 @@
 {
-  "throughCommit": "0ed0dc197cacc932d04d76c7f799a31e89e167f3",
+  "throughCommit": "3a96b01dea0b8605d94edd651ea1f36568789fba",
   "commits": [
+    {
+      "hash": "3a96b01dea0b8605d94edd651ea1f36568789fba",
+      "date": "2026-12-09",
+      "subject": "Polish notes and the work marquee, and store video sizes"
+    },
     {
       "hash": "0ed0dc197cacc932d04d76c7f799a31e89e167f3",
       "date": "2026-12-09",

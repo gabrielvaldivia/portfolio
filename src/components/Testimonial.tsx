@@ -47,10 +47,9 @@ export function Testimonial({ quote, name, company, companyLogo, photo, linkedIn
     >
       <p
         className={cn(
-          'leading-[1.4]',
           isHero
-            ? 'text-[16px] text-text-on-media-strong desktop:text-[18px]'
-            : 'text-text-strong flex-1 pb-10 text-[18px] tablet:text-[22px] desktop:text-[26px]',
+            ? 'text-body text-text-on-media-strong'
+            : 'text-body-large text-text-strong flex-1 pb-10',
         )}
         style={{ textIndent: '-0.4em' }}
       >

@@ -383,7 +383,9 @@ h1 {
   font-weight: 400;
 }
 
-.home-hero-heading {
+/* Type scale: Display, Heading (h2), Subheading, Body large, Body, Caption, Mono (13/14px utilities). */
+.home-hero-heading,
+.contact-prompt {
   font-size: 34px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -420,7 +422,7 @@ h1 {
 }
 
 .home-approach-row .home-approach-title {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.3;
 }
 
@@ -429,7 +431,8 @@ h1 {
     font-size: 60px;
   }
 
-  .home-hero-heading {
+  .home-hero-heading,
+  .contact-prompt {
     font-size: 72px;
   }
 
@@ -462,7 +465,8 @@ h1 {
     font-size: 100px;
   }
 
-  .home-hero-heading {
+  .home-hero-heading,
+  .contact-prompt {
     font-size: 100px;
     line-height: 1.05;
     letter-spacing: -0.03em;
@@ -500,8 +504,10 @@ h2,
   }
 }
 
-.hero-project-title {
+.hero-project-title,
+.text-subheading {
   font-size: 24px;
+  line-height: 1.3;
 }
 
 .hero-case-study-cursor {
@@ -565,28 +571,17 @@ h2,
 }
 
 
-.contact-prompt {
-  font-size: 40px;
-  line-height: 1.1;
-}
-
 @media (min-width: 810px) {
-  .hero-project-title {
+  .hero-project-title,
+  .text-subheading {
     font-size: 28px;
-  }
-
-  .contact-prompt {
-    font-size: 64px;
   }
 }
 
 @media (min-width: 1280px) {
-  .hero-project-title {
+  .hero-project-title,
+  .text-subheading {
     font-size: 32px;
-  }
-
-  .contact-prompt {
-    font-size: 80px;
   }
 }
 

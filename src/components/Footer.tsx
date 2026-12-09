@@ -9,7 +9,7 @@ import { useScrambleText } from '@/lib/useScrambleText'
 
 const ALTERNATE_COPYRIGHT = '© Copyright is a fallacy'
 const FOOTER_TEXT_LINK_CLASS =
-  'font-mono text-sm uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content'
+  'font-mono text-[13px] tablet:text-sm uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content'
 const FOOTER_LINKS = [
   { label: 'Activity', href: '/activity' },
   { label: 'Chat', href: '/chat' },
@@ -61,7 +61,7 @@ export function Footer({
             <button
               type="button"
               aria-pressed={flipped}
-              className="block cursor-pointer select-none text-center tablet:text-left font-mono text-sm uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"
+              className="block cursor-pointer select-none text-center tablet:text-left font-mono text-[13px] tablet:text-sm uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content"
               onClick={handleCopyrightClick}
             >
               <span className="sr-only">
