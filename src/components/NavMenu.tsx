@@ -375,7 +375,7 @@ function MorphMenu({
               className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col pb-2"
             >
               {/* The title starts where the note titles do, level with the chevron */}
-              <div className="flex items-center">
+              <div className="relative flex h-10 items-center pl-8">
                 <button
                   type="button"
                   onClick={() => {
@@ -387,7 +387,7 @@ function MorphMenu({
                   aria-label="Back to menu"
                   tabIndex={open && view === 'notes' ? undefined : -1}
                   className={cn(
-                    'group/back flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-content',
+                    'group/back absolute top-0 left-0 flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-content',
                     open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
                   )}
                 >
@@ -395,7 +395,7 @@ function MorphMenu({
                 </button>
                 <span
                   className={cn(
-                    '-ml-2 translate-y-[4.75px] text-base font-semibold text-text-strong transition-opacity duration-200',
+                    'translate-y-[4.75px] text-body text-text-strong transition-opacity duration-200',
                     open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
                   )}
                 >

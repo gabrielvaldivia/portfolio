@@ -1,6 +1,11 @@
 {
-  "throughCommit": "7ecc8ca7f9ce50cd9f9d508686cd17f63aa3741f",
+  "throughCommit": "63434585e14fc49de3e4c45e85c6616f7ddfda83",
   "commits": [
+    {
+      "hash": "63434585e14fc49de3e4c45e85c6616f7ddfda83",
+      "date": "2026-12-09",
+      "subject": "Open the note menu on a list of notes with a back arrow to the pages"
+    },
     {
       "hash": "7ecc8ca7f9ce50cd9f9d508686cd17f63aa3741f",
       "date": "2026-12-08",
