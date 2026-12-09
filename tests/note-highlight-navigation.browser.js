@@ -36,7 +36,7 @@
     timers.push(setTimeout(() => {
       check('temporary emphasis is removed', !overlay.isConnected)
       check('original saved highlights remain unchanged', root.querySelectorAll('[data-highlighters-overlay]').length === savedMarks)
-      check('list or mobile sheet closed before navigation', !document.querySelector('[aria-label="Highlighted passages"], [data-bottom-sheet]'))
+      check('list closed before navigation', !document.querySelector('[data-note-panel][data-open="true"]'))
       result.passed = result.checks.every((entry) => entry.passed)
       window.stopNoteHighlightNavigationCheck()
     }, 3000))

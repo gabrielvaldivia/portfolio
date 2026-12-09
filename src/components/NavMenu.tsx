@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useNoteReader } from '@/components/useNoteReader'
 import { cn } from '@/lib/cn'
 import { orderSiteNavigationItems } from '@/lib/siteNavigation'
 
@@ -69,8 +70,9 @@ export function NavMenu({ pages }: { pages?: NavMenuPage[] }) {
       ...page,
       collapseOffset: expandedDesktopCollapseOffsets[index],
     }))
-  const expandedControlsHidden = expandedNavHidden || open
-  const collapsedMenuButtonVisible = expandedNavHidden || open
+  const readingBook = useNoteReader().layout === 'book' && /^\/notes\/[^/]+\/?$/.test(pathname)
+  const expandedControlsHidden = expandedNavHidden || readingBook || open
+  const collapsedMenuButtonVisible = expandedControlsHidden
 
   const handleMenuNavigate = (event: { preventDefault: () => void }, url: string) => {
     if (url !== '/' || pathname !== '/') return
@@ -110,7 +112,7 @@ export function NavMenu({ pages }: { pages?: NavMenuPage[] }) {
     <>
       {/* Desktop — top right */}
       <nav
-        className="fixed top-0 right-0 z-50 hidden tablet:block p-10"
+        className={cn('fixed top-0 right-0 z-50 hidden tablet:block p-10', !isChat && 'site-nav')}
         style={isChat ? { transform: 'translateY(var(--chat-viewport-top, 0px))' } : undefined}
       >
         <div className={cn('relative flex items-center justify-end', isChat && 'chat-nav-content')}>
@@ -118,7 +120,7 @@ export function NavMenu({ pages }: { pages?: NavMenuPage[] }) {
             aria-hidden={expandedControlsHidden}
             inert={expandedControlsHidden ? true : undefined}
             className={cn(
-              'absolute right-16 top-0 flex h-10 items-center gap-6 whitespace-nowrap',
+              'site-nav-links absolute right-16 top-0 flex h-10 items-center gap-6 whitespace-nowrap',
               expandedControlsHidden && 'pointer-events-none',
             )}
           >
@@ -157,7 +159,7 @@ export function NavMenu({ pages }: { pages?: NavMenuPage[] }) {
               transform: `scale(${expandedControlsHidden ? 0.82 : 1})`,
             }}
             className={cn(
-              'group absolute right-0 top-0 flex h-10 origin-right items-center rounded-sm text-body text-text-strong transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
+              'site-nav-links group absolute right-0 top-0 flex h-10 origin-right items-center rounded-sm text-body text-text-strong transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
               expandedControlsHidden && 'pointer-events-none',
             )}
           >

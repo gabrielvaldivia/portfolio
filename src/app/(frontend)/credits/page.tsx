@@ -171,6 +171,21 @@ const creditSections: CreditSection[] = [
         name: 'SF Mono',
         href: 'https://developer.apple.com/fonts/',
       },
+      {
+        role: 'Serif notes',
+        name: 'Source Serif 4',
+        href: 'https://github.com/adobe-fonts/source-serif',
+      },
+      {
+        role: 'Monospaced notes',
+        name: 'JetBrains Mono',
+        href: 'https://github.com/JetBrains/JetBrainsMono',
+      },
+      {
+        role: 'Typewriter notes',
+        name: 'Courier Prime',
+        href: 'https://github.com/quoteunquoteapps/CourierPrime',
+      },
     ],
   },
   {

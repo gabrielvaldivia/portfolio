@@ -54,7 +54,7 @@
   try {
     check(title, 'fontSize', `${titleSize}px`, 'title size');
     check(title, 'fontWeight', '400', 'title weight');
-    check(title, 'textAlign', !admin && !tablet ? 'left' : 'center', 'title alignment');
+    check(title, 'textAlign', 'center', 'title alignment');
     check(title, 'textWrap', !admin && !tablet ? 'wrap' : 'balance', 'title wrapping');
     check(title, 'color', contentColor, 'title color');
     for (const selector of ['p', 'li', 'blockquote']) {

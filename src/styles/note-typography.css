@@ -1,3 +1,6 @@
+/* Phones' bottom bars already add their own space, so the safe area is left out. */
+:root { --note-pill-bottom: 10px; }
+
 /* The published note and Lexical writing surface share one type scale.
    Keep editor controls outside these selectors. */
 .note-page,
@@ -6,7 +9,7 @@
   --note-font-heading: var(--font-inter), system-ui, sans-serif;
   --note-font-mono: 'SFMono-Regular', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
   --note-body-size: calc(1.125 * var(--note-rem));
-  --note-title-size: calc(2.125 * var(--note-rem));
+  --note-title-size: calc(2.125 * var(--note-title-rem));
   --note-h1-size: calc(2.125 * var(--note-rem));
   --note-h2-size: calc(1.75 * var(--note-rem));
   --note-h3-size: calc(1.375 * var(--note-rem));
@@ -21,7 +24,15 @@
 
 .note-page {
   /* Scale with the reader's browser text size. */
-  --note-rem: 1rem;
+  --note-rem: calc(1rem * var(--note-scale, 1) * var(--note-font-scale));
+  /* The title follows the reader's text size, but not each font's body adjustment. */
+  --note-title-rem: calc(1rem * var(--note-scale, 1));
+  /* Column width in body ems. Each font's value gives about 64-74 characters a line. */
+  --note-font-scale: 1;
+  --note-measure-em: 32;
+  --note-measure: calc(var(--note-measure-em) * var(--note-body-size));
+  --note-body-tracking: -0.01em;
+  --note-title-tracking: -0.03em;
   --note-content: var(--color-text-strong);
   --note-body-color: var(--color-text-body);
   --note-border: var(--color-border-strong);
@@ -32,6 +43,9 @@
 .collection-edit--notes {
   /* Payload shrinks the admin's root font size, so rem can't be shared. */
   --note-rem: 16px;
+  --note-title-rem: 16px;
+  --note-body-tracking: -0.01em;
+  --note-title-tracking: -0.03em;
   --note-content: #000;
   --note-body-color: rgb(0 0 0 / 0.9);
   --note-border: rgb(0 0 0 / 0.2);
@@ -50,7 +64,7 @@ html[data-theme='dark'] .collection-edit--notes {
   .note-page,
   .collection-edit--notes {
     --note-body-size: calc(1.25 * var(--note-rem));
-    --note-title-size: calc(3.75 * var(--note-rem));
+    --note-title-size: calc(3.75 * var(--note-title-rem));
     --note-h1-size: calc(3.75 * var(--note-rem));
     --note-h2-size: calc(2.25 * var(--note-rem));
     --note-h3-size: calc(1.625 * var(--note-rem));
@@ -65,7 +79,7 @@ html[data-theme='dark'] .collection-edit--notes {
 @media (min-width: 1280px) {
   .note-page,
   .collection-edit--notes {
-    --note-title-size: calc(4 * var(--note-rem));
+    --note-title-size: calc(4 * var(--note-title-rem));
     --note-h1-size: calc(6.25 * var(--note-rem));
     --note-h2-size: calc(3 * var(--note-rem));
     --note-h3-size: calc(1.875 * var(--note-rem));
@@ -76,20 +90,13 @@ html[data-theme='dark'] .collection-edit--notes {
 .note-page .note-page-title,
 .collection-edit--notes .field-type.textarea.notes-editor-title textarea {
   font-family: var(--note-font-heading) !important;
-  font-size: var(--note-title-size) !important;
+  font-size: calc(var(--note-title-size) * var(--note-title-scale, 1)) !important;
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--note-title-tracking);
   color: var(--note-content) !important;
   text-align: center;
   text-wrap: balance;
-}
-
-@media (max-width: 809px) {
-  .note-page .note-page-title {
-    text-align: left;
-    text-wrap: wrap;
-  }
 }
 
 :is(.note-page .rich-text, .collection-edit--notes .notes-editor-body .ContentEditable__root),
@@ -98,7 +105,7 @@ html[data-theme='dark'] .collection-edit--notes {
   font-size: var(--note-body-size);
   font-weight: 400;
   line-height: var(--note-body-leading);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--note-body-tracking);
   color: var(--note-body-color);
   text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
@@ -133,39 +140,51 @@ html[data-theme='dark'] .collection-edit--notes {
   }
 
   h1 {
-    padding-block: calc(var(--note-h3-space-before) * 1.5) calc(var(--note-h3-space-after) * 1.5);
+    --heading-space: calc(var(--note-h3-space-before) * 1.5);
+    --heading-after: calc(var(--note-h3-space-after) * 1.5);
+    padding-block: var(--heading-space) var(--heading-after);
     font-size: var(--note-h1-size);
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
 
   h2 {
-    padding-block: calc(var(--note-h3-space-before) + var(--note-h3-space-after)) var(--note-h3-space-after);
+    --heading-space: calc(var(--note-h3-space-before) + var(--note-h3-space-after));
+    --heading-after: var(--note-h3-space-after);
+    padding-block: var(--heading-space) var(--heading-after);
     font-size: var(--note-h2-size);
     letter-spacing: -0.02em;
   }
 
   h3 {
-    padding-block: var(--note-h3-space-before) var(--note-h3-space-after);
+    --heading-space: var(--note-h3-space-before);
+    --heading-after: var(--note-h3-space-after);
+    padding-block: var(--heading-space) var(--heading-after);
     font-size: var(--note-h3-size);
     letter-spacing: -0.02em;
   }
 
   h4 {
-    padding-block: calc(var(--note-h3-space-before) - var(--note-h3-space-after) * 0.5) calc(var(--note-h3-space-after) * 0.75);
+    --heading-space: calc(var(--note-h3-space-before) - var(--note-h3-space-after) * 0.5);
+    --heading-after: calc(var(--note-h3-space-after) * 0.75);
+    padding-block: var(--heading-space) var(--heading-after);
     font-size: var(--note-h4-size);
     letter-spacing: -0.3px;
   }
 
   h5 {
-    padding-block: calc(var(--note-h3-space-before) - var(--note-h3-space-after)) calc(var(--note-h3-space-after) * 0.5);
+    --heading-space: calc(var(--note-h3-space-before) - var(--note-h3-space-after));
+    --heading-after: calc(var(--note-h3-space-after) * 0.5);
+    padding-block: var(--heading-space) var(--heading-after);
     font-size: var(--note-h5-size);
     letter-spacing: -0.02em;
     font-weight: 500;
   }
 
   h6 {
-    padding-block: calc(var(--note-h3-space-before) * 0.5) calc(var(--note-h3-space-after) * 0.5);
+    --heading-space: calc(var(--note-h3-space-before) * 0.5);
+    --heading-after: calc(var(--note-h3-space-after) * 0.5);
+    padding-block: var(--heading-space) var(--heading-after);
     font-family: var(--note-font-mono);
     font-size: var(--note-h6-size);
     letter-spacing: -0.03em;
@@ -234,19 +253,490 @@ html[data-theme='dark'] .collection-edit--notes {
   }
 }
 
-/* About 68 characters a line at the desktop body size. */
+/* Follows the reading font and text size, so lines keep a comfortable length. */
 .note-measure {
-  max-width: 40rem;
+  max-width: var(--note-measure, 40rem);
 }
 
 /* Images keep the wider title column while text holds the shorter measure. */
 @media (min-width: 810px) {
   .note-page .rich-text > .payload-richtext > :is(img, picture),
   .note-page .rich-text > .payload-richtext > p > .note-linked-image {
-    --note-image-width: max(100%, min(760px, 100vw - 80px));
+    --note-image-width: max(100%, min(760px, 100vw - 2 * var(--note-side-gutter)));
     display: block;
     width: var(--note-image-width);
     max-width: none;
     margin-inline: calc((100% - var(--note-image-width)) / 2);
+  }
+}
+
+/* Reading settings live on the root element so they apply before first paint. */
+.note-page .note-page-header p { font-family: var(--note-font-body); font-size: var(--note-body-size); }
+
+html[data-note-font='serif'] .note-page {
+  --note-font-body: var(--font-note-serif), Georgia, serif;
+  --note-font-heading: var(--font-note-serif), Georgia, serif;
+  /* Bold makes the title look larger than in the other fonts. */
+  --note-title-scale: 0.88;
+  --note-body-tracking: 0;
+  --note-title-tracking: -0.02em;
+}
+
+html[data-note-font='serif'] .note-page .note-page-title { font-weight: 700; }
+html[data-note-font='serif'] .note-page .rich-text :is(h1, h2, h3, h4, h5, h6) { font-weight: 600; }
+
+html[data-note-font='mono'] .note-page {
+  --note-font-body: var(--font-note-mono), var(--note-font-mono);
+  --note-font-heading: var(--font-note-mono), var(--note-font-mono);
+  --note-font-scale: 0.85;
+  /* Wide letters make the title look larger than in the other fonts. */
+  --note-title-scale: 0.78;
+  --note-measure-em: 40;
+  --note-body-tracking: -0.02em;
+  --note-title-tracking: -0.06em;
+}
+
+html[data-note-font='typewriter'] .note-page {
+  --note-font-body: var(--font-note-typewriter), 'Courier New', Courier, monospace;
+  --note-font-heading: var(--font-note-typewriter), 'Courier New', Courier, monospace;
+  --note-measure-em: 40;
+  --note-body-tracking: 0;
+}
+
+/* A typewriter has one size. Heavier capitals and spacing set headings apart, and bold text is underlined. */
+html[data-note-font='typewriter'] .note-page {
+  /* The date is simply the next line. */
+  .note-page-header { gap: 0; }
+  .note-page-title { font-size: var(--note-body-size) !important; }
+  .note-page-title,
+  .note-page-header p,
+  .rich-text :is(h1, h2, h3, h4, h5, h6) {
+    line-height: var(--note-body-leading);
+    letter-spacing: 0;
+  }
+  .note-page-title,
+  .rich-text :is(h1, h2, h3, h4, h5, h6) {
+    text-transform: uppercase;
+    /* Courier Prime has no semibold, so a thin outline thickens the regular weight. */
+    -webkit-text-stroke: 0.015em currentColor;
+  }
+  .rich-text :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--note-font-body);
+    font-size: var(--note-body-size);
+    font-weight: 400;
+  }
+  .rich-text :is(strong, b, .LexicalEditorTheme__textBold) { font-weight: 400; }
+  .rich-text :is(p, li, blockquote) :is(strong, b, .LexicalEditorTheme__textBold) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.note-size-slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.note-size-slider:focus-visible { outline: 2px solid var(--color-content); border-radius: 8px; }
+
+.note-size-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-content) var(--note-size-progress), var(--color-border-strong) var(--note-size-progress));
+}
+
+.note-size-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--color-content);
+}
+
+.note-size-slider::-moz-range-track { height: 4px; border-radius: 9999px; background: var(--color-border-strong); }
+.note-size-slider::-moz-range-progress { height: 4px; border-radius: 9999px; background: var(--color-content); }
+.note-size-slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 9999px; background: var(--color-content); }
+
+.note-book-chrome { display: none; }
+
+/* One solid gray for every icon, matching the counts: a see-through one darkens where lines overlap.
+   A liked heart sets its own red. */
+[data-note-actions-buttons] button { color: color-mix(in srgb, var(--color-content) 60%, var(--color-background)); }
+@media (hover: hover) {
+  [data-note-actions-buttons] button:hover { color: var(--color-text-strong); }
+}
+
+/* Beside the note controls, the closed menu button shares their gray. Elsewhere it can sit over photos. */
+body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
+  + div { background-color: var(--color-floating); }
+  @media (hover: hover) {
+    &:hover + div { background-color: color-mix(in srgb, var(--color-content) 8%, var(--color-floating)); }
+  }
+}
+
+/* The note controls' surface: its panel at full size, clipped to the buttons until it opens.
+   It grows up from the bottom on phones, and out to the left beside the text. */
+[data-note-panel] {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(340px, 100vw - 32px);
+  /* Stops short of the menu button. */
+  max-height: min(28rem, 100dvh - 82px);
+  translate: -50% 0;
+  clip-path: inset(calc(100% - var(--pill-height, 0px)) calc(50% - var(--pill-width, 0px) / 2) 0 round 20px);
+
+  @media (min-width: 810px) {
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    /* A short window needs the height more than it needs the gap. */
+    max-height: min(28rem, max(100dvh - 192px, min(300px, 100dvh - 32px)));
+    translate: 0 -50%;
+    clip-path: inset(calc(50% - var(--pill-height, 0px) / 2) 0 calc(50% - var(--pill-height, 0px) / 2) calc(100% - var(--pill-width, 0px)) round 20px);
+  }
+  &[data-animated='true'] { transition: clip-path 300ms cubic-bezier(0.32, 0.72, 0, 1); }
+  @media (prefers-reduced-motion: reduce) { &[data-animated] { transition: none; } }
+  &[data-open='true'] { clip-path: inset(0 round 20px); }
+  /* Book pages turn off native scrolling by touch. */
+  [data-note-panel-scroll] { touch-action: pan-y; }
+}
+
+/* Along the bottom, the note controls are as tall as the menu button. */
+@media (max-width: 809px) {
+  [data-note-actions-buttons] { height: 40px; padding-block: 0; }
+  [data-note-actions-buttons] button { height: 40px; }
+}
+
+/* With room beside the text, the note controls stand at the right, in line with the menu button. */
+@media (min-width: 810px) {
+  .note-page { --note-side-gutter: 112px; }
+  .note-page .note-measure { max-width: min(var(--note-measure), 100vw - 2 * var(--note-side-gutter)); }
+
+  [data-note-actions] {
+    display: block;
+    height: 0;
+    padding: 0;
+  }
+
+  [data-note-actions-pill] {
+    position: absolute;
+    top: 0;
+    /* The same width and position as the menu button above it. */
+    right: calc(50% - 50vw + 40px);
+    width: 40px;
+    translate: 0 -50%;
+  }
+  [data-note-actions-buttons] { flex-direction: column; padding: 0; }
+
+  [data-note-actions-buttons] button {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 40px;
+    min-width: 0;
+    height: auto;
+    min-height: 40px;
+    padding: 4px 0;
+    /* Keeps the hover shape 4px inside the pill on every side, while the whole width stays clickable. */
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    font-size: 10px;
+    line-height: 1;
+    text-align: center;
+  }
+  /* The letters are shorter than the other icons, so this evens out the space above the heart,
+     between the controls, and below the letters. */
+  [data-note-actions-buttons] > :first-child button { padding-top: 9px; }
+  [data-note-actions-buttons] > button:last-of-type { height: 40px; margin-top: -4px; padding: 0; }
+  [data-note-actions-buttons] [data-note-count].invisible { display: none; }
+
+  /* While scrolling, the controls follow a track down the whole note, title included, so they
+     start in the same place as in a book and leave with the last lines. */
+  html:not([data-note-layout='book']) .note-page {
+    .note-book-flow { position: relative; }
+    .note-highlights { padding-bottom: 3rem; }
+    [data-note-actions] {
+      position: absolute;
+      top: 0;
+      /* About the height of the controls, which hang from their middle. */
+      bottom: -200px;
+      right: calc(50% - 50vw + 40px);
+      width: 40px;
+      height: auto;
+      margin: 0;
+    }
+    [data-note-actions-pill] {
+      position: sticky;
+      top: 50dvh;
+      right: auto;
+    }
+  }
+}
+
+/* Book layout: the article fills the window and its own text flows into pages. The menu button and
+   note controls share a strip down the right, or sit above and below the text on phones.
+   Print always uses the normal article. */
+@media screen {
+  html[data-note-layout='book']:has(.note-page[data-note-slug]) {
+    overflow: hidden;
+
+    body > header, body > footer, .note-after { display: none; }
+    /* Saved settings apply before the menu collapses itself, so the links never flash. */
+    .site-nav-links { visibility: hidden; }
+    /* Skip the entrance, but keep the animation: removing it would replay it on the way back to scrolling. */
+    .page-transition { animation-duration: 0s; }
+
+    .note-page {
+      --book-left: 20px;
+      --book-right: 20px;
+      /* Clears the menu button. */
+      --book-top: 72px;
+      /* Clears the pill. */
+      --book-bottom: calc(60px + var(--note-pill-bottom));
+      /* The page number sits above the text on a single page, level with the menu button, and
+         below it on two. These are its space, inside --book-top and --book-bottom. */
+      --book-head: 56px;
+      --book-folio: 0px;
+      --book-columns: 1;
+      /* The page width picks the text size, so lines hold a comfortable number of words.
+         The size slider only applies to scrolling. */
+      --book-body: clamp(1rem, 0.6rem + 1.4vw, 1.5rem);
+      --note-rem: calc(var(--book-body) * var(--note-font-scale) / 1.125);
+      --note-title-size: calc(2 * var(--book-body));
+      /* At most about 80 characters a line. */
+      --book-page: min(1.1 * var(--note-measure), 100vw - var(--book-left) - var(--book-right));
+      /* Wide enough to keep the neighboring pages just outside the window. */
+      --book-gap: calc(100vw - var(--book-left) - var(--book-page));
+      --book-width: var(--book-page);
+      --book-view: 100vw;
+      position: relative;
+      top: var(--book-top);
+      /* Pages follow the finger in every direction. */
+      touch-action: pinch-zoom;
+      height: calc(100dvh - var(--book-top));
+      padding: 0;
+    }
+
+    /* Wide letters need smaller text to fit as many words on a line. */
+    &[data-note-font='typewriter'] .note-page { --note-font-scale: 0.9; }
+
+    .note-book-scroller {
+      position: absolute;
+      top: calc(-1 * var(--book-head));
+      bottom: calc(var(--book-bottom) - var(--book-folio));
+      left: 0;
+      width: var(--book-view);
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      /* Pages are turned rather than scrolled; jumps to a passage still scroll here. */
+      overflow: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .note-book-scroller::-webkit-scrollbar { display: none; }
+
+    .note-book-flow {
+      position: relative;
+      top: var(--book-head);
+      height: calc(100% - var(--book-head) - var(--book-folio));
+      width: var(--book-width);
+      margin-left: var(--book-left);
+      column-count: var(--book-columns);
+      column-gap: var(--book-gap);
+      column-fill: auto;
+      orphans: 2;
+      widows: 2;
+    }
+
+    .note-book-spread {
+      position: absolute;
+      top: 0;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    /* Printed on the page, so it turns with it. */
+    .note-book-number {
+      position: absolute;
+      top: calc(-1 * var(--book-head));
+      line-height: 40px;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Chapters open partway down the page, as in print. Short windows give up less of it. */
+    .note-page-header {
+      padding: max(1.5rem, 33svh - 4rem) 0 clamp(2rem, 6svh, 4rem);
+      text-align: center;
+      break-inside: avoid;
+    }
+    .note-book-flow > div,
+    .note-measure { max-width: none; }
+
+    /* Ink is drawn against the flow: a positioned body would split across pages. */
+    [data-note-highlight-body] { position: static !important; }
+
+    /* Margins are dropped at a page break, so every page starts at the top. Padding and blank lines are not. */
+    .rich-text :is(h1, h2, h3, h4, h5, h6) {
+      /* Safari ignores break-after, so a heading reserves the next three lines as part of itself
+         and moves to the next page when they don't fit. The negative margin gives the space back. */
+      --heading-keep: calc(3 * var(--note-body-leading) * var(--note-body-size));
+      margin-block: var(--heading-space) calc(-1 * var(--heading-keep));
+      padding-block: 0 calc(var(--heading-after) + var(--heading-keep));
+      break-after: avoid;
+      break-inside: avoid;
+    }
+    /* Safari pushes anything above a page's top edge down, so center bullets without a negative offset. */
+    .rich-text ul > li:not([role='checkbox'], .LexicalEditorTheme__nestedListItem)::before {
+      top: 0;
+      line-height: calc(var(--note-body-leading) - 0.5);
+    }
+    .rich-text p[data-blank] { margin-block: calc(1lh + 20px); }
+    .rich-text p[data-blank] > br { display: none; }
+    .rich-text :is(img, picture, .note-linked-image), .note-cover { break-inside: avoid; }
+    .rich-text > .payload-richtext > :is(img, picture),
+    .rich-text > .payload-richtext > p > .note-linked-image { width: 100%; margin-inline: 0; }
+    .rich-text img, .note-cover img {
+      max-height: calc(100dvh - var(--book-top) - var(--book-bottom) - 80px);
+      object-fit: contain;
+    }
+
+    /* The curling page covers the window; the menu button and note controls stay above it. */
+    .note-curl {
+      --curl-paper: var(--color-background);
+      --curl-back: color-mix(in oklab, var(--curl-paper) 97%, var(--note-content));
+      --curl-light: rgb(255 255 255 / 0.35);
+      position: absolute;
+      z-index: 1;
+      top: calc(-1 * var(--book-top));
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .note-curl :is(.note-curl-layer, .note-curl-clip, .note-curl-paper, .note-curl-flap, .note-curl-cast, .note-curl-shade, .note-curl-drop) {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+    }
+    .note-curl :is(.note-curl-paper, .note-curl-clip > .note-curl-layer, .note-curl-shade, .note-curl-drop) { will-change: transform; }
+    .note-curl-flap { overflow: hidden; }
+    .note-curl :is(.note-curl-clip, .note-curl-paper) { width: 100vw; height: 100dvh; }
+    .note-curl-paper { background: var(--curl-paper); }
+    .note-curl-flap { background: var(--curl-paper); }
+    .note-curl-tint { position: absolute; inset: 0; background: var(--curl-back); }
+    .note-curl-cast { box-shadow: 0 0 48px rgb(0 0 0 / 0.28); }
+    /* Light rolls off the bend: dark at the fold, a highlight, then a soft shadow. */
+    .note-curl-shade {
+      background: linear-gradient(to left, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.06) 10%, var(--curl-light) 24%, rgb(0 0 0 / 0.07) 50%, transparent);
+    }
+    .note-curl-drop { width: 110px; background: linear-gradient(to right, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.07) 35%, transparent); }
+    .note-curl-page {
+      position: absolute;
+      top: calc(var(--book-top) - var(--book-head));
+      left: 0;
+      width: var(--book-view);
+      height: calc(100dvh - var(--book-top) - var(--book-bottom) + var(--book-head) + var(--book-folio));
+      overflow: hidden;
+      transform-origin: 0 0;
+    }
+    /* The next note's opening page, printed beside the end of this one. */
+    .note-book-flow > .note-curl-page {
+      top: 0;
+      left: calc(var(--spread-left) - var(--book-left));
+      height: calc(100% + var(--book-folio));
+      pointer-events: none;
+    }
+    .note-curl-through { opacity: 0.1; }
+    /* Shadows vanish on black, so the back of the page is lighter instead. */
+    @media (prefers-color-scheme: dark) {
+      .note-curl {
+        --curl-back: color-mix(in oklab, var(--curl-paper) 80%, var(--note-content));
+        --curl-light: rgb(255 255 255 / 0.07);
+      }
+    }
+
+    .note-book-chrome { display: block; }
+    .note-book-footer {
+      position: absolute;
+      z-index: 2;
+      bottom: calc(var(--book-bottom) - var(--book-folio));
+      left: var(--book-left);
+      width: var(--book-width);
+      display: flex;
+      justify-content: center;
+    }
+
+    [data-note-actions] {
+      position: fixed;
+      inset-inline: 0;
+      margin: 0;
+    }
+  }
+
+  @media (min-width: 810px) {
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) {
+      .note-page {
+        --book-left: 40px;
+        --book-right: var(--note-side-gutter);
+        --book-top: 96px;
+        --book-bottom: 40px;
+        --note-rem: calc(var(--book-body) * var(--note-font-scale) / 1.25);
+        --note-title-size: calc(2.2 * var(--book-body));
+      }
+      [data-note-actions] { top: 50dvh; bottom: auto; }
+    }
+  }
+
+  /* Landscape windows open flat as two pages. svh keeps the text steady while Safari's toolbar moves. */
+  @media (min-width: 810px) and (orientation: landscape) {
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page {
+      --book-columns: 2;
+      /* Level with the menu button. */
+      --book-top: 40px;
+      --book-bottom: 68px;
+      --book-head: 0px;
+      --book-folio: 44px;
+      /* 56px between pages on an unfolded phone, up to 112px on a laptop. */
+      --book-fold: clamp(56px, 11.5vw - 53px, 112px);
+      --book-room: calc((100vw - var(--book-left) - var(--book-right) - var(--book-fold)) / 2);
+      /* About 50 characters a line on an unfolded phone and 60 on a laptop. Short windows get smaller text. */
+      --book-body: clamp(0.9375rem, min(0.375rem + 0.0255 * var(--book-room), 0.556rem + 1.49svh), 1.875rem);
+      --book-page: min(1.1 * var(--note-measure), var(--book-room));
+      /* Ends before the next spread, which a narrow fold brings inside the window. */
+      --book-view: calc(100vw - var(--book-right) + 24px);
+      --book-gap: calc(100vw - var(--book-left) - var(--book-right) - 2 * var(--book-page));
+      --book-width: calc(2 * var(--book-page) + var(--book-gap));
+    }
+    /* A note opens on the right-hand page, so the left one is blank. */
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-book-flow::before {
+      content: '';
+      display: block;
+      height: 1px;
+      break-after: column;
+    }
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-book-number {
+      top: auto;
+      bottom: calc(-1 * var(--book-folio));
+      line-height: 20px;
+    }
+  }
+
+  @media (min-width: 810px) and (max-width: 1199px) and (max-height: 700px) {
+    html[data-note-layout='book']:has(.note-page[data-note-slug]) .note-page { --book-top: 20px; }
   }
 }

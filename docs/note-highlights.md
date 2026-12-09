@@ -25,16 +25,13 @@ Visibility is remembered across notes, reloads, and tabs in
 used for both groups until the reader changes either control. Hiding highlights
 does not remove any saved passages. When both groups are hidden, “Show all
 highlights” restores the list and marks.
-On phones, the highlights control opens a modal bottom sheet with a small spring
-entrance. Swipe up to expand it, or down to dismiss it. The quote list scrolls
-natively inside the sheet; a downward list gesture dismisses only when it starts
-at the top. The handle also toggles expansion by tapping. Safe-area spacing,
-reduced motion, focus containment, and background scroll locking are respected.
-Desktop keeps the anchored popover at its current height while visibility is
-toggled; longer contents scroll within it. Selecting a quote closes either panel before
-scrolling to the passage.
+The note controls grow into the highlights list, like the site menu: up from the
+bottom on phones, and out to the left beside the text. Tapping the page, Escape, or
+the close button shrinks it back. The reading settings share this panel
+(`NotePanel`). The list keeps one height, even when it is empty, so toggling visibility
+never resizes it. Longer contents scroll within it. Selecting a quote closes the panel before scrolling to the passage.
 Text indexing ignores modal accessibility hiding on the article or its ancestors,
-while still excluding hidden decorations inside the article. Opening the sheet or
+while still excluding hidden decorations inside the article. Opening the panel or
 refreshing highlights while it is open must not erase the visible marks.
 Ownership uses the existing HTTP-only `gv_module_liker` cookie:
 it is remembered in that browser, not synced between devices. No accounts, emails,
@@ -133,5 +130,5 @@ Activity cleanup, authentication guards and request validation. No live data is
 modified by these tests. Also run
 `npm run build` and `npm run test:highlight-attribution`. Browser checks should cover two anonymous sessions, selection
 across inline links, save/reload, join/remove, mobile, and dark mode.
-`npm run test:bottom-sheet` checks swipe thresholds; browser checks should also
-cover touch expansion/dismissal, long-list scrolling, and quote navigation.
+Browser checks should also cover opening and closing the panel, long-list scrolling
+by touch in both layouts, and quote navigation.

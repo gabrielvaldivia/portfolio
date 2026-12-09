@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-08",
-  "title": "Notes that are easier to read",
+  "title": "Read notes your way",
   "changes": [
-   "The site now loads Inter, so type looks the same on every device. Notes have shorter lines, tidier paragraph endings, calmer spacing, curly quotes and proper dashes, and text that follows your browser’s font size. Images stay wide, and saved highlights stay in place."
+   "Notes now have reading settings: pick sans, serif, mono or typewriter, adjust the text size, and lines stay a comfortable length. Book mode lays notes out in pages that curl as you turn them, each note a chapter. Type is calmer too, with Inter, curly quotes and tidier spacing."
   ]
  },
  {

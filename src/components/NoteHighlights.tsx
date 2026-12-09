@@ -13,6 +13,7 @@ import { attachNoteHighlightHover } from '@/lib/noteHighlightHover'
 import { MAX_HIGHLIGHT_LENGTH, type HighlightAnchor, type HighlightResponse, type PublicHighlight } from '@/lib/noteHighlightAnchors'
 import { defaultHighlightVisibility, highlightVisibilityStorageKey, isHighlightVisible, legacyHighlightVisibilityStorageKey, parseHighlightVisibility, type HighlightVisibility } from '@/lib/noteHighlightVisibility'
 import { cn } from '@/lib/cn'
+import { useNoteReader } from '@/components/useNoteReader'
 
 type ActivePassage = { anchor: HighlightAnchor; range: Range; fromSelection: boolean; fromHover?: boolean }
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-content px-4 py-2 text-xs leading-none text-background disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content'
@@ -38,6 +39,7 @@ export function NoteHighlights({ noteId, likeTargetId, version, children }: { no
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const errorToastId = `note-highlight-error-${noteId}`
+  const reader = useNoteReader()
   const activeRef = useRef(active)
   activeRef.current = active
   const anchorRef = useRef<{ contextElement?: Element; getBoundingClientRect: () => DOMRect }>({ getBoundingClientRect: () => new DOMRect() })
@@ -159,7 +161,8 @@ export function NoteHighlights({ noteId, likeTargetId, version, children }: { no
       }
     }).catch(() => { if (!disposed) setError('Highlights could not be displayed. Please refresh to try again.') })
     return () => { disposed = true; handles.forEach((handle) => handle.remove()) }
-  }, [visibleHighlights, ready, highlightVisibility])
+    // Reading settings move every line, so redraw the ink against the new layout.
+  }, [visibleHighlights, ready, highlightVisibility, reader])
 
   useEffect(() => {
     const root = rootRef.current
@@ -174,7 +177,7 @@ export function NoteHighlights({ noteId, likeTargetId, version, children }: { no
     })
     hoverRef.current = hover
     return () => { hover.destroy(); hoverRef.current = null }
-  }, [visibleHighlights, ready])
+  }, [visibleHighlights, ready, reader])
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>

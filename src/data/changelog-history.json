@@ -1,6 +1,11 @@
 {
-  "throughCommit": "08b231f12b26db1d38cf75a5e18ab0c2e23b814a",
+  "throughCommit": "9bf57b9b26f67bdc170274426a3b2291d0db9dd6",
   "commits": [
+    {
+      "hash": "9bf57b9b26f67bdc170274426a3b2291d0db9dd6",
+      "date": "2026-12-08",
+      "subject": "Load Inter and refine note typography"
+    },
     {
       "hash": "08b231f12b26db1d38cf75a5e18ab0c2e23b814a",
       "date": "2026-12-01",

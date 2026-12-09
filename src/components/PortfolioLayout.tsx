@@ -8,6 +8,7 @@ import { PageTransition } from '@/components/PageTransition'
 import { getFooterSocialLinks, getNavigationPages, getSiteSettings } from '@/lib/queries'
 import { normalizeSocialLink } from '@/lib/socialLinks'
 import { fontVariables } from '@/lib/fonts'
+import { noteReaderScript } from '@/lib/noteReader'
 import { SITE_ORIGIN } from '@/lib/siteMetadata'
 
 
@@ -44,6 +45,7 @@ export async function PortfolioLayout({ children }: { children: React.ReactNode 
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: noteReaderScript }} />
         <link rel="describedby" href="/llms.txt" />
         <link
           rel="alternate"

@@ -48,6 +48,12 @@ export function RichText({ data, renderLinkedImages = false }: { data: any; rend
         data={data}
         converters={({ defaultConverters }) => ({
           ...defaultConverters,
+          // Book mode turns blank spacer paragraphs into spacing that drops at page breaks.
+          paragraph: (args) => {
+            if (!args.node.children?.length) return <p data-blank=""><br /></p>
+            const convert = defaultConverters.paragraph
+            return typeof convert === 'function' ? convert(args) : null
+          },
           // A deleted file leaves its upload node behind with no value; skip it.
           upload: (args) => {
             const value = (args.node as { value?: unknown }).value

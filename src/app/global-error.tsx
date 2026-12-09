@@ -1,8 +1,9 @@
 'use client'
 
+// First, as in the site layouts: the same import order lets them share one stylesheet.
+import './(frontend)/globals.css'
 import { useEffect } from 'react'
 import { fontVariables } from '@/lib/fonts'
-import './(frontend)/globals.css'
 
 export default function GlobalError({
   error,

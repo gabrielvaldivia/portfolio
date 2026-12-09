@@ -7,7 +7,7 @@ export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-right"
-      className="[--note-toast-bottom:calc(96px_+_env(safe-area-inset-bottom))] lg:[--note-toast-bottom:max(24px,env(safe-area-inset-bottom))]"
+      className="[--note-toast-bottom:calc(56px_+_var(--note-pill-bottom))] lg:[--note-toast-bottom:max(24px,env(safe-area-inset-bottom))]"
       duration={8000}
       visibleToasts={1}
       closeButton={false}

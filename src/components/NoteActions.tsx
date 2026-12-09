@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Eye, Highlighter } from 'lucide-react'
+import { ALargeSmall, Eye, Highlighter } from 'lucide-react'
 import * as Switch from '@radix-ui/react-switch'
 import { LazyModuleLikeButton, ModuleLikeButtonShell } from '@/components/LazyModuleLikeButton'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover'
-import { BottomSheet } from '@/components/ui/BottomSheet'
 import { NoteActivityCount } from '@/components/NoteActivityCount'
+import { NotePanel } from '@/components/NotePanel'
+import { NoteReaderControls, NoteReaderReset } from '@/components/NoteReaderControls'
 import type { PublicHighlight } from '@/lib/noteHighlightAnchors'
-import { defaultHighlightVisibility, hasOtherHighlighters, type HighlightVisibility } from '@/lib/noteHighlightVisibility'
+import { hasOtherHighlighters, type HighlightVisibility } from '@/lib/noteHighlightVisibility'
 import { cn } from '@/lib/cn'
 
 const mobileQuery = '(max-width: 809px)'
@@ -21,6 +22,9 @@ function subscribeMobile(onChange: () => void) {
 const getMobileSnapshot = () => window.matchMedia(mobileQuery).matches
 const getServerMobileSnapshot = () => false
 
+const noteBody = '[data-note-highlight-body]'
+
+type PanelSide = 'top' | 'left'
 type NoteActionsProps = {
   noteId: string
   likeTargetId: string
@@ -36,7 +40,7 @@ type NoteActionsProps = {
   onOpenHighlights: () => void
 }
 
-function NoteViews({ noteId, enabled, reveal, onLoadSettled }: { noteId: string; enabled: boolean; reveal: boolean; onLoadSettled: () => void }) {
+function NoteViews({ noteId, panelSide, enabled, reveal, onLoadSettled }: { noteId: string; panelSide: PanelSide; enabled: boolean; reveal: boolean; onLoadSettled: () => void }) {
   const [count, setCount] = useState<number | null>(null)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const tooltipId = useId()
@@ -80,7 +84,7 @@ function NoteViews({ noteId, enabled, reveal, onLoadSettled }: { noteId: string;
           <NoteActivityCount value={count} reveal={reveal} compact />
         </button>
       </PopoverTrigger>
-      <PopoverContent id={tooltipId} role="tooltip" side="top" sideOffset={10} collisionPadding={16}
+      <PopoverContent id={tooltipId} role="tooltip" side={panelSide} sideOffset={10} collisionPadding={16}
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
         className="note-views-tooltip z-50 rounded-xl bg-content px-3 py-2 text-center text-sm font-medium text-inverse shadow-sm outline-none">
@@ -104,19 +108,22 @@ function HighlightVisibilityIcon({ visible }: { visible: boolean }) {
 
 export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, visibleHighlights, highlightsReady, highlightVisibility, onHighlightVisibilityChange, error, onSelectHighlight, onRefreshHighlights, onOpenHighlights }: NoteActionsProps) {
   const [open, setOpen] = useState(false)
+  // Kept while closing, so the panel shrinks back with its contents in place.
+  const [panel, setPanel] = useState<'highlights' | 'reader'>('reader')
+  const returnFocus = useRef(noteBody)
+  const close = useCallback(() => setOpen(false), [])
   const [likesSettled, setLikesSettled] = useState(false)
   const [viewsSettled, setViewsSettled] = useState(false)
   const [pageReady, setPageReady] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const pillRef = useRef<HTMLDivElement>(null)
+  const buttonsRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
   const finishLikes = useCallback(() => setLikesSettled(true), [])
   const finishViews = useCallback(() => setViewsSettled(true), [])
-  const popoverRef = useRef<HTMLDivElement>(null)
-  const [popoverHeight, setPopoverHeight] = useState<number>()
   const mobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot)
-  const pendingSelection = useRef<PublicHighlight | null>(null)
-  const skipRestoreFocus = useRef(false)
+  // Phones have no side margin, so the pill stays horizontal at the bottom there.
+  const panelSide = mobile ? 'top' : 'left'
 
   useEffect(() => {
     let disposed = false
@@ -136,38 +143,35 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
     if (pageReady && visitorReady && likesSettled && viewsSettled && (highlightsReady || error)) setRevealed(true)
   }, [pageReady, visitorReady, likesSettled, viewsSettled, highlightsReady, error])
 
-  function changeOpen(next: boolean) {
-    setOpen(next)
-    if (next) {
-      setPopoverHeight(undefined)
-      skipRestoreFocus.current = false
+  useEffect(() => {
+    // The pill's surface is its panel clipped to the size of the buttons.
+    const pill = pillRef.current
+    const buttons = buttonsRef.current
+    if (!pill || !buttons) return
+    const observer = new ResizeObserver(() => {
+      pill.style.setProperty('--pill-width', `${buttons.offsetWidth}px`)
+      pill.style.setProperty('--pill-height', `${buttons.offsetHeight}px`)
+    })
+    observer.observe(buttons, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [])
+
+  function openPanel(next: 'highlights' | 'reader') {
+    returnFocus.current = `[data-note-${next}-trigger]`
+    setPanel(next)
+    setOpen(true)
+    if (next === 'highlights') {
       onOpenHighlights()
       onRefreshHighlights()
     }
   }
 
-  function changeHighlightVisibility(visibility: HighlightVisibility) {
-    // Keep the open popover steady while its filtered contents change.
-    if (popoverRef.current && popoverHeight === undefined) {
-      setPopoverHeight(popoverRef.current.getBoundingClientRect().height)
-    }
-    onHighlightVisibilityChange(visibility)
+  function selectHighlight(highlight: PublicHighlight) {
+    returnFocus.current = noteBody
+    close()
+    requestAnimationFrame(() => onSelectHighlight(highlight))
   }
 
-  function finishSelection() {
-    const highlight = pendingSelection.current
-    pendingSelection.current = null
-    // Wait until the modal's scroll lock has been removed before jumping.
-    if (highlight) requestAnimationFrame(() => onSelectHighlight(highlight))
-  }
-
-  const trigger = (
-    <button type="button" aria-label={highlightsReady ? `${highlights.length} highlighted passages. Show highlights` : 'Show highlights'}
-      className="inline-grid h-11 min-w-11 grid-cols-[18px_minmax(1ch,auto)] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
-      <Highlighter className={cn('col-start-1 row-start-1 size-[18px]', highlightsReady && highlights.length === 0 && 'col-span-2 justify-self-center')} aria-hidden="true" />
-      <NoteActivityCount value={highlightsReady ? highlights.length : null} reveal={revealed} hideZero className="col-start-2 row-start-1 text-left" />
-    </button>
-  )
   const visibilityControls = (
     <div className="flex shrink-0 items-center gap-1">
       {([
@@ -175,7 +179,7 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
         { key: 'them', label: 'Them', accessibleLabel: "Show others' highlights", count: highlights.filter(hasOtherHighlighters).length },
       ] as const).map(({ key, label, accessibleLabel, count }) => (
         <Switch.Root key={key} checked={highlightVisibility[key]}
-          onCheckedChange={(checked) => changeHighlightVisibility({ ...highlightVisibility, [key]: checked })}
+          onCheckedChange={(checked) => onHighlightVisibilityChange({ ...highlightVisibility, [key]: checked })}
           aria-label={accessibleLabel}
           className="group inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-sm font-medium text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
           <HighlightVisibilityIcon visible={highlightVisibility[key]} />
@@ -192,25 +196,21 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
     </div>
   ) : !highlightsReady ? <p role="status" className="px-5 pb-5 text-text-body">Loading highlights…</p>
     : highlights.length === 0 ? (
-      <div className={cn('flex flex-col items-center justify-center gap-2 px-8 text-center', mobile ? 'min-h-full py-8' : 'min-h-48 py-6')}>
+      <div className="flex min-h-full flex-col items-center justify-center gap-2 px-8 py-6 text-center">
         <p className="text-sm font-medium text-text-strong">No highlights yet.</p>
         <p className="max-w-64 text-sm leading-relaxed text-text-body">Select text in the note to highlight it.</p>
       </div>
     )
     : visibleHighlights.length === 0 ? (
-      <div className="flex min-h-48 flex-col items-center justify-center gap-2 px-5 py-6 text-center">
+      <div className="flex min-h-full flex-col items-center justify-center gap-2 px-5 py-6 text-center">
         <p className="text-sm text-text-body">No highlights to show.</p>
-        <button type="button" onClick={() => changeHighlightVisibility(defaultHighlightVisibility)} className="min-h-11 rounded-lg px-3 text-sm underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">Show all highlights</button>
+        <button type="button" onClick={() => onHighlightVisibilityChange({ you: true, them: true })} className="min-h-11 rounded-lg px-3 text-sm underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">Show all highlights</button>
       </div>
     ) : <ul className="px-2 pb-2">
       {visibleHighlights.map((highlight) => (
         <li key={highlight.id}>
           <button type="button" className="block min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm leading-relaxed hover:bg-background-alt focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-content"
-            onClick={() => {
-              pendingSelection.current = highlight
-              skipRestoreFocus.current = true
-              setOpen(false)
-            }}>
+            onClick={() => selectHighlight(highlight)}>
             <span className="relative block">
               <span aria-hidden="true" className="absolute right-full">“</span>
               {highlight.exact}<span aria-hidden="true" className="inline-block w-0">”</span>
@@ -220,48 +220,45 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
       ))}
     </ul>
 
-  // Bottom-sticky within the essay: float while reading, then dock in this
-  // natural end-of-note slot and scroll away before the recommendations.
+  // Sticky within the essay: float beside the text (or below it on phones)
+  // while reading, then dock in this natural end-of-note slot and scroll away before the recommendations.
   return (
-    <div data-note-actions className="pointer-events-none sticky bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 mt-12 flex justify-center px-4">
+    <div data-note-actions className="pointer-events-none sticky bottom-(--note-pill-bottom) z-40 mt-12 flex justify-center px-4">
+      {open && <div aria-hidden="true" className="pointer-events-auto fixed inset-0" onClick={close} />}
       <motion.div ref={pillRef} data-note-actions-pill data-ready={revealed} role="group" aria-label="Note activity"
         aria-hidden={!revealed} inert={!revealed}
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: revealed ? 1 : 0, y: revealed || reducedMotion ? 0 : 4 }}
         transition={reducedMotion ? { duration: 0 } : { opacity: { duration: 0.25 }, y: { type: 'spring', stiffness: 400, damping: 14, restDelta: 0.01, restSpeed: 0.01 } }}
         style={{ visibility: revealed ? 'visible' : 'hidden' }}
-        className="pointer-events-auto flex max-w-full items-center rounded-full bg-floating p-1.5 backdrop-blur-[40px]">
-        {visitorReady
-          ? <LazyModuleLikeButton targetId={likeTargetId} noun="note" variant="pill" eager countReveal={revealed} onLoadSettled={finishLikes} />
-          : <ModuleLikeButtonShell noun="note" variant="pill" />}
-        {mobile ? (
-          <BottomSheet open={open} onOpenChange={changeOpen} trigger={trigger} title="Highlights" headerAction={visibilityControls}
-            onAfterClose={finishSelection} onCloseAutoFocus={(event) => { if (skipRestoreFocus.current) event.preventDefault() }}>
+        className="pointer-events-auto relative max-w-full">
+        {panel === 'highlights' ? (
+          <NotePanel open={open} title="Highlights" label="Highlighted passages" headerAction={visibilityControls} className="h-112" returnFocus={returnFocus} onClose={close}>
             {contents}
-          </BottomSheet>
-        ) : <Popover open={open} onOpenChange={changeOpen}>
-          <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-          <PopoverContent ref={popoverRef} side="top" sideOffset={14} collisionPadding={16} aria-label="Highlighted passages"
-            style={{ height: popoverHeight }}
-            onOpenAutoFocus={(event) => {
-              // Open neutrally, rather than drawing a focus ring around the first
-              // control. Tab still moves into the visibility controls and quotes normally.
-              event.preventDefault()
-              popoverRef.current?.focus({ preventScroll: true })
-            }}
-            onCloseAutoFocus={(event) => {
-              if (skipRestoreFocus.current) event.preventDefault()
-              finishSelection()
-            }}
-            className="z-50 flex max-h-[min(28rem,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl bg-elevated text-sm text-text-strong shadow-[0_0_48px_rgba(0,0,0,0.16)] outline-none">
-            <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-2">
-              <p className="shrink-0 text-base font-semibold">Highlights</p>
-              {visibilityControls}
-            </div>
-            <div className="min-h-0 overflow-y-auto overscroll-contain">{contents}</div>
-          </PopoverContent>
-        </Popover>}
-        <NoteViews key={noteId} noteId={noteId} enabled={visitorReady} reveal={revealed} onLoadSettled={finishViews} />
+          </NotePanel>
+        ) : (
+          <NotePanel open={open} title="Reading" label="Reading settings" headerAction={<NoteReaderReset />} returnFocus={returnFocus} onClose={close}>
+            <NoteReaderControls onLayoutChange={() => { returnFocus.current = noteBody; close() }} />
+          </NotePanel>
+        )}
+        <div ref={buttonsRef} data-note-actions-buttons aria-hidden={open} inert={open}
+          className={cn('relative flex items-center p-1.5 transition-opacity duration-200 motion-reduce:duration-0', open ? 'opacity-0' : 'opacity-100 delay-75')}>
+          {visitorReady
+            ? <LazyModuleLikeButton targetId={likeTargetId} noun="note" variant="pill" eager countReveal={revealed} onLoadSettled={finishLikes} />
+            : <ModuleLikeButtonShell noun="note" variant="pill" />}
+          <button type="button" aria-label={highlightsReady ? `${highlights.length} highlighted passages. Show highlights` : 'Show highlights'}
+            aria-haspopup="dialog" aria-expanded={open && panel === 'highlights'} data-note-highlights-trigger onClick={() => openPanel('highlights')}
+            className="inline-grid h-11 min-w-11 grid-cols-[18px_minmax(1ch,auto)] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
+            <Highlighter className={cn('col-start-1 row-start-1 size-[18px]', highlightsReady && highlights.length === 0 && 'col-span-2 justify-self-center')} aria-hidden="true" />
+            <NoteActivityCount value={highlightsReady ? highlights.length : null} reveal={revealed} hideZero className="col-start-2 row-start-1 text-left" />
+          </button>
+          <NoteViews key={noteId} noteId={noteId} panelSide={panelSide} enabled={visitorReady} reveal={revealed} onLoadSettled={finishViews} />
+          <button type="button" aria-label="Reading settings" aria-haspopup="dialog" aria-expanded={open && panel === 'reader'} data-note-reader-trigger
+            onClick={() => openPanel('reader')}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
+            <ALargeSmall className="size-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
       </motion.div>
     </div>
   )

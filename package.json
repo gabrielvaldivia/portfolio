@@ -14,7 +14,6 @@
     "test:highlight-activity": "node --conditions=development --import tsx --test tests/note-highlight-activity.test.ts",
     "test:highlight-attribution": "node --conditions=development --import tsx --test tests/note-highlight-attribution.test.ts",
     "test:activity-digest": "node --conditions=development --import tsx --test tests/weekly-activity-digest.test.ts",
-    "test:bottom-sheet": "node --conditions=development --import tsx --test tests/bottom-sheet.test.ts",
     "test:views": "node --conditions=development --import tsx --test tests/note-views.test.ts",
     "predev": "node scripts/patch-payload-bulk-upload.mjs",
     "dev": "next dev",

@@ -100,7 +100,8 @@ export function attachNoteHighlightHover(root: HTMLElement, highlights: PublicHi
   root.addEventListener('pointerleave', scheduleClose)
   document.addEventListener('pointerleave', scheduleClose)
   root.addEventListener('pointerdown', onSelectionChange)
-  window.addEventListener('scroll', invalidate, { passive: true })
+  // Capture also catches page turns, which scroll the book rather than the window.
+  window.addEventListener('scroll', invalidate, { capture: true, passive: true })
   window.addEventListener('resize', invalidate)
   window.addEventListener('blur', onBlur)
   document.addEventListener('selectionchange', onSelectionChange)
@@ -114,7 +115,7 @@ export function attachNoteHighlightHover(root: HTMLElement, highlights: PublicHi
     root.removeEventListener('pointerleave', scheduleClose)
     document.removeEventListener('pointerleave', scheduleClose)
     root.removeEventListener('pointerdown', onSelectionChange)
-    window.removeEventListener('scroll', invalidate)
+    window.removeEventListener('scroll', invalidate, { capture: true })
     window.removeEventListener('resize', invalidate)
     window.removeEventListener('blur', onBlur)
     document.removeEventListener('selectionchange', onSelectionChange)

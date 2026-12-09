@@ -1,5 +1,6 @@
 import { NoteArticle } from '@/components/NoteArticle'
 import { RichText } from '@/components/RichText'
+import { NoteBook } from '@/components/NoteBook'
 import { NoteHighlights } from '@/components/NoteHighlights'
 import { NoteSubscribePrompt } from '@/components/NoteSubscribePrompt'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -7,9 +8,9 @@ import { getNoteHighlightText } from '@/lib/noteHighlightAnchors'
 import { highlightTextVersion } from '@/lib/noteHighlightStore'
 import { getNoteLikeTargetId } from '@/lib/moduleLikes'
 import { buildPageMetadata } from '@/lib/pageMetadata'
-import { withSmartPunctuation } from '@/lib/smartPunctuation'
+import { smartQuotes, withSmartPunctuation } from '@/lib/smartPunctuation'
 import { lexicalToPlainText } from '@/lib/agentMarkdown'
-import { getPublishedNoteBySlug, getPublishedNoteSlugs, getReadNextNotes } from '@/lib/queries'
+import { getPublishedNoteBySlug, getPublishedNoteList, getPublishedNoteSlugs, getReadNextNotes } from '@/lib/queries'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -99,7 +100,11 @@ export default async function NotePage({ params }: NotePageProps) {
   const note = await getPublishedNoteBySlug(slug)
   if (!note) notFound()
 
-  const [nextNote] = await getReadNextNotes(note.id, note.publishedAt)
+  const [[nextNote], { docs: notes }] = await Promise.all([
+    getReadNextNotes(note.id, note.publishedAt),
+    getPublishedNoteList(),
+  ])
+  const chapters = notes.map(({ slug, title }) => ({ slug, title: smartQuotes(title) }))
   const canonicalPath = `/notes/${encodeURIComponent(note.slug)}`
   const canonical = absoluteSiteUrl(canonicalPath)
   const imageURL = new URL(`${canonical}/og`)
@@ -132,6 +137,8 @@ export default async function NotePage({ params }: NotePageProps) {
       <JsonLd data={structuredData} />
       <NoteArticle
         note={note}
+        slug={note.slug}
+        book={<NoteBook key={note.id} chapters={chapters} slug={note.slug} />}
         bodyContent={
           <NoteHighlights key={note.id} noteId={String(note.id)} likeTargetId={getNoteLikeTargetId(note.slug)} version={highlightTextVersion(getNoteHighlightText(note.body))}>
             <RichText data={withSmartPunctuation(note.body)} renderLinkedImages />

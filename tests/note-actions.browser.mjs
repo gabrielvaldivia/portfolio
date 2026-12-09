@@ -84,7 +84,7 @@ function installMocks(config) {
         opacity: Number(style.opacity),
         y: style.transform === 'none' ? 0 : new DOMMatrixReadOnly(style.transform).m42,
         width: pill.getBoundingClientRect().width,
-        blur: style.backdropFilter,
+        blur: getComputedStyle(pill.querySelector('[data-note-panel]')).backdropFilter,
         counts: [...pill.querySelectorAll('[data-note-count-value]')].map(node => node.textContent),
       })
       if (performance.now() - start < 1800) requestAnimationFrame(frame)
@@ -153,8 +153,8 @@ try {
       check(last.counts.join() === '0,0,0', 'zero counts never increment')
       check(await evaluate(`(() => { const p = document.querySelector('[data-note-actions-pill]'); return [...p.querySelectorAll('[data-note-count]')].slice(0, 2).every(el => getComputedStyle(el).visibility === 'hidden') })()`), 'zero likes and highlights remain hidden')
       await evaluate(`document.querySelector('[aria-label="0 highlighted passages. Show highlights"]').click()`)
-      await waitFor(`Boolean(document.querySelector('[role="dialog"]'))`)
-      check(await evaluate(`document.querySelector('[role="dialog"]').textContent.includes('Select text in the note to highlight it.')`), 'mobile highlight sheet still opens with the empty state')
+      await waitFor(`Boolean(document.querySelector('[role="dialog"][data-open="true"]'))`)
+      check(await evaluate(`document.querySelector('[role="dialog"][data-open="true"]').textContent.includes('Select text in the note to highlight it.')`), 'mobile highlights open with the empty state')
     }
     if (config.failure) check(last.counts.slice(-2).join() === '—,—', 'failed counts remain unavailable, not fabricated zeros')
     console.log(`PASS ${config.name}`)

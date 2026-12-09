@@ -1,5 +1,4 @@
 import './globals.css'
-import './home.css'
 import { PortfolioLayout } from '@/components/PortfolioLayout'
 
 export const revalidate = 3600

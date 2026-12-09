@@ -10,6 +10,18 @@ export function navigateToNoteHighlight(root: HTMLElement, range: Range, seed: n
     window.scrollY + rect.top - (viewport?.offsetTop || 0) - (viewport?.height || window.innerHeight) / 3,
     document.documentElement.scrollHeight - window.innerHeight,
   ))
+  const pages = document.documentElement.dataset.noteLayout === 'book' ? root.closest<HTMLElement>('.note-book-scroller') : null
+  let pageLeft = 0
+  if (pages) {
+    const flow = pages.querySelector('.note-book-flow')!
+    const box = flow.getBoundingClientRect()
+    const step = box.width + (parseFloat(getComputedStyle(flow).columnGap) || 0)
+    pageLeft = Math.floor((rect.left - box.left + 1) / step) * step
+  }
+  const scroller = pages || window
+  const scrollEvents = pages || document
+  const destination = pages ? { left: pageLeft } : { top: target }
+  const distance = pages ? pages.scrollLeft - pageLeft : window.scrollY - target
   let disposed = false
   let arrived = false
   let settleTimer: ReturnType<typeof setTimeout> | undefined
@@ -20,8 +32,8 @@ export function navigateToNoteHighlight(root: HTMLElement, range: Range, seed: n
   function stopWaiting() {
     clearTimeout(settleTimer)
     clearTimeout(fallbackTimer)
-    document.removeEventListener('scrollend', arrive)
-    window.removeEventListener('scroll', onScroll)
+    scrollEvents.removeEventListener('scrollend', arrive)
+    scroller.removeEventListener('scroll', onScroll)
   }
 
   function cleanup() {
@@ -62,15 +74,16 @@ export function navigateToNoteHighlight(root: HTMLElement, range: Range, seed: n
   window.addEventListener('touchstart', cleanup, { passive: true })
   window.addEventListener('pointerdown', cleanup, { passive: true })
   window.addEventListener('keydown', cleanup)
-  if (reducedMotion || Math.abs(window.scrollY - target) < 1) {
-    window.scrollTo({ top: target, behavior: 'instant' })
+  // A book opens at the page rather than sliding past the ones between.
+  if (pages || reducedMotion || Math.abs(distance) < 1) {
+    scroller.scrollTo({ ...destination, behavior: 'instant' })
     void arrive()
   } else {
-    document.addEventListener('scrollend', arrive)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    scrollEvents.addEventListener('scrollend', arrive)
+    scroller.addEventListener('scroll', onScroll, { passive: true })
     // Also covers an already-clamped viewport or a browser that emits no events.
     fallbackTimer = setTimeout(arrive, 2500)
-    window.scrollTo({ top: target, behavior: 'smooth' })
+    scroller.scrollTo({ ...destination, behavior: 'smooth' })
   }
   return cleanup
 }

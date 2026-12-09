@@ -1,6 +1,7 @@
+// First, as in the site layouts: the same import order lets them share one stylesheet.
+import './(frontend)/globals.css'
 import { fontVariables } from '@/lib/fonts'
 import Link from 'next/link'
-import './(frontend)/globals.css'
 
 export default function GlobalNotFound() {
   return (
