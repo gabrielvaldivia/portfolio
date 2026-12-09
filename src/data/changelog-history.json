@@ -1,6 +1,11 @@
 {
-  "throughCommit": "9bf57b9b26f67bdc170274426a3b2291d0db9dd6",
+  "throughCommit": "85e67caeb17888311651cd9efb741efc96bb88ee",
   "commits": [
+    {
+      "hash": "85e67caeb17888311651cd9efb741efc96bb88ee",
+      "date": "2026-12-08",
+      "subject": "Add reading settings and a book mode to notes"
+    },
     {
       "hash": "9bf57b9b26f67bdc170274426a3b2291d0db9dd6",
       "date": "2026-12-08",

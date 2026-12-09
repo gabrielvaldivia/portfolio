@@ -370,7 +370,7 @@ html[data-note-font='typewriter'] .note-page {
    A liked heart sets its own red. */
 [data-note-actions-buttons] button { color: color-mix(in srgb, var(--color-content) 60%, var(--color-background)); }
 @media (hover: hover) {
-  [data-note-actions-buttons] button:hover { color: var(--color-text-strong); }
+  [data-note-actions-buttons] button:not([data-note-views]):hover { color: var(--color-text-strong); }
 }
 
 /* Beside the note controls, the closed menu button shares their gray. Elsewhere it can sit over photos. */
@@ -453,9 +453,9 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     line-height: 1;
     text-align: center;
   }
-  /* The letters are shorter than the other icons, so this evens out the space above the heart,
+  /* The letters are shorter than the other icons, so this evens out the space above the eye,
      between the controls, and below the letters. */
-  [data-note-actions-buttons] > :first-child button { padding-top: 9px; }
+  [data-note-actions-buttons] > [data-note-views] { padding-top: 7px; }
   [data-note-actions-buttons] > button:last-of-type { height: 40px; margin-top: -4px; padding: 0; }
   [data-note-actions-buttons] [data-note-count].invisible { display: none; }
 

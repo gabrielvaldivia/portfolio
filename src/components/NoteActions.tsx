@@ -77,7 +77,7 @@ function NoteViews({ noteId, panelSide, enabled, reveal, onLoadSettled }: { note
     <Popover open={tooltipOpen} onOpenChange={setTooltipOpen}>
       <PopoverTrigger asChild>
         <button type="button" data-note-views
-          className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
+          className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
           aria-label={count === null ? 'Views unavailable' : `${count.toLocaleString('en-US')} ${count === 1 ? 'view' : 'views'}`}
           aria-describedby={tooltipOpen ? tooltipId : undefined} aria-controls={tooltipOpen ? tooltipId : undefined} aria-haspopup={undefined}>
           <Eye className="size-[18px]" aria-hidden="true" />
@@ -243,6 +243,7 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
         )}
         <div ref={buttonsRef} data-note-actions-buttons aria-hidden={open} inert={open}
           className={cn('relative flex items-center p-1.5 transition-opacity duration-200 motion-reduce:duration-0', open ? 'opacity-0' : 'opacity-100 delay-75')}>
+          <NoteViews key={noteId} noteId={noteId} panelSide={panelSide} enabled={visitorReady} reveal={revealed} onLoadSettled={finishViews} />
           {visitorReady
             ? <LazyModuleLikeButton targetId={likeTargetId} noun="note" variant="pill" eager countReveal={revealed} onLoadSettled={finishLikes} />
             : <ModuleLikeButtonShell noun="note" variant="pill" />}
@@ -252,7 +253,6 @@ export function NoteActions({ noteId, likeTargetId, visitorReady, highlights, vi
             <Highlighter className={cn('col-start-1 row-start-1 size-[18px]', highlightsReady && highlights.length === 0 && 'col-span-2 justify-self-center')} aria-hidden="true" />
             <NoteActivityCount value={highlightsReady ? highlights.length : null} reveal={revealed} hideZero className="col-start-2 row-start-1 text-left" />
           </button>
-          <NoteViews key={noteId} noteId={noteId} panelSide={panelSide} enabled={visitorReady} reveal={revealed} onLoadSettled={finishViews} />
           <button type="button" aria-label="Reading settings" aria-haspopup="dialog" aria-expanded={open && panel === 'reader'} data-note-reader-trigger
             onClick={() => openPanel('reader')}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-body hover:bg-background-alt hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content">
