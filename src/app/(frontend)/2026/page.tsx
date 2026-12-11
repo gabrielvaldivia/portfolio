@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import { WrappedCover } from '@/components/wrapped/WrappedCover'
-import { WrappedNights } from '@/components/wrapped/WrappedNights'
-import { WrappedProjects } from '@/components/wrapped/WrappedProjects'
+import { WrappedStory } from '@/components/wrapped/WrappedStory'
 
 const title = '2026, a year in review — Gabriel Valdivia'
 const description = 'A year of fewer clients and more of my own software, in numbers.'
@@ -17,11 +15,5 @@ export const metadata: Metadata = {
 }
 
 export default function YearInReview2026Page() {
-  return (
-    <div className="overflow-x-clip">
-      <WrappedCover />
-      <WrappedProjects />
-      <WrappedNights />
-    </div>
-  )
+  return <WrappedStory />
 }

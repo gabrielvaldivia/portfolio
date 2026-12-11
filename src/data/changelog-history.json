@@ -1,6 +1,11 @@
 {
-  "throughCommit": "48cf3b92da2d1f14018ae0a6673c41fe2cefb774",
+  "throughCommit": "7e69aa2e85456a54f09912d1eaea1eff98334cdf",
   "commits": [
+    {
+      "hash": "7e69aa2e85456a54f09912d1eaea1eff98334cdf",
+      "date": "2026-12-11",
+      "subject": "Add an unlisted 2026 year in review prototype"
+    },
     {
       "hash": "48cf3b92da2d1f14018ae0a6673c41fe2cefb774",
       "date": "2026-12-09",

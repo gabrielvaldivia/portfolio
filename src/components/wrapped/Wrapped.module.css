@@ -1,69 +1,511 @@
-/* Reveal choreography for the /2026 scenes. Every piece rests in its final
-   frame when motion is reduced or scripts never run. */
+/* The /2026 story: one full-screen page at a time, tapped through like a
+   phone story. Sizes use --u, one hundredth of the card's width (capped by
+   its height), so every page keeps its proportions from phone to desktop. */
 
-.dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 320ms ease-out;
-  transition-delay: calc(var(--i, 0) * 3ms);
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: #0b0b0b;
+  overscroll-behavior: none;
+}
+
+/* The route's entrance animation would otherwise hold a transform, and a
+   transformed ancestor traps position: fixed. */
+:global(.page-transition):has(.stage) {
+  animation: none;
+  transform: none;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (min-width: 810px) {
+  .card {
+    --card-height: min(calc(100svh - 48px), 940px);
+    width: calc(var(--card-height) * 9 / 16);
+    height: var(--card-height);
+    border-radius: 24px;
+  }
+}
+
+/* Themes: --bg paints the page, --fg carries text and line work, --hi marks
+   the one thing each chart is about. Each pair keeps text at 4.5:1 or more
+   and --hi marks at 3:1 or more against --bg. */
+.blue { --bg: 0 31 235; --fg: 255 255 255; --hi: 214 255 58; }
+.ink { --bg: 14 14 14; --fg: 255 255 255; --hi: 92 130 255; }
+.lime { --bg: 214 255 58; --fg: 0 0 0; --hi: 0 31 235; }
+.paper { --bg: 243 240 232; --fg: 0 0 0; --hi: 0 31 235; }
+.coral { --bg: 245 81 47; --fg: 0 0 0; --hi: 255 255 255; }
+.pink { --bg: 255 184 222; --fg: 0 0 0; --hi: 0 31 235; }
+
+/* Re-point the site's color roles at the theme, so text-text-* and the
+   stroke and fill utilities follow each page's colors. */
+.themed {
+  --u: min(1cqw, 0.5625cqh);
+  --color-content: rgb(var(--fg));
+  --color-accent: rgb(var(--hi));
+  --color-text-strong: rgb(var(--fg));
+  --color-text-body: rgb(var(--fg) / 0.9);
+  --color-text-muted: rgb(var(--fg) / 0.74);
+  --color-text-subtle: rgb(var(--fg) / 0.55);
+  --color-text-chat: rgb(var(--hi));
+  color: rgb(var(--fg));
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: calc(var(--u) * 21) calc(var(--u) * 7) calc(var(--u) * 9);
+  background: rgb(var(--bg));
+}
+
+.current {
+  display: flex;
+}
+
+.inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(var(--u) * 100);
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * var(--gap, 4));
+}
+
+.push {
+  margin-top: auto;
+}
+
+/* Type */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 3.2);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.big {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 30);
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+  margin-left: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.huge {
+  font-family: var(--font-heading);
+  font-size: calc(var(--u) * 37);
+  line-height: 0.84;
+  letter-spacing: -0.07em;
+  margin-left: -0.06em;
+}
+
+.headline {
+  font-size: calc(var(--u) * 7);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.quote {
+  font-size: calc(var(--u) * 9);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: calc(var(--u) * 4.4);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.small {
+  font-size: calc(var(--u) * 3.4);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 17) 1fr;
+  gap: calc(var(--u) * 3);
+  align-items: baseline;
+  padding: calc(var(--u) * 2.4) 0;
+  border-top: 1px solid rgb(var(--fg) / 0.25);
+  font-size: calc(var(--u) * 4.2);
+  line-height: 1.3;
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 3.2);
+  letter-spacing: 0.01em;
+}
+
+.tagWall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.6) calc(var(--u) * 4);
+  font-size: calc(var(--u) * 4.2);
+  line-height: 1.2;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+}
+
+.tag::before {
+  content: '';
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  flex: none;
+  border-radius: 50%;
+  background: rgb(var(--hi));
+}
+
+.textLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.textLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.5) calc(var(--u) * 4);
+  font-size: calc(var(--u) * 3.2);
+  line-height: 1.3;
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+}
+
+.swatch {
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 2.4);
+  flex: none;
+  overflow: visible;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Chrome: progress, title and controls, drawn over the current page. */
+.chrome {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: calc(var(--u) * 3) calc(var(--u) * 3.5) 0;
+  pointer-events: none;
+}
+
+.chrome a,
+.chrome button {
+  pointer-events: auto;
+}
+
+.track {
+  display: flex;
+  gap: calc(var(--u) * 0.9);
+}
+
+.segment {
+  flex: 1;
+  height: max(2px, calc(var(--u) * 0.6));
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(var(--fg) / 0.3);
+}
+
+.segment > span {
+  display: block;
+  height: 100%;
+  background: rgb(var(--fg));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.done > span {
+  transform: scaleX(1);
+}
+
+.playing > span {
+  animation: fill var(--duration) linear forwards;
+}
+
+.held > span {
+  animation-play-state: paused;
+}
+
+@keyframes fill {
+  to { transform: scaleX(1); }
 }
 
 .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3);
+  margin-top: calc(var(--u) * 2.6);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+}
+
+.control {
+  display: inline-grid;
+  place-items: center;
+  width: max(40px, calc(var(--u) * 9));
+  height: max(40px, calc(var(--u) * 9));
+  margin: calc(var(--u) * -2) 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+.control:focus-visible,
+.sideButton:focus-visible,
+.slide a:focus-visible,
+.slide button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.control svg {
+  width: max(18px, calc(var(--u) * 4.4));
+  height: max(18px, calc(var(--u) * 4.4));
+}
+
+.sideButton {
+  display: none;
+}
+
+@media (min-width: 810px) {
+  .sideButton {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+
+  .sideButton:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .sideButton:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 5);
+  border-radius: 99px;
+  background: rgb(var(--fg));
+  color: rgb(var(--bg));
+  font-size: calc(var(--u) * 4);
+  cursor: pointer;
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+/* Entrances. The current page remounts on every visit, so these replay. */
+.current .rise {
+  animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.current .pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 460ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--step, 20ms));
+}
+
+.current .grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--step, 50ms));
+}
+
+.current .shrink {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: shrink 1100ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.current .draw {
   stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: calc(var(--i, 0) * 45ms);
+  animation: draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--step, 40ms));
 }
 
-.item {
-  transition:
-    transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 400ms ease-out;
-  transition-delay: calc(var(--i, 0) * 70ms);
+.current .tilt {
+  animation: tilt 1200ms cubic-bezier(0.5, 0, 0.2, 1.3) both;
+  animation-delay: var(--d, 0ms);
 }
 
-.waiting .dot {
-  opacity: 0;
-  transform: scale(0);
+.current .fade {
+  animation: fade 600ms ease-out both;
+  animation-delay: var(--d, 0ms);
 }
 
-.waiting .bar {
-  stroke-dashoffset: 1;
+.current .nudge {
+  animation: nudge 1600ms ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
 }
 
-.waiting .item {
-  opacity: 0;
-  transform: translateY(12px);
+@keyframes rise {
+  from { opacity: 0; transform: translateY(calc(var(--u) * 5)); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0); }
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+@keyframes shrink {
+  from { transform: scaleY(var(--from, 1)); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tilt {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(var(--angle, 0deg)); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(calc(var(--u) * 1.5)); }
+}
+
+/* The beam rests at its angle even when the entrance is skipped. */
+.tilt {
+  transform-box: view-box;
+  transform: rotate(var(--angle, 0deg));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot,
-  .bar,
-  .item {
-    transition: none;
-  }
-
-  .waiting .dot,
-  .waiting .item {
-    opacity: 1;
-    transform: none;
-  }
-
-  .waiting .bar {
-    stroke-dashoffset: 0;
+  .current .rise,
+  .current .pop,
+  .current .grow,
+  .current .shrink,
+  .current .draw,
+  .current .tilt,
+  .current .fade,
+  .current .nudge {
+    animation: none;
   }
 }
 
+/* Without scripts, show every page in a column instead of one at a time. */
 @media (scripting: none) {
-  .waiting .dot,
-  .waiting .item {
-    opacity: 1;
-    transform: none;
+  .stage {
+    position: static;
+    display: block;
   }
 
-  .waiting .bar {
-    stroke-dashoffset: 0;
+  .card {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    container-type: inline-size;
+    cursor: auto;
   }
+
+  .slide {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+  }
+
+  .chrome,
+  .sideButton {
+    display: none;
+  }
+}
+
+/* Small words set inside a big number: "38 min", "5 of 11". */
+.unit {
+  margin: 0 0.16em 0 0.12em;
+  font-size: 0.26em;
+  letter-spacing: -0.01em;
 }
