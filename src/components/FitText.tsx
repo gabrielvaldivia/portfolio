@@ -7,7 +7,7 @@ export function FitText({ children, className = '', mobileSize = 34, maxSize, si
   className?: string
   mobileSize?: number
   maxSize?: number
-  /** From the wide (2000px) breakpoint, where case studies use a sidebar, hold this size, shrinking only if the text would not fit. */
+  /** From the wide (3000px) breakpoint, where case studies use a sidebar, hold this size, shrinking only if the text would not fit. */
   sidebarSize?: number
   /** Fill the width on small screens too, instead of using `mobileSize`. */
   fitOnMobile?: boolean
@@ -40,7 +40,7 @@ export function FitText({ children, className = '', mobileSize = 34, maxSize, si
           low = mid
         }
       }
-      const cap = sidebarSize && window.innerWidth >= 2000 ? sidebarSize : maxSize
+      const cap = sidebarSize && window.innerWidth >= 3000 ? sidebarSize : maxSize
       const final = cap ? Math.min(low, cap) : low
       text.style.fontSize = `${final}px`
     }

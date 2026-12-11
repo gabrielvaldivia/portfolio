@@ -1,6 +1,16 @@
 {
-  "throughCommit": "7e69aa2e85456a54f09912d1eaea1eff98334cdf",
+  "throughCommit": "cf1bee0f94c3843609572fe6da1db92c1920f6d2",
   "commits": [
+    {
+      "hash": "cf1bee0f94c3843609572fe6da1db92c1920f6d2",
+      "date": "2026-12-11",
+      "subject": "Remove the unlisted 2026 year in review"
+    },
+    {
+      "hash": "ed47fa55a0e0b49cad91ec7e24e5111e4c074976",
+      "date": "2026-12-11",
+      "subject": "Turn the 2026 year in review into a tap-through story"
+    },
     {
       "hash": "7e69aa2e85456a54f09912d1eaea1eff98334cdf",
       "date": "2026-12-11",

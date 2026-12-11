@@ -146,8 +146,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             </div>
           </aside>
 
-          {/* Content blocks */}
-          <div className="mt-20 wide:mx-auto wide:mt-16 wide:max-w-[2000px] min-w-0">
+          {/* Content blocks. On wide screens a leading text block drops its top padding so its first line sits level with the sidebar title. */}
+          <div className="mt-20 wide:mx-auto wide:mt-16 wide:max-w-[1440px] min-w-0 wide:[&_.content-block-grid>:first-child_.text-block]:pt-0">
             <RenderBlocks blocks={project.content as any[]} likeNamespace={`project:${slug}`} />
           </div>
         </Container>
