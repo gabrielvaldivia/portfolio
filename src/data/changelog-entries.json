@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-11",
+  "title": "A first look back at 2026",
+  "changes": [
+   "Started an unlisted look back at 2026: every day of the year as a dot, filled on days Gabriel wrote code; the 19 playground projects from 2026, month by month; and a 24-hour clock of commit times, including 104 nights past midnight. Hover any dot or hour for details."
+  ]
+ },
+ {
   "date": "2026-12-09",
   "title": "Jump between notes",
   "changes": [
