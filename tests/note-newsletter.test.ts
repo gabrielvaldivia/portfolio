@@ -80,6 +80,8 @@ test('newsletter snapshots full content with only the requested footer and recip
     assert.match(email.html, /The final paragraph/)
     assert.match(email.text, /The final paragraph/)
     assert.match(email.html, /You subscribe to Gabriel Valdivia's notes at <a[^>]*>gabrielvaldivia.com<\/a>\. <a[^>]*>Unsubscribe<\/a>/)
+    assert.match(email.html, /<a href="https:\/\/portfolio.example\/notes\/the-note"[^>]*>View this note on the website<\/a>/)
+    assert.ok(email.text.includes('View this note on the website: https://portfolio.example/notes/the-note'))
     assert.doesNotMatch(email.html, /A new note from|Read the note|Only a teaser|<main|<hr/)
     const url = new URL(email.headers['List-Unsubscribe'].slice(1, -1))
     assert.deepEqual(verifySubscriptionToken(url.searchParams.get('token')!, 'unsubscribe'), { email: index ? 'second@example.com' : 'first@example.com' })

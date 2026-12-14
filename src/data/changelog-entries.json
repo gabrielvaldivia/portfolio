@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-14",
+  "title": "View notes on the website",
+  "changes": [
+   "Note emails now end with a link to view the note on the website, above the subscription footer."
+  ]
+ },
   "date": "2026-12-11",
   "title": "An unlisted 2026 look back, removed",
   "changes": [
