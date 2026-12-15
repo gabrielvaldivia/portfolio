@@ -9,7 +9,7 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 | On valdivia.works | Source |
 | --- | --- |
 | Home | The `valdivia-works-home` global: the hero carousel, Approach, Work and the contact form, which were gabrielvaldivia.com's Home until `20261215_220000_simplify_personal_home` moved them. |
-| About | The `valdivia-works-about` global. While it has no sections, the page shows gabrielvaldivia.com's About. |
+| About | The `valdivia-works-about` global: the studio pitch, talks, interviews and patents, copied from gabrielvaldivia.com's About by `20261215_230000_personal_intro_and_about`. While it has no sections, the page shows gabrielvaldivia.com's About. |
 | Work, Playground | Shared with gabrielvaldivia.com. |
 | Clients | Shared content, listed only here. gabrielvaldivia.com leaves it out of its menu and sitemap, and `/clients` there redirects to valdivia.works. |
 | Working together | The shared global, public with prices on both sites. |
@@ -17,16 +17,18 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 
 On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so the studio pages are never served under the personal domain. The valdivia.works footer has no text links.
 
-gabrielvaldivia.com's Home is a short Intro, then the three newest Notes and the first three Playground projects, each with a View all link (the Intro, Latest Notes and Latest Playground blocks, which only the Pages collection offers). Its Chat Knowledge block stays there for the chat. Two things that used to come from that Home now come from elsewhere:
+gabrielvaldivia.com's Home is a short Intro, written in the third person and followed by the footer's contact links as text, then the three newest Notes and the first three Playground projects, each with a View all link (the Intro, Latest Notes and Latest Playground blocks, which only the Pages collection offers). Its Chat Knowledge block stays there for the chat. Two things that used to come from that Home now come from elsewhere:
 
 - The footer's email and social links come from the gabrielvaldivia.com Home's Contact section when it has one, and otherwise from the Valdivia Works Home's (`getFooterSocialLinks`). Both sites share them.
 - The About page portraits are set on its Bio block. A Home About section's portraits are used only when the Bio has none.
+
+gabrielvaldivia.com's About Bio is a third-person bio, while Valdivia Works About keeps the first-person studio pitch. The chat reads both bios.
 
 Shared page bodies live in `src/components/site-pages/` and take a `site` (`src/lib/sites.ts`) for the name, canonical origin and structured data. Client components read the path through `useVisiblePathname`, which drops the internal prefix so prerendered studio pages hydrate cleanly.
 
 ## Launching
 
-1. Run `npm run migrate` against production. `20261215_120000_add_valdivia_works_global` added one combined global; `20261215_200000_split_valdivia_works_global` splits it into Home, About and Settings (`studio_home*`, `studio_about*` and `studio` tables) and adds their MCP key permission columns. The split stops without changing anything if the combined global's Home or About already held content. `20261215_220000_simplify_personal_home` adds the gabrielvaldivia.com Home blocks and the Bio portraits, copies the Home sections except About and Chat Knowledge to Valdivia Works Home, moves the portraits to the About Bio, and leaves gabrielvaldivia.com's Home with the Intro, Latest Notes, Latest Playground and Chat Knowledge. It stops without changing anything if Valdivia Works Home already has sections. Because it adds tables that every Pages query reads, run it from the branch before deploying the code that needs it; the code already live ignores the new tables.
+1. Run `npm run migrate` against production. `20261215_120000_add_valdivia_works_global` added one combined global; `20261215_200000_split_valdivia_works_global` splits it into Home, About and Settings (`studio_home*`, `studio_about*` and `studio` tables) and adds their MCP key permission columns. The split stops without changing anything if the combined global's Home or About already held content. `20261215_220000_simplify_personal_home` adds the gabrielvaldivia.com Home blocks and the Bio portraits, copies the Home sections except About and Chat Knowledge to Valdivia Works Home, moves the portraits to the About Bio, and leaves gabrielvaldivia.com's Home with the Intro, Latest Notes, Latest Playground and Chat Knowledge. It stops without changing anything if Valdivia Works Home already has sections. Because it adds tables that every Pages query reads, run it from the branch before deploying the code that needs it; the code already live ignores the new tables. `20261215_230000_personal_intro_and_about` changes no schema: it copies gabrielvaldivia.com's About sections to Valdivia Works About when that is empty, then replaces the gabrielvaldivia.com About Bio heading and text and the Home Intro with the third-person copy. It replaces text only while it is still the earlier text, so admin edits are kept.
 2. In Vercel, on this project's Domains, change `valdivia.works` from redirecting to gabrielvaldivia.com to serving the project, and have `www.valdivia.works` redirect to `valdivia.works`.
 3. Optional: set `NEXT_PUBLIC_STUDIO_URL` if the canonical address should be something other than `https://valdivia.works`.
 

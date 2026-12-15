@@ -1,6 +1,16 @@
 {
-  "throughCommit": "20af72f64f81fa19c157d1768a492e6514cf0f13",
+  "throughCommit": "3356c050c54fbc53c996ef180aedb669d2587736",
   "commits": [
+    {
+      "hash": "3356c050c54fbc53c996ef180aedb669d2587736",
+      "date": "2026-12-15",
+      "subject": "Remove a scratch script committed by mistake"
+    },
+    {
+      "hash": "944d9dd196977b09a6d05da9322b5a8846af7236",
+      "date": "2026-12-15",
+      "subject": "Simplify gabrielvaldivia.com Home and keep the carousel on valdivia.works"
+    },
     {
       "hash": "20af72f64f81fa19c157d1768a492e6514cf0f13",
       "date": "2026-12-15",

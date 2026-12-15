@@ -124,6 +124,8 @@ async function fetchContextSources() {
     }),
     // Approach and the rest of the studio pitch now live on the Valdivia Works Home.
     Promise.resolve().then(() => payload.findGlobal({ slug: 'valdivia-works-home', depth: 2 })).catch(() => null),
+    // So is the studio bio: how Gabriel works with founders.
+    Promise.resolve().then(() => payload.findGlobal({ slug: 'valdivia-works-about', depth: 2 })).catch(() => null),
   ])
 }
 
@@ -154,6 +156,7 @@ export async function buildContext(query = ''): Promise<CachedContext> {
     sideProjectsResult,
     annotatedConversations,
     studioHome,
+    studioAbout,
   ] = await loadContextSources()
 
   const home = homePage.docs[0] as any
@@ -251,8 +254,12 @@ export async function buildContext(query = ''): Promise<CachedContext> {
   }
 
   const aboutSections = (about?.aboutSections || []) as any[]
-  const biography = aboutSections.filter((section) => section.blockType === 'aboutBioSection')
+  const bioText = (sections: any[]) => sections.filter((section) => section.blockType === 'aboutBioSection')
     .map((section) => extractText(section.bio)).join('\n\n')
+  const personalBiography = bioText(aboutSections)
+  const studioBiography = bioText(((studioAbout as any)?.sections || []) as any[])
+  const biography = [personalBiography, studioBiography !== personalBiography ? studioBiography : '']
+    .filter(Boolean).join('\n\n')
   const talks = aboutSections.flatMap((section) => section.blockType === 'aboutTalksSection' ? section.talks || [] : [])
   const interviews = aboutSections.flatMap((section) => section.blockType === 'aboutInterviewsSection' ? section.interviews || [] : [])
   const patents = aboutSections.flatMap((section) => section.blockType === 'aboutPatentsSection' ? section.patents || [] : [])

@@ -5,7 +5,7 @@ import { Testimonial } from '@/components/Testimonial'
 import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
-import { normalizeSocialLink } from '@/lib/socialLinks'
+import { normalizeSocialLink, socialTextLinks } from '@/lib/socialLinks'
 import { slimResponsiveImage } from '@/lib/responsiveImage'
 import { ContactForm } from '@/components/ContactForm'
 import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
@@ -19,7 +19,7 @@ import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
-import { getHomePage, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
+import { getFooterSocialLinks, getHomePage, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
 import { getStudioHomePage } from '@/lib/studioContent'
 import type { Site } from '@/lib/sites'
 import { getPayload, isPayloadUnavailable } from '@/lib/payload'
@@ -249,8 +249,10 @@ function SeeAllLink({ href, children }: { href: string; children: React.ReactNod
   )
 }
 
-/** gabrielvaldivia.com opens with a short line in place of the hero. */
-function HomeIntro({ text, siteName }: { text: unknown; siteName: string }) {
+type IntroLink = ReturnType<typeof socialTextLinks>[number]
+
+/** gabrielvaldivia.com opens with a short blurb and the ways to reach Gabriel, in place of the hero. */
+function HomeIntro({ text, siteName, links }: { text: unknown; siteName: string; links: IntroLink[] }) {
   return (
     <section id="intro" aria-labelledby="home-intro-heading" className="scroll-mt-0 tablet:pt-20 desktop:pt-24">
       <HomeContainer>
@@ -258,6 +260,21 @@ function HomeIntro({ text, siteName }: { text: unknown; siteName: string }) {
         <div className="home-grid">
           <div className="home-intro tablet:col-span-5 desktop:col-span-4">
             <RichText data={text} />
+            {links.length > 0 && (
+              <ul className="mt-6 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 tablet:mt-8">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="font-mono text-[13px] uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content tablet:text-sm"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </HomeContainer>
@@ -361,7 +378,12 @@ export async function HomePage({ site }: { site: Site }) {
         })
       : [],
   ])
-  const introText = lexicalToPlainText(sections.find((section: any) => section.blockType === 'intro')?.text)
+  const introBlock = sections.find((section: any) => section.blockType === 'intro')
+  const introText = lexicalToPlainText(introBlock?.text)
+  // The intro lists the footer's contact links, as the old contact form did.
+  const introLinks = introBlock
+    ? socialTextLinks(await getFooterSocialLinks().catch(() => []))
+    : []
   const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
   // Describe the page with the headline visitors actually see.
   const structuredData = buildSiteStructuredData([{
@@ -412,7 +434,7 @@ export async function HomePage({ site }: { site: Site }) {
   function renderSection(block: any, i: number, options?: { heroStrip?: boolean }) {
     switch (block.blockType) {
       case 'intro':
-        return <HomeIntro key={block.id || i} text={block.text} siteName={site.name} />
+        return <HomeIntro key={block.id || i} text={block.text} siteName={site.name} links={introLinks} />
 
       case 'latestNotes':
         if (!latestNotes.length) return null

@@ -33,6 +33,7 @@ import * as migration_20261130_180000_add_working_together_global from './202611
 import * as migration_20261215_120000_add_valdivia_works_global from './20261215_120000_add_valdivia_works_global';
 import * as migration_20261215_200000_split_valdivia_works_global from './20261215_200000_split_valdivia_works_global';
 import * as migration_20261215_220000_simplify_personal_home from './20261215_220000_simplify_personal_home';
+import * as migration_20261215_230000_personal_intro_and_about from './20261215_230000_personal_intro_and_about';
 
 export const migrations = [
   {
@@ -209,5 +210,10 @@ export const migrations = [
     up: migration_20261215_220000_simplify_personal_home.up,
     down: migration_20261215_220000_simplify_personal_home.down,
     name: '20261215_220000_simplify_personal_home',
+  },
+  {
+    up: migration_20261215_230000_personal_intro_and_about.up,
+    down: migration_20261215_230000_personal_intro_and_about.down,
+    name: '20261215_230000_personal_intro_and_about',
   },
 ];
