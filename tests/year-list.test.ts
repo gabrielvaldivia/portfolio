@@ -18,18 +18,20 @@ test('lists group entries by year, newest first, keeping their order within a ye
   assert.deepEqual(groupByYear([]), [])
 })
 
-test('Talks and Interviews list what is entered on the About page', () => {
+test('Talks and Interviews list what is entered on the About page by event, newest first', () => {
   const aboutSections = [
     { blockType: 'aboutBioSection' },
     { blockType: 'aboutTalksSection', title: 'Speaking', talks: [
-      { id: 't1', title: 'Designing At The Speed of Startups', event: 'Config', year: 2025, url: 'https://example.com/config' },
       { title: 'No link yet', event: 'Front Conference' },
+      { id: 't1', title: 'Designing At The Speed of Startups', event: 'Config', location: 'San Francisco, CA', year: 2025, url: 'https://example.com/config' },
       { id: 't3', title: null },
+      { id: 't4', event: 'UXU APAC', year: '2019' },
     ] },
   ]
   assert.deepEqual(aboutList(aboutSections, 'talks'), { title: 'Speaking', items: [
-    { id: 't1', title: 'Designing At The Speed of Startups', href: 'https://example.com/config', description: 'Config', year: '2025' },
-    { id: 'talks-1', title: 'No link yet', href: null, description: 'Front Conference', year: null },
+    { id: 't1', title: 'Config', href: 'https://example.com/config', description: 'Designing At The Speed of Startups', location: 'San Francisco, CA', year: '2025' },
+    { id: 't4', title: 'UXU APAC', href: null, description: null, location: null, year: '2019' },
+    { id: 'talks-0', title: 'Front Conference', href: null, description: 'No link yet', location: null, year: null },
   ] })
   assert.deepEqual(aboutList(aboutSections, 'interviews'), { title: 'Interviews', items: [] })
 })

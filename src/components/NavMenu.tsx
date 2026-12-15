@@ -245,10 +245,10 @@ function MorphMenu({
             data-menu-view={PAGES_VIEW}
             aria-hidden={view !== PAGES_VIEW}
             inert={view === PAGES_VIEW ? undefined : true}
-            className={cn('flex min-w-[264px] flex-col pr-[16.5px] pb-5 pl-4', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
+            className={cn('flex min-w-[264px] flex-col pr-[16.5px] pb-[18px] pl-4', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
           >
             {/* Starts where the dots do, level with the X */}
-            <div className="mb-3 flex h-10 items-center">
+            <div className="mb-2 flex h-10 items-center">
               <span
                 className={cn(
                   'translate-y-[3px] whitespace-nowrap text-text-strong transition-opacity duration-200',
@@ -268,7 +268,7 @@ function MorphMenu({
                 // Back from a list, the pages arrive from the left, one after another; leaving for one, they go back that way
                 style: rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : (view !== PAGES_VIEW ? index * 20 : 0)),
                 className: cn(
-                  'group/row flex cursor-pointer items-center gap-2 whitespace-nowrap py-1.5 text-left transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
+                  'group/row flex cursor-pointer items-center gap-2 whitespace-nowrap py-2 text-left transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
                   menuText,
                   shown ? 'translate-x-0 opacity-100' : 'opacity-0',
                   !shown && view !== PAGES_VIEW && '-translate-x-3',
@@ -313,7 +313,7 @@ function MorphMenu({
             // Entries arrive from the right, one after another, and slide off the same way
             const rowStyle = (index: number) => rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : index * 20)
             const rowClassName = (isActive: boolean) => cn(
-              'flex items-baseline gap-3 py-1.5 text-pretty transition-[color,opacity,translate] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
+              'flex items-baseline gap-3 py-2 text-pretty transition-[color,opacity,translate] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
               menuText,
               shown ? 'translate-x-0 opacity-100 duration-300' : 'opacity-0 duration-200',
               !shown && !current && 'translate-x-3',
@@ -326,10 +326,10 @@ function MorphMenu({
                 data-menu-view={list.url}
                 aria-hidden={!current}
                 inert={current ? undefined : true}
-                className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col pb-2"
+                className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col"
               >
                 {/* The title starts where the entries do, level with the chevron */}
-                <div className="relative mb-3 flex h-10 items-center pl-9">
+                <div className="relative mb-2 flex h-10 items-center pl-9">
                   <button
                     type="button"
                     onClick={() => showView(PAGES_VIEW)}
@@ -354,7 +354,8 @@ function MorphMenu({
                     {list.title}
                   </span>
                 </div>
-                <div data-menu-items className="max-h-[min(28rem,calc(100dvh-8rem))] overflow-x-hidden overflow-y-auto overscroll-contain pl-4 pr-4">
+                {/* The bottom padding scrolls with the entries, so a long list runs to the panel's edge */}
+                <div data-menu-items className="menu-list-fade max-h-[min(28rem,calc(100dvh-8rem))] overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-[18px]">
                   {items.map((item, index) => {
                     const isActive = hydrated && pathname === item.url
                     const external = !item.url.startsWith('/')

@@ -1,6 +1,11 @@
 {
-  "throughCommit": "7b04ab5a296c4ee52e066626fbc7cdd935ad383a",
+  "throughCommit": "b9b8710a0d96146fb07f5943bcf5abcaaaaadbb4",
   "commits": [
+    {
+      "hash": "b9b8710a0d96146fb07f5943bcf5abcaaaaadbb4",
+      "date": "2026-12-15",
+      "subject": "Underline Home's links only on hover"
+    },
     {
       "hash": "7b04ab5a296c4ee52e066626fbc7cdd935ad383a",
       "date": "2026-12-15",

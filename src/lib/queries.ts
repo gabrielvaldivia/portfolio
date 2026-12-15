@@ -388,7 +388,7 @@ export const getMenuLists = unstable_cache(async function getMenuLists(): Promis
     { title: 'Interviews', url: '/interviews', items: menuListItems(aboutList(aboutSections, 'interviews').items) },
     { title: 'Talks', url: '/talks', items: menuListItems(aboutList(aboutSections, 'talks').items) },
   ]
-}, ['menu-lists'], { revalidate: 3600, tags: ['navigation-pages'] })
+}, ['menu-lists-v2'], { revalidate: 3600, tags: ['navigation-pages'] })
 
 export const getSiteSettings = unstable_cache(async function getSiteSettings() {
   const payload = await getPayload()

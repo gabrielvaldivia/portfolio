@@ -61,11 +61,11 @@ const getChatPageContent = unstable_cache(async () => {
     ...((aboutData?.talks || []) as any[]),
     ...((aboutData?.interviews || []) as any[]),
   ]
-    .filter((t: any) => t.url)
+    .filter((t: any) => t.url && t.title)
     .map((t: any) => ({ title: t.title, url: t.url }))
 
   return { faqItems, projectLinks, peopleLinks, sideProjectLinks, socialLinks, talkLinks }
-}, ['chat-page-content-v2'], { tags: ['chat-page-content'], revalidate: 3600 })
+}, ['chat-page-content-v3'], { tags: ['chat-page-content'], revalidate: 3600 })
 
 export default async function ChatByIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

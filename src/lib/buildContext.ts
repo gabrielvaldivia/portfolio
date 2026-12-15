@@ -307,9 +307,9 @@ ${relevantTestimonials.map((testimonial) => {
     return `"${clip(testimonial.testimonial, 700)}" - ${clip(testimonial.name, 120)}, ${clip(testimonial.role, 120)}${company ? ` at ${clip(company, 120)}` : ''}`
   }).join('\n\n') || 'None listed'}
 
-${talks.length ? `## Past Talks\n${talks.slice(0, 10).map((talk) => `- ${clip(talk.title, 180)} at ${clip(talk.event, 140)}${talk.year ? ` (${clip(talk.year, 20)})` : ''}${talk.url ? `, watch: ${talk.url}` : ''}`).join('\n')}` : ''}
+${talks.length ? `## Past Talks\n${talks.slice(0, 20).map((talk) => `- ${talk.title ? `${clip(talk.title, 180)} at ` : ''}${clip(talk.event, 140)}${talk.location ? `, ${clip(talk.location, 80)}` : ''}${talk.year ? ` (${clip(talk.year, 20)})` : ''}${talk.url ? `, watch: ${talk.url}` : ''}`).join('\n')}` : ''}
 
-${interviews.length ? `## Interviews\n${interviews.slice(0, 10).map((interview) => `- ${clip(interview.title, 180)}, ${clip(interview.event, 140)}${interview.year ? ` (${clip(interview.year, 20)})` : ''}${interview.url ? `, watch: ${interview.url}` : ''}`).join('\n')}` : ''}
+${interviews.length ? `## Interviews\n${interviews.slice(0, 20).map((interview) => `- ${interview.title ? `${clip(interview.title, 180)}, ` : ''}${clip(interview.event, 140)}${interview.year ? ` (${clip(interview.year, 20)})` : ''}${interview.url ? `, watch: ${interview.url}` : ''}`).join('\n')}` : ''}
 
 ${patents.length ? `## Patents\n${patents.slice(0, 10).map((patent) => `- ${clip(patent.title, 200)}`).join('\n')}` : ''}
 

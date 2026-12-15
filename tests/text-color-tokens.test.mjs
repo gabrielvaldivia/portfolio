@@ -43,7 +43,13 @@ test('footer text, icons, and copyright share the muted role', () => {
   assert.match(footer, /px-5 tablet:px-10/)
 })
 
-test('Playground, Talks and Interviews descriptions are muted and year labels retain their body color', () => {
+test('Talks and Interviews years and places are muted', () => {
+  const list = readFileSync('src/components/EventList.tsx', 'utf8')
+  assert.match(list, /text-text-muted[^"]*">\{item.year\}/)
+  assert.match(list, /text-text-muted[^"]*">\{item.location\}/)
+})
+
+test('Playground descriptions are muted and year labels retain their body color', () => {
   const list = readFileSync('src/components/YearList.tsx', 'utf8')
   assert.match(list, /<h2 className="[^\"]*text-text-body[^\"]*">\{year\}/)
   assert.equal(list.match(/<p className="text-text-muted[^\"]*">\{item.description\}/g)?.length, 1)

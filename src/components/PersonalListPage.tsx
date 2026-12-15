@@ -1,15 +1,16 @@
+import type { ReactNode } from 'react'
+import { EventList } from '@/components/EventList'
 import { ReadingColumn } from '@/components/ReadingColumn'
-import { YearList } from '@/components/YearList'
 import { getPageBySlug } from '@/lib/queries'
-import { aboutList, type YearListItem } from '@/lib/yearList'
+import { aboutList } from '@/lib/yearList'
 
-/** gabrielvaldivia.com's Playground, Talks and Interviews: a title, then entries by year, without the site footer. */
-export function PersonalListPage({ title, items }: { title: string; items: YearListItem[] }) {
+/** gabrielvaldivia.com's Playground, Talks and Interviews: a title, then the list, without the site footer. */
+export function PersonalListPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section data-no-footer className="pb-20 desktop:pt-12">
       <ReadingColumn>
         <h1 className="page-title pb-4 tablet:pb-12">{title}</h1>
-        <div className="note-body-list"><YearList items={items} /></div>
+        {children}
       </ReadingColumn>
     </section>
   )
@@ -18,5 +19,6 @@ export function PersonalListPage({ title, items }: { title: string; items: YearL
 /** Talks or Interviews, as entered on the About page. */
 export async function AboutListPage({ list }: { list: 'talks' | 'interviews' }) {
   const about = await getPageBySlug('about') as { aboutSections?: Parameters<typeof aboutList>[0] | null } | null
-  return <PersonalListPage {...aboutList(about?.aboutSections || [], list)} />
+  const { title, items } = aboutList(about?.aboutSections || [], list)
+  return <PersonalListPage title={title}><EventList items={items} /></PersonalListPage>
 }

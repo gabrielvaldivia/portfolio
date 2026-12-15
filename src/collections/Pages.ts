@@ -331,8 +331,9 @@ const SocialLinksBlock: Block = {
 }
 
 const aboutMediaFields: Field[] = [
-  { name: 'title', type: 'text', required: true },
+  { name: 'title', type: 'text', admin: { description: 'Optional. Entries are listed by event; this shows when you point at one.' } },
   { name: 'event', type: 'text', required: true },
+  { name: 'location', type: 'text', admin: { description: 'City, like "Brooklyn, NY". Hidden on phones.' } },
   { name: 'year', type: 'text' },
   { name: 'duration', type: 'text' },
   { name: 'url', type: 'text' },

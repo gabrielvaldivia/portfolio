@@ -17,7 +17,13 @@ export async function PlaygroundPage({ site }: { site: Site }) {
     year: project.year ? String(project.year) : null,
   }))
 
-  if (site.key === 'personal') return <PersonalListPage title="Playground" items={items} />
+  if (site.key === 'personal') {
+    return (
+      <PersonalListPage title="Playground">
+        <div className="note-body-list"><YearList items={items} /></div>
+      </PersonalListPage>
+    )
+  }
 
   return (
     <section className="pb-20">

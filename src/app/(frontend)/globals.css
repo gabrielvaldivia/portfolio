@@ -155,7 +155,6 @@ html[data-credits-playing='true']::-webkit-scrollbar {
   --color-text-highlight: var(--text-highlight-color);
   --color-text-chat: rgb(var(--color-accent-rgb));
   --color-text-studio: var(--text-studio-color);
-  --color-text-studio-hover: var(--text-studio-hover-color);
   /* Non-text surfaces, borders, and focus rings retain their existing token. */
   --color-content: rgb(var(--color-content-rgb));
   --color-background: rgb(var(--color-background-rgb));
@@ -176,7 +175,6 @@ html[data-credits-playing='true']::-webkit-scrollbar {
   --text-error-color: #dc2626;
   --text-highlight-color: #b45309;
   --text-studio-color: #d6320a;
-  --text-studio-hover-color: #a82606;
   --color-background-rgb: 255 255 255;
   --color-background-alt-rgb: 0 0 0 / 0.03;
   --color-background-alt-hover-rgb: 0 0 0 / 0.06;
@@ -200,7 +198,6 @@ html[data-credits-playing='true']::-webkit-scrollbar {
     --text-error-color: #f87171;
     --text-highlight-color: #fbbf24;
     --text-studio-color: #ff4a1f;
-    --text-studio-hover-color: #ff7a57;
     --color-background-rgb: 0 0 0;
     --color-background-alt-rgb: 255 255 255 / 0.1;
     --color-background-alt-hover-rgb: 255 255 255 / 0.15;
@@ -1247,7 +1244,7 @@ body:has([data-no-footer]) > footer {
 /* Links in gabrielvaldivia.com's intro and bio stand out by color, and are underlined only on hover or focus. */
 #intro .rich-text a {
   text-decoration-color: transparent;
-  transition: color 200ms ease-out, text-decoration-color 200ms ease-out;
+  transition: text-decoration-color 200ms ease-out;
 }
 
 #intro .rich-text a:is(:hover, :focus-visible) {
@@ -1259,14 +1256,26 @@ body:has([data-no-footer]) > footer {
   color: var(--color-text-studio);
 }
 
-#intro .rich-text a[href^="https://valdivia.works"]:is(:hover, :focus-visible) {
-  color: var(--color-text-studio-hover);
-}
-
 @media (min-width: 810px) {
   .personal-intro-text :is(h1, .rich-text) {
-    font-size: 28px;
+    font-size: 36px;
   }
+}
+
+/* A menu list fades out at the bottom while there is more to scroll to. Browsers without scroll timelines show no fade. */
+.menu-list-fade {
+  --menu-fade: 72px;
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--menu-fade)), transparent);
+  mask-repeat: no-repeat;
+  mask-size: 100% calc(100% + var(--menu-fade));
+  animation: menu-list-fade linear both;
+  animation-timeline: scroll(self);
+  animation-range: calc(100% - 24px) 100%;
+}
+
+@keyframes menu-list-fade {
+  from { mask-size: 100% 100%; }
+  to { mask-size: 100% calc(100% + var(--menu-fade)); }
 }
 
 /* Give Info room between the portrait and bio on phones. */

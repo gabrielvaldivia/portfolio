@@ -32,6 +32,7 @@ import * as migration_20261026_220000_add_project_tags from './20261026_220000_a
 import * as migration_20261130_180000_add_working_together_global from './20261130_180000_add_working_together_global';
 import * as migration_20261215_120000_add_valdivia_works_global from './20261215_120000_add_valdivia_works_global';
 import * as migration_20261215_200000_split_valdivia_works_global from './20261215_200000_split_valdivia_works_global';
+import * as migration_20261215_210000_about_entry_locations from './20261215_210000_about_entry_locations';
 import * as migration_20261215_220000_simplify_personal_home from './20261215_220000_simplify_personal_home';
 import * as migration_20261215_230000_personal_intro_and_about from './20261215_230000_personal_intro_and_about';
 import * as migration_20261215_235000_home_talks from './20261215_235000_home_talks';
@@ -40,6 +41,7 @@ import * as migration_20261216_000000_shorten_copy from './20261216_000000_short
 import * as migration_20261216_010000_studio_home_copy_and_order from './20261216_010000_studio_home_copy_and_order';
 import * as migration_20261216_020000_working_together_copy from './20261216_020000_working_together_copy';
 import * as migration_20261216_030000_studio_approach_third_person from './20261216_030000_studio_approach_third_person';
+import * as migration_20261216_040000_restore_talks_and_interviews from './20261216_040000_restore_talks_and_interviews';
 
 export const migrations = [
   {
@@ -213,6 +215,11 @@ export const migrations = [
     name: '20261215_200000_split_valdivia_works_global',
   },
   {
+    up: migration_20261215_210000_about_entry_locations.up,
+    down: migration_20261215_210000_about_entry_locations.down,
+    name: '20261215_210000_about_entry_locations',
+  },
+  {
     up: migration_20261215_220000_simplify_personal_home.up,
     down: migration_20261215_220000_simplify_personal_home.down,
     name: '20261215_220000_simplify_personal_home',
@@ -251,5 +258,10 @@ export const migrations = [
     up: migration_20261216_030000_studio_approach_third_person.up,
     down: migration_20261216_030000_studio_approach_third_person.down,
     name: '20261216_030000_studio_approach_third_person',
+  },
+  {
+    up: migration_20261216_040000_restore_talks_and_interviews.up,
+    down: migration_20261216_040000_restore_talks_and_interviews.down,
+    name: '20261216_040000_restore_talks_and_interviews',
   },
 ];

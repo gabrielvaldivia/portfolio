@@ -10,9 +10,9 @@ import {
 export const revalidate = 3600
 
 function linkedItem(item: Record<string, any>) {
-  const label = typeof item.title === 'string' ? item.title : ''
+  const label = item.title || item.event || ''
   if (!label) return ''
-  const details = [item.duration, item.event, item.year].filter(Boolean).join(' · ')
+  const details = [item.duration, item.title ? item.event : '', item.location, item.year].filter(Boolean).join(' · ')
   return item.url
     ? markdownListItem(label, item.url, details)
     : `- ${label}${details ? ` — ${details}` : ''}`
