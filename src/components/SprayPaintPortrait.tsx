@@ -2,9 +2,11 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Popover from '@radix-ui/react-popover'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import Image from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { fullscreenPhotoFrame, screenBleed } from '@/lib/fullscreenPhoto'
 import type { ResponsiveImageMedia } from '@/lib/responsiveImage'
 
 type PortraitImage = ResponsiveImageMedia & { url: string }
@@ -40,6 +42,10 @@ type Drip = {
 const DEFAULT_COLOR = '#001feb'
 const DEFAULT_BRUSH_SIZE = 44
 const MAX_PIXEL_RATIO = 2
+/** Headroom: how far down the phone thumbnail moves its photo from the center. */
+const THUMBNAIL_OFFSET = 30
+/** The face, as fractions of the photo. It stays near the middle of a full screen. */
+const FACE = { x: 0.5, y: 0.31 }
 const QUICK_PAINT_COLORS = [
   { name: 'Blue', value: '#001feb' },
   { name: 'Red', value: '#ff3b30' },
@@ -86,6 +92,8 @@ function ThemedPortraitImage({
         className={className}
         sizes={sizes}
         loading={eager ? 'eager' : undefined}
+        // Already on the page as the thumbnail, so it can be there from the first frame.
+        decoding={eager ? 'sync' : undefined}
       />
     </picture>
   )
@@ -100,69 +108,164 @@ export function SprayPaintPortrait({
   darkImage?: PortraitImage
   eager?: boolean
 }) {
-  const fullscreenContentRef = useRef<HTMLDivElement>(null)
-
   return (
     <>
-      <Dialog.Root>
-        <Dialog.Trigger asChild>
-          <button
-            type="button"
-            aria-label="Open portrait fullscreen"
-            className="relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content tablet:hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-border"
-          >
-            <ThemedPortraitImage
-              image={image}
-              darkImage={darkImage}
-              className="object-cover object-[50%_calc(50%+30px)]"
-              sizes="100vw"
-              eager={eager}
-            />
-          </button>
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-80 bg-black" />
-          <Dialog.Content
-            ref={fullscreenContentRef}
-            onOpenAutoFocus={(event) => {
-              event.preventDefault()
-              fullscreenContentRef.current?.focus({ preventScroll: true })
-            }}
-            className="fixed inset-0 z-80 flex items-center justify-center bg-black pt-[max(64px,env(safe-area-inset-top))] pb-[max(96px,env(safe-area-inset-bottom))] outline-none"
-          >
-            <Dialog.Title className="sr-only">Draw on the portrait</Dialog.Title>
-            <Dialog.Description className="sr-only">
-              Draw on the photo with your finger. Choose a paint color, adjust the brush size, or clear your drawing.
-            </Dialog.Description>
-            <Dialog.Close
-              aria-label="Close fullscreen portrait"
-              className="absolute right-[max(16px,env(safe-area-inset-right))] top-[max(16px,env(safe-area-inset-top))] z-40 flex size-11 items-center justify-center rounded-full bg-white/10 text-text-on-media-strong transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <path d="m6 6 12 12M6 18 18 6" />
-              </svg>
-            </Dialog.Close>
-            <SprayPaintSurface image={image} darkImage={darkImage} eager fullscreen />
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <FullscreenPortrait image={image} darkImage={darkImage} eager={eager} />
       <div className="hidden tablet:block">
-        <SprayPaintSurface image={image} darkImage={darkImage} eager={eager} />
+        <SprayPaintSurface>
+          <ThemedPortraitImage
+            image={image}
+            darkImage={darkImage}
+            className="object-cover object-center"
+            sizes="(max-width: 1280px) 100vw, 33vw"
+            eager={eager}
+          />
+        </SprayPaintSurface>
       </div>
     </>
   )
 }
 
-function SprayPaintSurface({
-  image,
-  darkImage,
-  eager = false,
-  fullscreen = false,
-}: {
+/** On phones, the photo grows from its place on the page to fill the screen, ready to draw on. */
+function FullscreenPortrait({ image, darkImage, eager }: {
   image: PortraitImage
   darkImage?: PortraitImage
-  eager?: boolean
+  eager: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const [frame, setFrame] = useState<ReturnType<typeof fullscreenPhotoFrame> | null>(null)
+  const thumbnailRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const transition = { duration: reduceMotion ? 0.15 : 0.45, ease: reduceMotion ? 'linear' as const : [0.32, 0.72, 0, 1] as const }
+
+  const measure = useCallback(() => {
+    const thumbnail = thumbnailRef.current
+    const photo = thumbnail?.querySelector('img')
+    if (!thumbnail) return
+    const viewport = { width: window.innerWidth, height: window.innerHeight }
+    setFrame(fullscreenPhotoFrame({
+      thumbnail: thumbnail.getBoundingClientRect(),
+      thumbnailOffset: THUMBNAIL_OFFSET,
+      radius: parseFloat(getComputedStyle(thumbnail).borderTopLeftRadius) || 0,
+      viewport,
+      scroll: { x: window.scrollX, y: window.scrollY },
+      bleed: screenBleed(navigator.userAgent, viewport, window.screen),
+      // The light and dark photos can have different shapes.
+      aspectRatio: photo?.naturalWidth ? photo.naturalWidth / photo.naturalHeight : 5 / 6,
+      focus: FACE,
+    }))
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    // Turning the phone changes the screen, and can move the page under the photo.
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, { passive: true })
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure)
+    }
+  }, [measure, open])
+
+  const closedClip = reduceMotion ? { opacity: 0 } : { clipPath: frame?.clipPath }
+  const closedPhoto = reduceMotion ? undefined : { transform: frame?.transform }
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) measure()
+        setOpen(next)
+      }}
+    >
+      <Dialog.Trigger asChild>
+        <button
+          ref={thumbnailRef}
+          type="button"
+          aria-label="Open portrait fullscreen"
+          className="relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content tablet:hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-border"
+        >
+          <ThemedPortraitImage
+            image={image}
+            darkImage={darkImage}
+            className="object-cover object-[50%_calc(50%+30px)]"
+            sizes="100vw"
+            eager={eager}
+          />
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal forceMount>
+        <AnimatePresence>
+          {open && frame && (
+            <motion.div key="portrait" className="absolute z-80" style={frame.layer}>
+              <Dialog.Overlay forceMount asChild>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={transition}
+                  className="absolute inset-0 bg-black"
+                />
+              </Dialog.Overlay>
+              <Dialog.Content
+                forceMount
+                asChild
+                onOpenAutoFocus={(event) => {
+                  event.preventDefault()
+                  contentRef.current?.focus({ preventScroll: true })
+                }}
+                onCloseAutoFocus={(event) => {
+                  event.preventDefault()
+                  thumbnailRef.current?.focus({ preventScroll: true })
+                }}
+              >
+                <motion.div
+                  ref={contentRef}
+                  initial={closedClip}
+                  animate={reduceMotion ? { opacity: 1 } : { clipPath: 'inset(0px 0px 0px 0px round 0px)' }}
+                  exit={closedClip}
+                  transition={transition}
+                  className="group/fullscreen absolute inset-0 overflow-hidden outline-none"
+                >
+                  <Dialog.Title className="sr-only">Draw on the portrait</Dialog.Title>
+                  <Dialog.Description className="sr-only">
+                    Draw on the photo with your finger. Choose a paint color, adjust the brush size, or clear your drawing.
+                  </Dialog.Description>
+                  <SprayPaintSurface fullscreen>
+                    <motion.div
+                      initial={closedPhoto}
+                      animate={reduceMotion ? undefined : { transform: 'translate(0px, 0px) scale(1)' }}
+                      exit={closedPhoto}
+                      transition={transition}
+                      className="absolute origin-top-left"
+                      style={frame.photo}
+                    >
+                      <ThemedPortraitImage image={image} darkImage={darkImage} className="object-cover" sizes="100vw" eager />
+                    </motion.div>
+                  </SprayPaintSurface>
+                  <Dialog.Close
+                    aria-label="Close fullscreen portrait"
+                    className="fixed right-[max(16px,env(safe-area-inset-right))] top-[max(16px,env(safe-area-inset-top))] z-40 flex size-11 items-center justify-center rounded-full bg-black/40 text-text-on-media-strong backdrop-blur-md transition-[opacity,background-color] duration-150 hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white group-data-[state=closed]/fullscreen:opacity-0"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                      <path d="m6 6 12 12M6 18 18 6" />
+                    </svg>
+                  </Dialog.Close>
+                </motion.div>
+              </Dialog.Content>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+function SprayPaintSurface({ fullscreen = false, children }: {
   fullscreen?: boolean
+  /** The photo to paint on. */
+  children: ReactNode
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const surfaceRef = useRef<HTMLDivElement>(null)
@@ -188,7 +291,6 @@ function SprayPaintSurface({
   const [hasPainted, setHasPainted] = useState(false)
   const [isDrawing, setIsDrawing] = useState(false)
   const [brushSizePopoverColor, setBrushSizePopoverColor] = useState<string | null>(null)
-  const imageAspectRatio = image.width && image.height ? image.width / image.height : 5 / 6
 
   colorRef.current = color
   brushSizeRef.current = brushSize
@@ -590,30 +692,20 @@ function SprayPaintSurface({
     <div
       ref={surfaceRef}
       className={cn(
-        'group/portrait relative',
+        'group/portrait',
         fullscreen
-          ? 'w-full shrink-0'
-          : 'aspect-[3/4] overflow-hidden rounded-2xl after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-2xl after:border after:border-border',
+          ? 'absolute inset-0'
+          : 'relative aspect-[3/4] overflow-hidden rounded-2xl after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-2xl after:border after:border-border',
       )}
-      style={fullscreen ? {
-        aspectRatio: imageAspectRatio,
-        maxWidth: `calc((100dvh - max(64px, env(safe-area-inset-top)) - max(96px, env(safe-area-inset-bottom))) * ${imageAspectRatio})`,
-      } : undefined}
     >
-      <ThemedPortraitImage
-        image={image}
-        darkImage={darkImage}
-        className="object-cover object-center"
-        sizes={fullscreen ? '100vw' : '(max-width: 1280px) 100vw, 33vw'}
-        eager={eager}
-      />
+      {children}
 
       <canvas
         ref={canvasRef}
         role="button"
         tabIndex={0}
         aria-label="Spray paint the portrait. Press Enter or Space to spray in the center."
-        className="absolute inset-0 z-10 size-full touch-none cursor-none outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+        className="absolute inset-0 z-10 size-full touch-none cursor-none outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset group-data-[state=closed]/fullscreen:opacity-0"
         onPointerEnter={(event) => positionCursor(getPointerPosition(event.clientX, event.clientY))}
         onPointerLeave={() => {
           if (!isPaintingRef.current) positionCursor(pointerRef.current || { x: 0, y: 0 }, false)
@@ -670,7 +762,7 @@ function SprayPaintSurface({
       <div
         ref={cursorRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-20 rounded-full border border-white/90 opacity-0 shadow-sm"
+        className="pointer-events-none absolute left-0 top-0 z-20 rounded-full border border-white/90 opacity-0 shadow-sm group-data-[state=closed]/fullscreen:opacity-0!"
         style={{
           width: brushSize,
           height: brushSize,
@@ -683,7 +775,7 @@ function SprayPaintSurface({
         inert={isDrawing}
         className={cn(
           'left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-black/75 p-1.5 text-text-on-media-strong shadow-sm transition-[opacity,transform] duration-150 ease-out',
-          fullscreen ? 'fixed bottom-[max(16px,env(safe-area-inset-bottom))]' : 'absolute bottom-3',
+          fullscreen ? 'fixed bottom-[max(16px,env(safe-area-inset-bottom))] group-data-[state=closed]/fullscreen:opacity-0!' : 'absolute bottom-3',
           fullscreen || brushSizePopoverColor
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-2 opacity-0 group-hover/portrait:pointer-events-auto group-hover/portrait:translate-y-0 group-hover/portrait:opacity-100 group-focus-within/portrait:pointer-events-auto group-focus-within/portrait:translate-y-0 group-focus-within/portrait:opacity-100',

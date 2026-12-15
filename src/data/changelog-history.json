@@ -1,6 +1,11 @@
 {
-  "throughCommit": "1dbf6944ad89eddbd8ce12e2398dbb32a1fb615d",
+  "throughCommit": "dc49fe5a7d17c5309e6d7e024cf128269152c8a1",
   "commits": [
+    {
+      "hash": "dc49fe5a7d17c5309e6d7e024cf128269152c8a1",
+      "date": "2026-12-15",
+      "subject": "Turn Kale around on its phone card and make the phone cards square"
+    },
     {
       "hash": "1dbf6944ad89eddbd8ce12e2398dbb32a1fb615d",
       "date": "2026-12-15",

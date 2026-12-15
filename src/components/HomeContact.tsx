@@ -2,11 +2,12 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
-import { animate, AnimatePresence, LayoutGroup, motion, motionValue, useReducedMotion } from 'motion/react'
+import { animate, AnimatePresence, LayoutGroup, motion, motionValue, useReducedMotion, type MotionStyle } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ContactForm, EMPTY_CONTACT_DRAFT } from '@/components/ContactForm'
 import { cn } from '@/lib/cn'
 import { contactMorph, isContactDocked } from '@/lib/contactMorph'
+import { contactPillBottom } from '@/lib/contactPillBottom'
 
 /**
  * The Home contact form, plus a floating Contact button that opens the same
@@ -31,6 +32,9 @@ export function HomeContact({ title, email }: { title: string; email: string }) 
   const surfaceTransition = reduceMotion
     ? { duration: 0 }
     : { type: 'spring' as const, duration: 0.3, bounce: 0.18 }
+
+  // Only the portal uses this, and it renders in the browser alone.
+  const bottom = { '--note-pill-bottom': contactPillBottom(typeof navigator === 'undefined' ? '' : navigator.userAgent) } as MotionStyle
 
   useEffect(() => {
     const card = cardRef.current
@@ -126,6 +130,7 @@ export function HomeContact({ title, email }: { title: string; email: string }) 
               ref={pillSlotRef}
               layoutRoot
               data-contact-pill
+              style={bottom}
               className="pointer-events-none fixed inset-x-0 bottom-(--note-pill-bottom) z-40 flex h-12 justify-center px-5 tablet:h-14"
             >
               <Dialog.Trigger asChild>
@@ -152,7 +157,7 @@ export function HomeContact({ title, email }: { title: string; email: string }) 
 
             <AnimatePresence>
               {open && (
-                <motion.div key="contact-modal" layoutRoot className="pointer-events-none fixed inset-0 z-70">
+                <motion.div key="contact-modal" layoutRoot style={bottom} className="pointer-events-none fixed inset-0 z-70">
                   <Dialog.Overlay forceMount asChild>
                     <motion.div
                       initial={{ opacity: 0 }}
