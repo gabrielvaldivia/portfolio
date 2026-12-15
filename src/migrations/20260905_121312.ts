@@ -122,7 +122,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
     })
   }
 
-  const sections = (home.sections || []).map((section: any) => (
+  const sections = ((home as { sections?: any[] | null }).sections || []).map((section: any) => (
     section.blockType === 'hero'
       ? {
           ...section,
@@ -135,7 +135,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await payload.update({
     collection: 'pages',
     id: home.id,
-    data: { sections },
+    data: { sections } as never,
     depth: 0,
     overrideAccess: true,
     req,

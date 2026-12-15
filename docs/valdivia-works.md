@@ -9,7 +9,7 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 | On valdivia.works | Source |
 | --- | --- |
 | Home | The `valdivia-works-home` global: the hero carousel, Info, the contact form and the work marquee, which were gabrielvaldivia.com's Home until `20261215_220000_simplify_personal_home` moved them. Info is the `aboutSection` block: a portrait that stays in view beside a short third-person bio. Below the bio are the logos of Clients that have one, on three cards at a time (four on phones), in a new order on every load and without repeating one until all have shown (`src/lib/clientLogos.ts`), then the Approach block. Without an Info block, Approach is a section of its own. |
-| About | A temporary redirect to Home's Info (`/#info`). The page was removed. Its content is still in the `valdivia-works-about` global, which the admin sidebar leaves out, because the chat reads its bio. |
+| About | A temporary redirect to Home's Info (`/#info`). The page was removed. Its tables (`studio_about*`) are still in the database, unread. |
 | Work, Playground | Shared with gabrielvaldivia.com. |
 | Clients | Shared content, listed only here. gabrielvaldivia.com leaves it out of its menu and sitemap, and `/clients` there redirects to valdivia.works. |
 | Working together | The `working-together` global, without prices. Nothing in the header links to it, so people reach it by its link. `/working-together` on gabrielvaldivia.com redirects here, and so do `/engagement-models` and `/pricing` on both sites. |
@@ -19,20 +19,17 @@ On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so th
 
 valdivia.works has no menu. Its header is the logo (`StudioLogo`) and name, linking Home. The same logo is its favicon and home screen icon (`public/valdivia-works-*`, set in `src/lib/siteLayoutMetadata.ts`), in place of the ones gabrielvaldivia.com takes from the CMS. People reach projects from the carousel and marquee, and Clients from Info. Nothing on Home links to the full list at `/work`. Project pages (`data-project-page`) add a close button, `ProjectClose`, which goes back to the page the project was opened from, or Home when the visit started there.
 
-gabrielvaldivia.com's Home is a round portrait, a short third-person Intro (a block only the Pages collection offers) and the About page's bio, in the column notes are read in, then Email, X/Twitter and LinkedIn (`contactLinks`, from the footer's links), and nothing else. `/about` shows the first three (`PersonalIntro`). Home is centered in the window, with the menu button but no site name or footer; Talks, Interviews, Notes, Playground and the pages under the last two have no footer (`data-no-footer`), Credits has neither the site name nor the footer, and the other pages have all three. The menu lists Home, Valdivia Works (a link to valdivia.works), Notes, Playground, Interviews, Talks and Credits (`orderPersonalNavigationItems`); About, Work, Photos and People keep their pages but are not in it. Notes, Playground, Interviews and Talks slide to a list of their newest entries inside the menu (`getMenuLists`), ending in a link to the whole page, and on a note or project the menu opens on its list. Notes, Playground, Talks and Interviews use the same column (`ReadingColumn`), with titles the size of a note's and entries set like its body text. `/talks` and `/interviews` list the entries in the About page's Talks and Interviews sections by event, one line each, under their year (`EventList`), and valdivia.works redirects both here. The About page's patents and playground sections show only in `/about.md`.
+gabrielvaldivia.com's Home is a round portrait, a short third-person intro and a bio, in the column notes are read in, then Email, X/Twitter and LinkedIn (`contactLinks`, from the page's links), and nothing else (`PersonalHomePage`). `/about` shows the first three (`PersonalIntro`). Both read the Home document in Pages (`getPersonalHome`). Home is centered in the window, with the menu button but no site name or footer; Talks, Interviews, Notes, Playground and the pages under the last two have no footer (`data-no-footer`), Credits has neither the site name nor the footer, and the other pages have all three. The menu lists Home, Valdivia Works (a link to valdivia.works), Notes, Playground, Interviews, Talks and Credits (`orderPersonalNavigationItems`); About, Work, Photos, People and Chat keep their pages but are not in it. Notes, Playground, Interviews and Talks slide to a list of their newest entries inside the menu (`getMenuLists`), ending in a link to the whole page, and on a note or project the menu opens on its list. Notes, Playground, Talks and Interviews use the same column (`ReadingColumn`), with titles the size of a note's and entries set like its body text. `/talks` and `/interviews` list the entries in the pages of those names by event, one line each, under their year (`EventList`), and valdivia.works redirects both here. About's patents show only in `/about.md`, which also lists the talks, the interviews and the five newest Playground projects.
 
-Home used to have Latest Notes, Latest Playground and Latest Talks blocks. The code no longer reads them, but their tables (`pages_blocks_latest_notes`, `pages_blocks_latest_playground` and `pages_blocks_latest_talks`) are still in the database: dropping them during a deploy would break the version still serving. Its Chat Knowledge block stays there for the chat. Two things that used to come from that Home now come from elsewhere:
+Home, About and the chat used to be blocks in `sections` and `aboutSections` on the Home and About pages. `20261216_060000_admin_matches_site` copied what the site shows into fields on the page that shows it. The code no longer reads the blocks, but their tables (`pages_blocks_*`) are still in the database, as a copy of the old content and because dropping them during a deploy would break the version still serving.
 
-- The footer's email and social links come from the gabrielvaldivia.com Home's Contact section when it has one, and otherwise from the Valdivia Works Home's (`getFooterSocialLinks`). Both sites share them.
-- The About page portraits are set on its Bio block. A Home Info section's portraits are used there only when the Bio has none.
-
-gabrielvaldivia.com's About Bio is a third-person bio, while the Valdivia Works About global keeps the first-person studio pitch that its page used to show. The chat reads both bios.
+Each site's footer links are its own: gabrielvaldivia.com's are the links on its Home, and valdivia.works's are in the Contact section of the Valdivia Works Home (`getFooterSocialLinks`).
 
 A floating Contact button stays at the bottom of valdivia.works's Home and Working together pages and opens the contact form over the page. Once the form has scrolled far enough into view the button springs open into it, and scrolling back turns it into the button again. `HomeContact` animates between those two states and never rests in between; the scroll point and the geometry are in `src/lib/contactMorph.ts`. Both copies of the form share one draft.
 
 The Working together global has no prices, billing terms or contact heading. Their columns (`price`, `cadence`, `terms` and `contact_heading` in `working_together`) are still in the database, unread, because dropping them during a deploy would break the version still serving.
 
-Shared page bodies live in `src/components/site-pages/` and take a `site` (`src/lib/sites.ts`) for the name, canonical origin and structured data. Client components read the path through `useVisiblePathname`, which drops the internal prefix so prerendered studio pages hydrate cleanly.
+Page bodies live in `src/components/site-pages/`. Shared ones take a `site` (`src/lib/sites.ts`) for the name, canonical origin and structured data. Client components read the path through `useVisiblePathname`, which drops the internal prefix so prerendered studio pages hydrate cleanly.
 
 ## Launching
 
@@ -42,8 +39,23 @@ Shared page bodies live in `src/components/site-pages/` and take a `site` (`src/
 
 ## Editing
 
-The admin sidebar groups entries by site. **gabrielvaldivia.com** links its Home and About pages (documents in Pages) and its own collections. **Valdivia Works** has Home (the hero, Info, Approach, Contact and Work section blocks, plus SEO fields), Clients, Working together, and Settings for the site title, description and share image. **Shared** holds Projects, Playground, Navigation, Services and Media. The sidebar is defined in `src/components/admin/DashboardSidebarNav.tsx`. Saving refreshes both sites.
+The front end decides what the admin offers: each editor has the fields its page shows, in the page's order.
+
+The admin sidebar groups entries by site (`src/components/admin/DashboardSidebarNav.tsx`). **gabrielvaldivia.com** links its pages and what visitors send. **Valdivia Works** has Home (the hero, Info, Approach, Contact and Work section blocks, plus SEO fields), Clients, Working together, and Settings for the site title, description and share image. **Shared** holds Work, Playground, Navigation, Services and Media. Saving refreshes both sites.
+
+Pages (`src/collections/Pages.ts`) shows fields by the page's slug:
+
+| Page | Edited there |
+| --- | --- |
+| Home | Portraits, intro, bio and contact links. About shows the first three; the footer shows every link. |
+| Talks, Interviews | The entries, by event. |
+| Chat | Suggested questions, background and extra instructions. |
+| About | Patents, for `/about.md` and the chat. |
+| Work, Playground, Clients, People | SEO, and a heading where the page has one. The lists are collections. |
+| Any other slug | A custom page: content blocks, status and menu position. It joins the menu before Credits. |
+
+The slugs of built-in pages (`src/lib/builtInPages.ts`) can't be changed, since the site finds the pages by them. Navigation lists the menu visitors see, from the site's own code (`getAdminNavigation`), then the pages outside it and valdivia.works's pages. Each opens where it is edited.
 
 ## Local preview
 
-Run `npm run dev` and open `http://valdivia.localhost:3000`. Without a database (`PAYLOAD_SKIP_DATABASE=1`), Home previews the public gabrielvaldivia.com content, as gabrielvaldivia.com's local preview does.
+Run `npm run dev` and open `http://valdivia.localhost:3000`. Without a database (`PAYLOAD_SKIP_DATABASE=1`), gabrielvaldivia.com's Home and About preview the public content.

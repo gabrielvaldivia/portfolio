@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { HomePage } from '@/components/site-pages/HomePage'
+import { StudioHomePage } from '@/components/site-pages/StudioHomePage'
 import { buildPageMetadata } from '@/lib/pageMetadata'
 import { studioMetadata, withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
 import { STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
@@ -19,5 +19,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <HomePage site={STUDIO_SITE} />
+  return <StudioHomePage />
 }

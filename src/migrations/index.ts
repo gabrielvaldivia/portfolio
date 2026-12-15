@@ -32,6 +32,7 @@ import * as migration_20261026_220000_add_project_tags from './20261026_220000_a
 import * as migration_20261130_180000_add_working_together_global from './20261130_180000_add_working_together_global';
 import * as migration_20261215_120000_add_valdivia_works_global from './20261215_120000_add_valdivia_works_global';
 import * as migration_20261215_200000_split_valdivia_works_global from './20261215_200000_split_valdivia_works_global';
+import * as migration_20261215_205000_personal_page_fields from './20261215_205000_personal_page_fields';
 import * as migration_20261215_210000_about_entry_locations from './20261215_210000_about_entry_locations';
 import * as migration_20261215_220000_simplify_personal_home from './20261215_220000_simplify_personal_home';
 import * as migration_20261215_230000_personal_intro_and_about from './20261215_230000_personal_intro_and_about';
@@ -43,6 +44,7 @@ import * as migration_20261216_020000_working_together_copy from './20261216_020
 import * as migration_20261216_030000_studio_approach_third_person from './20261216_030000_studio_approach_third_person';
 import * as migration_20261216_040000_restore_talks_and_interviews from './20261216_040000_restore_talks_and_interviews';
 import * as migration_20261216_050000_add_tokyo_design_forum from './20261216_050000_add_tokyo_design_forum';
+import * as migration_20261216_060000_admin_matches_site from './20261216_060000_admin_matches_site';
 
 export const migrations = [
   {
@@ -216,6 +218,11 @@ export const migrations = [
     name: '20261215_200000_split_valdivia_works_global',
   },
   {
+    up: migration_20261215_205000_personal_page_fields.up,
+    down: migration_20261215_205000_personal_page_fields.down,
+    name: '20261215_205000_personal_page_fields',
+  },
+  {
     up: migration_20261215_210000_about_entry_locations.up,
     down: migration_20261215_210000_about_entry_locations.down,
     name: '20261215_210000_about_entry_locations',
@@ -269,5 +276,10 @@ export const migrations = [
     up: migration_20261216_050000_add_tokyo_design_forum.up,
     down: migration_20261216_050000_add_tokyo_design_forum.down,
     name: '20261216_050000_add_tokyo_design_forum',
+  },
+  {
+    up: migration_20261216_060000_admin_matches_site.up,
+    down: migration_20261216_060000_admin_matches_site.down,
+    name: '20261216_060000_admin_matches_site',
   },
 ];

@@ -47,12 +47,12 @@ export function orderSiteNavigationItems<T extends SiteNavigationItem>(items: re
   return orderedItems
 }
 
-/** Pages gabrielvaldivia.com has but leaves out of its menu. The Home intro links to About, and valdivia.works shows the work. */
-const PERSONAL_UNLISTED_PATHS = new Set(['/about', '/work', '/people', '/photos'])
+/** Pages gabrielvaldivia.com has but leaves out of its menu. The footer links to Chat, and valdivia.works shows the work. */
+const PERSONAL_UNLISTED_PATHS = new Set(['/about', '/work', '/people', '/photos', '/chat'])
 
 const studioSiteNavigationItem: SiteNavigationItem = { label: STUDIO_SITE.name, url: STUDIO_ORIGIN }
 
-/** Lists that follow Notes in gabrielvaldivia.com's menu. */
+/** Lists that follow Notes in gabrielvaldivia.com's menu, named by their page's title when it has one. */
 const personalListNavigationItems: SiteNavigationItem[] = [
   { label: 'Playground', url: '/playground' },
   { label: 'Interviews', url: '/interviews' },
@@ -65,8 +65,9 @@ const creditsNavigationItem: SiteNavigationItem = { label: 'Credits', url: '/cre
 /** gabrielvaldivia.com's menu: the shared order with valdivia.works before Notes, its lists after and Credits last, without unlisted pages or valdivia.works-only sections. */
 export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]): SiteNavigationItem[] {
   const placed = new Set([...personalListNavigationItems, creditsNavigationItem].map((item) => item.url))
+  const lists = personalListNavigationItems.map(({ label, url }) => ({ label: items.find((item) => item.url === url)?.label || label, url }))
   const pages = orderSiteNavigationItems(items)
     .filter((item) => !PERSONAL_UNLISTED_PATHS.has(item.url) && !placed.has(item.url) && !isStudioOnlyPath(item.url))
-    .flatMap((item) => (item.url === notesNavigationItem.url ? [studioSiteNavigationItem, item, ...personalListNavigationItems] : [item]))
+    .flatMap((item) => (item.url === notesNavigationItem.url ? [studioSiteNavigationItem, item, ...lists] : [item]))
   return [...pages, creditsNavigationItem]
 }

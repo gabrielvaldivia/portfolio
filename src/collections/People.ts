@@ -21,7 +21,7 @@ export const People: CollectionConfig = {
       name: 'testimonial',
       type: 'textarea',
       admin: {
-        description: 'A quote from this person about working together',
+        description: 'A quote from this person about working together. Not shown on the site.',
       },
     },
     {
@@ -30,7 +30,7 @@ export const People: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
-        description: 'Show this testimonial on the homepage',
+        description: 'Lets the chat quote this testimonial. Not shown on the site.',
       },
     },
     {

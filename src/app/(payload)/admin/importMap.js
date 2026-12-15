@@ -1,3 +1,4 @@
+import { PageContentSource as PageContentSource_375367baea550b7a2c3213bfde843f30 } from '../../../components/admin/PageContentSource'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -21,7 +22,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { HeroSlidePillsField as HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2 } from '../../../components/admin/HeroSlidePillsField'
+import { PageRowLabel as PageRowLabel_9bd468b68df9c4ca2717a42d0de28af3 } from '../../../components/admin/PageRowLabel'
 import { PagesEditMenuTabs as PagesEditMenuTabs_f53d9e879e971bb835b4c9dfd1fb5507 } from '../../../components/admin/PagesEditMenuTabs'
 import { NavPagesListView as NavPagesListView_be450e4073f3de8a897b9e5ad5fa514a } from '../../../components/admin/NavPagesListView'
 import { CountCell as CountCell_e755e4135daf158f1260d9a64b4ae50d } from '../../../components/admin/NoteStatsCell'
@@ -45,6 +46,7 @@ import { PhotosListAddAction as PhotosListAddAction_96d485995b7b3edb90cf326c4478
 import { McpConnectionField as McpConnectionField_630f2b1c358ace9463c7ea4f8a7557ce } from '../../../components/admin/McpConnectionField'
 import { MediaMasonryListView as MediaMasonryListView_d8a6c9fd08ebab0275fe3be3ef5bf85a } from '../../../components/admin/MediaMasonryListView'
 import { TimelineChapterRowLabel as TimelineChapterRowLabel_96ae0cec70dd5c29d9f851b6883418b5 } from '../../../components/admin/TimelineChapterRowLabel'
+import { HeroSlidePillsField as HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2 } from '../../../components/admin/HeroSlidePillsField'
 import { AdminBrandIcon as AdminBrandIcon_eedf415196c71adeb5318383c5699418 } from '../../../components/admin/Hugeicons'
 import { AdminBrandLogo as AdminBrandLogo_eedf415196c71adeb5318383c5699418 } from '../../../components/admin/Hugeicons'
 import { SidebarAccount as SidebarAccount_6824242b93ea38525d48c2f04b269307 } from '../../../components/admin/SidebarAccount'
@@ -56,6 +58,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./components/admin/PageContentSource#PageContentSource": PageContentSource_375367baea550b7a2c3213bfde843f30,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -79,7 +82,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "./components/admin/HeroSlidePillsField#HeroSlidePillsField": HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2,
+  "./components/admin/PageRowLabel#PageRowLabel": PageRowLabel_9bd468b68df9c4ca2717a42d0de28af3,
   "./components/admin/PagesEditMenuTabs#PagesEditMenuTabs": PagesEditMenuTabs_f53d9e879e971bb835b4c9dfd1fb5507,
   "./components/admin/NavPagesListView#NavPagesListView": NavPagesListView_be450e4073f3de8a897b9e5ad5fa514a,
   "./components/admin/NoteStatsCell#CountCell": CountCell_e755e4135daf158f1260d9a64b4ae50d,
@@ -103,6 +106,7 @@ export const importMap = {
   "./components/admin/McpConnectionField#McpConnectionField": McpConnectionField_630f2b1c358ace9463c7ea4f8a7557ce,
   "./components/admin/MediaMasonryListView#MediaMasonryListView": MediaMasonryListView_d8a6c9fd08ebab0275fe3be3ef5bf85a,
   "./components/admin/TimelineChapterRowLabel#TimelineChapterRowLabel": TimelineChapterRowLabel_96ae0cec70dd5c29d9f851b6883418b5,
+  "./components/admin/HeroSlidePillsField#HeroSlidePillsField": HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2,
   "./components/admin/Hugeicons#AdminBrandIcon": AdminBrandIcon_eedf415196c71adeb5318383c5699418,
   "./components/admin/Hugeicons#AdminBrandLogo": AdminBrandLogo_eedf415196c71adeb5318383c5699418,
   "./components/admin/SidebarAccount#SidebarAccount": SidebarAccount_6824242b93ea38525d48c2f04b269307,

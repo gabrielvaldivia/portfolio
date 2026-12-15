@@ -1,6 +1,11 @@
 {
-  "throughCommit": "7d174acb5b3763c9d025ee0aec1303507b351335",
+  "throughCommit": "2b1ab5f42f57cd5243f38cdf65163731a158c41d",
   "commits": [
+    {
+      "hash": "2b1ab5f42f57cd5243f38cdf65163731a158c41d",
+      "date": "2026-12-15",
+      "subject": "Drop locations from Talks and give list page titles more room on phones"
+    },
     {
       "hash": "7d174acb5b3763c9d025ee0aec1303507b351335",
       "date": "2026-12-15",

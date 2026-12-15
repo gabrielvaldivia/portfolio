@@ -33,6 +33,9 @@ const recentCollectionSources: RecentCollectionSource[] = [
 const recentGlobalSources = [
   { label: 'Settings', slug: 'site-settings' },
   { label: 'Timeline', slug: 'timeline' },
+  { label: 'Valdivia Works Home', slug: 'valdivia-works-home' },
+  { label: 'Working together', slug: 'working-together' },
+  { label: 'Valdivia Works Settings', slug: 'valdivia-works' },
 ]
 
 function getItemTitle(doc: Record<string, unknown>, fields: string[], fallback: string) {

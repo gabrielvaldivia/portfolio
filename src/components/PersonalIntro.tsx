@@ -1,18 +1,18 @@
 import { ReadingColumn } from '@/components/ReadingColumn'
 import { RichText } from '@/components/RichText'
-import type { getAboutPagePortraits } from '@/lib/aboutBio'
+import type { getAboutPortraits } from '@/lib/aboutBio'
 import { cn } from '@/lib/cn'
 import { withoutOrphans, withSmartPunctuation } from '@/lib/smartPunctuation'
 import type { contactLinks } from '@/lib/socialLinks'
 
-type Portraits = ReturnType<typeof getAboutPagePortraits>
+type Portraits = ReturnType<typeof getAboutPortraits>
 
 /** A small size of the portrait, sharp enough for the avatar's close crop. */
 function avatarUrl(image: Portraits['image']) {
   return image.sizes?.small?.url || image.url
 }
 
-/** The About portrait, cropped from the waist-up photo to the face. */
+/** The portrait, cropped from the waist-up photo to the face. */
 function Avatar({ image, darkImage }: Portraits) {
   return (
     <div className="relative size-16 overflow-hidden rounded-full after:absolute after:inset-0 after:rounded-full after:border after:border-border tablet:size-20">
@@ -29,12 +29,11 @@ function Avatar({ image, darkImage }: Portraits) {
   )
 }
 
-/** gabrielvaldivia.com's Home and About: the portrait, Home's intro text, then the About bio, in the column notes are read in. */
+/** gabrielvaldivia.com's Home and About: the portrait, the intro, then the bio, in the column notes are read in. */
 export function PersonalIntro({ siteName, text, bio, links = [], portraits, home, className }: {
   siteName: string
-  /** The Home page's Intro block. */
   text: unknown
-  /** The About page's bio, set like the body of a note. */
+  /** Set like the body of a note. */
   bio?: unknown
   /** Home has no footer, so it lists these below the bio. */
   links?: ReturnType<typeof contactLinks>

@@ -4,8 +4,7 @@ import { Chat } from '@/components/Chat'
 import { ChatView } from '@/components/ChatView'
 import { ChatHeader } from '@/components/ChatHeader'
 import { getPayload } from '@/lib/payload'
-import { getFAQItemsFromSections } from '@/lib/buildContext'
-import { normalizeSocialLink } from '@/lib/socialLinks'
+import { getFAQItems } from '@/lib/buildContext'
 import { unstable_cache } from 'next/cache'
 import { isPayloadUnavailable } from '@/lib/payload'
 
@@ -27,19 +26,15 @@ const getChatPageContent = unstable_cache(async () => {
   const payload = await getPayload()
   if (isPayloadUnavailable(payload)) throw new Error('Chat content unavailable')
 
-  const [homePageResult, aboutPageResult, allProjects, allPeople, allSideProjects] = await Promise.all([
-    payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 2, limit: 1 }),
-    payload.find({ collection: 'pages', where: { slug: { equals: 'about' } }, depth: 0, limit: 1 }),
+  const [pages, allProjects, allPeople, allSideProjects] = await Promise.all([
+    payload.find({ collection: 'pages', where: { slug: { in: ['chat', 'talks', 'interviews', 'about'] } }, depth: 0, limit: 4 }),
     payload.find({ collection: 'projects', sort: 'order', limit: 100, depth: 0, select: { title: true, slug: true } }),
     payload.find({ collection: 'people', limit: 100, depth: 0, select: { name: true, linkedIn: true } }),
     payload.find({ collection: 'side-projects', sort: 'order', limit: 100, depth: 0, select: { title: true, slug: true } }),
   ])
 
-  const home = homePageResult.docs[0] as any
-  const aboutData = aboutPageResult.docs[0] as any
-  const sections = (home?.sections || []) as any[]
-  const faqItems = getFAQItemsFromSections(sections)
-  const chatBlock = sections.find((s: any) => s.blockType === 'accordion')
+  const page = (slug: string) => (pages.docs as any[]).find((doc) => doc.slug === slug)
+  const faqItems = getFAQItems(page('chat')?.chatQuestions)
 
   const projectLinks = allProjects.docs.map((p: any) => ({ title: p.title, slug: p.slug }))
   const peopleLinks = allPeople.docs
@@ -48,31 +43,21 @@ const getChatPageContent = unstable_cache(async () => {
   const sideProjectLinks = allSideProjects.docs
     .filter((p: any) => p.slug)
     .map((p: any) => ({ title: p.title, slug: p.slug }))
-  const socialLinks = (chatBlock?.links || [])
-    .filter((link: any) => {
-      const platform = link.platform.toLowerCase().replace(/[^a-z]/g, '')
-      return !['x', 'twitter', 'email', 'mail', 'linkedin'].includes(platform)
-    })
-    .map((link: any) => normalizeSocialLink({ platform: link.platform, url: link.url }))
-  // Chat answers with the titles in About's sections. The older fields keep links in saved chats that use an earlier title.
-  const aboutSections = (aboutData?.aboutSections || []) as any[]
-  const talkLinks = [
-    ...aboutSections.flatMap((section: any) => [...(section.talks || []), ...(section.interviews || [])]),
-    ...((aboutData?.talks || []) as any[]),
-    ...((aboutData?.interviews || []) as any[]),
-  ]
+  // Chat answers with the titles on Talks and Interviews. About keeps earlier entries, so links in saved chats that use an old title still work.
+  const talkLinks = [page('talks'), page('interviews'), page('about')]
+    .flatMap((doc) => [...(doc?.talks || []), ...(doc?.interviews || [])])
     .filter((t: any) => t.url && t.title)
     .map((t: any) => ({ title: t.title, url: t.url }))
 
-  return { faqItems, projectLinks, peopleLinks, sideProjectLinks, socialLinks, talkLinks }
-}, ['chat-page-content-v3'], { tags: ['chat-page-content'], revalidate: 3600 })
+  return { faqItems, projectLinks, peopleLinks, sideProjectLinks, talkLinks }
+}, ['chat-page-content-v4'], { tags: ['chat-page-content'], revalidate: 3600 })
 
 export default async function ChatByIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const isNew = id === 'new'
   const numericId = isNew ? null : Number(id)
   if (!isNew && (!Number.isFinite(numericId) || numericId! <= 0)) notFound()
-  const { faqItems, projectLinks, peopleLinks, sideProjectLinks, socialLinks, talkLinks } = await getChatPageContent()
+  const { faqItems, projectLinks, peopleLinks, sideProjectLinks, talkLinks } = await getChatPageContent()
 
   return (
     <section>
@@ -92,7 +77,6 @@ export default async function ChatByIdPage({ params }: { params: Promise<{ id: s
               projects={projectLinks}
               sideProjects={sideProjectLinks}
               people={peopleLinks}
-              socialLinks={socialLinks}
               talks={talkLinks}
               persistentSidebar
               initialConversationId={isNew ? null : numericId}

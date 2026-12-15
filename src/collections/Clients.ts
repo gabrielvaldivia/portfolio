@@ -13,7 +13,7 @@ export const Clients: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', required: true },
-    { name: 'logo', type: 'upload', relationTo: 'media' },
+    { name: 'logo', type: 'upload', relationTo: 'media', admin: { description: 'Clients with a logo take turns in Info on the valdivia.works Home.' } },
     { name: 'website', type: 'text' },
     { name: 'description', type: 'textarea' },
     {
@@ -26,7 +26,7 @@ export const Clients: CollectionConfig = {
       },
     },
     { name: 'details', type: 'textarea', admin: { description: 'Longer description used as context for the AI chat. Not shown on the site.' } },
-    { name: 'active', type: 'checkbox', defaultValue: false, label: 'Active Client' },
+    { name: 'active', type: 'checkbox', defaultValue: false, label: 'Active Client', admin: { description: 'Tells the chat this is a current client. Not shown on the site.' } },
     {
       type: 'collapsible',
       label: 'Work',

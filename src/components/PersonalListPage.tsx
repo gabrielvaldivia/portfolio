@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { EventList } from '@/components/EventList'
 import { ReadingColumn } from '@/components/ReadingColumn'
 import { getPageBySlug } from '@/lib/queries'
-import { aboutList } from '@/lib/yearList'
+import { eventListItems } from '@/lib/yearList'
 
 /** gabrielvaldivia.com's Playground, Talks and Interviews: a title, then the list, without the site footer. */
 export function PersonalListPage({ title, children }: { title: string; children: ReactNode }) {
@@ -16,9 +16,12 @@ export function PersonalListPage({ title, children }: { title: string; children:
   )
 }
 
-/** Talks or Interviews, as entered on the About page. */
-export async function AboutListPage({ list }: { list: 'talks' | 'interviews' }) {
-  const about = await getPageBySlug('about') as { aboutSections?: Parameters<typeof aboutList>[0] | null } | null
-  const { title, items } = aboutList(about?.aboutSections || [], list)
-  return <PersonalListPage title={title}><EventList items={items} /></PersonalListPage>
+/** /talks or /interviews, from the page of that name in the admin. */
+export async function EventListPage({ list, fallbackTitle }: { list: 'talks' | 'interviews'; fallbackTitle: string }) {
+  const page = await getPageBySlug(list)
+  return (
+    <PersonalListPage title={page?.title || fallbackTitle}>
+      <EventList items={eventListItems(page?.[list] as Parameters<typeof eventListItems>[0])} />
+    </PersonalListPage>
+  )
 }

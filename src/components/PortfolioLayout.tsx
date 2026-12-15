@@ -18,7 +18,7 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
   const studio = site.key === 'studio'
   const [settings, footerLinks, navigationPages, menuLists] = await Promise.all([
     getSiteSettings(),
-    getFooterSocialLinks(),
+    getFooterSocialLinks(site.key),
     studio ? undefined : getNavigationPages(),
     studio ? undefined : getMenuLists(),
   ])

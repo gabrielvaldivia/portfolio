@@ -14,6 +14,6 @@ export const Services: CollectionConfig = {
     { name: 'title', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true },
     { name: 'order', type: 'number', defaultValue: 0 },
-    { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', description: 'Shows in a Pill Grid on the valdivia.works Home, which has none now. Project pages show the services chosen on each project.' } },
   ],
 }

@@ -3,6 +3,8 @@ import { contentBlocks } from './Projects'
 
 export const SideProjects: CollectionConfig = {
   slug: 'side-projects',
+  // Named as on the site; the slug stays `side-projects`.
+  labels: { singular: 'Playground project', plural: 'Playground' },
   admin: {
     pagination: { defaultLimit: 100 },
     group: 'Collections',
@@ -24,7 +26,7 @@ export const SideProjects: CollectionConfig = {
       name: 'order',
       type: 'number',
       defaultValue: 0,
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', description: 'The page groups projects by year, newest first. Within a year, lower numbers come first.' },
     },
     {
       name: 'featuredImage',
@@ -41,8 +43,8 @@ export const SideProjects: CollectionConfig = {
           label: 'Info',
           fields: [
             { name: 'title', type: 'text', required: true },
-            { name: 'description', type: 'textarea' },
-            { name: 'richDescription', type: 'richText' },
+            { name: 'description', type: 'textarea', admin: { description: 'Shows when someone points at the project on Playground.' } },
+            { name: 'richDescription', type: 'richText', label: 'Full description', admin: { description: 'The text on the project\'s own page. Without it, the short description shows there.' } },
             { name: 'year', type: 'text' },
             {
               name: 'collaborators',

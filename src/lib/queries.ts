@@ -1,6 +1,5 @@
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
-import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 import type { ResponsiveImageMedia } from './responsiveImage'
 import { getPayload } from './payload'
@@ -8,7 +7,8 @@ import type { PageLike } from './pageMetadata'
 import { getPagePath, sortPagesByOrder, type OrderedPage } from './pageOrdering'
 import { orderSiteNavigationItems } from './siteNavigation'
 import { smartQuotes } from './smartPunctuation'
-import { aboutList, menuListItems, type MenuList } from './yearList'
+import type { SiteKey } from './sites'
+import { eventListItems, menuListItems, type MenuList } from './yearList'
 
 type GetProjectsOptions = {
   includeHidden?: boolean
@@ -284,41 +284,6 @@ export const getPageBySlug = cache(async function getPageBySlug(slug: string): P
   return (result.docs[0] as unknown as PageQueryResult | undefined) || null
 })
 
-/** The homepage and its metadata share this read; hero slides need depth 3. */
-export const getHomePage = cache(async function getHomePage() {
-  const payload = await getPayload()
-  return payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 3, limit: 1 })
-})
-
-/** Questions visitors asked at least twice, counted in the database instead of loading every chat. */
-export const getRepeatedQuestions = cache(async function getRepeatedQuestions() {
-  const payload = await getPayload()
-  const result = await payload.db.drizzle.execute(sql`
-    WITH "recent" AS (
-      -- messages is an editable JSON field; skip rows that are not arrays.
-      SELECT "messages" FROM "conversations"
-      WHERE jsonb_typeof("messages"::jsonb) = 'array'
-      ORDER BY "updated_at" DESC LIMIT 500
-    ),
-    "asked" AS (
-      SELECT
-        btrim("message"->>'content') AS "question",
-        btrim(regexp_replace(regexp_replace(lower("message"->>'content'), '[^a-z0-9[:space:]]', '', 'g'), '[[:space:]]+', ' ', 'g')) AS "normalized"
-      FROM "recent", jsonb_array_elements(COALESCE("recent"."messages", '[]'::jsonb)) AS "message"
-      WHERE "message"->>'role' = 'user' AND "message"->>'content' !~* '@|https?://'
-    )
-    SELECT "normalized", (array_agg("question"))[1] AS "question", count(*)::int AS "count"
-    FROM "asked"
-    WHERE length("normalized") BETWEEN 8 AND 160
-    GROUP BY "normalized"
-    HAVING count(*) >= 2
-    ORDER BY "count" DESC
-    LIMIT 20
-  `)
-  const rows = Array.isArray(result) ? result : (result as { rows?: unknown[] }).rows || []
-  return rows as { normalized: string; question: string; count: number }[]
-})
-
 export const getPublishedPageBySlug = cache(async function getPublishedPageBySlug(slug: string): Promise<PageQueryResult | null> {
   const payload = await getPayload()
   const result = await payload.find({
@@ -369,12 +334,15 @@ export const getNavigationPages = unstable_cache(async function getNavigationPag
 /** The lists gabrielvaldivia.com's menu opens in place, in the order their own pages show them. */
 export const getMenuLists = unstable_cache(async function getMenuLists(): Promise<MenuList[]> {
   const payload = await getPayload()
-  const [notes, projects, about] = await Promise.all([
+  const [notes, projects, eventPages] = await Promise.all([
     getPublishedNoteList(),
     payload.find({ collection: 'side-projects', sort: 'order', limit: 100, depth: 0, select: { title: true, slug: true, year: true } }),
-    payload.find({ collection: 'pages', where: { slug: { equals: 'about' } }, depth: 0, limit: 1, select: { aboutSections: true } }),
+    payload.find({ collection: 'pages', where: { slug: { in: ['talks', 'interviews'] } }, depth: 0, limit: 2, select: { slug: true, title: true, talks: true, interviews: true } }),
   ])
-  const aboutSections = ((about.docs[0] as any)?.aboutSections || []) as Parameters<typeof aboutList>[0]
+  const eventList = (list: 'interviews' | 'talks', title: string): MenuList => {
+    const page = (eventPages.docs as any[]).find((doc) => doc.slug === list)
+    return { title: page?.title || title, url: `/${list}`, items: menuListItems(eventListItems(page?.[list])) }
+  }
   const playground = (projects.docs as any[]).map((project) => ({
     id: String(project.id),
     title: project.title as string,
@@ -385,60 +353,27 @@ export const getMenuLists = unstable_cache(async function getMenuLists(): Promis
   return [
     { title: 'Notes', url: '/notes', items: notes.docs.map((note) => ({ title: smartQuotes(note.title), url: `/notes/${note.slug}` })) },
     { title: 'Playground', url: '/playground', items: menuListItems(playground) },
-    { title: 'Interviews', url: '/interviews', items: menuListItems(aboutList(aboutSections, 'interviews').items) },
-    { title: 'Talks', url: '/talks', items: menuListItems(aboutList(aboutSections, 'talks').items) },
+    eventList('interviews', 'Interviews'),
+    eventList('talks', 'Talks'),
   ]
-}, ['menu-lists-v3'], { revalidate: 3600, tags: ['navigation-pages'] })
+}, ['menu-lists-v4'], { revalidate: 3600, tags: ['navigation-pages'] })
 
 export const getSiteSettings = unstable_cache(async function getSiteSettings() {
   const payload = await getPayload()
   return payload.findGlobal({ slug: 'site-settings' })
 }, ['site-settings'], { revalidate: 3600, tags: ['site-settings'] })
 
-/**
- * Footer links come from a Contact section: gabrielvaldivia.com Home's when it has one,
- * otherwise Valdivia Works Home's, so both sites keep their footer without a contact form.
- */
-export const getFooterSocialLinks = unstable_cache(async function getFooterSocialLinks() {
-  const payload = await getPayload()
-  const result = await payload.db.drizzle.execute(sql`
-    WITH personal AS (
-      SELECT link.platform::text AS platform, link.url, block._order AS block_order, link._order AS link_order
-      FROM pages AS page
-      INNER JOIN pages_blocks_social_links AS block
-        ON block._parent_id = page.id
-      INNER JOIN pages_blocks_social_links_links AS link
-        ON link._parent_id = block.id
-      WHERE page.slug = ${'home'}
-    ), studio AS (
-      SELECT link.platform::text AS platform, link.url, block._order AS block_order, link._order AS link_order
-      FROM studio_home_blocks_social_links AS block
-      INNER JOIN studio_home_blocks_social_links_links AS link
-        ON link._parent_id = block.id
-    )
-    SELECT platform, url FROM (
-      SELECT 0 AS source, * FROM personal
-      UNION ALL
-      SELECT 1 AS source, * FROM studio WHERE NOT EXISTS (SELECT 1 FROM personal)
-    ) AS links
-    ORDER BY source ASC, block_order ASC, link_order ASC
-    LIMIT 8
-  `).catch((error) => {
+/** The links in a site's footer: gabrielvaldivia.com's are on its Home, and valdivia.works's in its Home's Contact section. */
+export const getFooterSocialLinks = unstable_cache(async function getFooterSocialLinks(site: SiteKey): Promise<FooterSocialLink[]> {
+  try {
+    const payload = await getPayload()
+    const links = site === 'personal'
+      ? (await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 0, limit: 1, select: { links: true } })).docs[0]?.links
+      : ((await payload.findGlobal({ slug: 'valdivia-works-home', depth: 0 }))?.sections as any[] | undefined)
+          ?.filter((section) => section.blockType === 'socialLinks').flatMap((section) => section.links || [])
+    return ((links || []) as FooterSocialLink[]).slice(0, 8).map(({ platform, url }) => ({ platform: platform || null, url: url || null }))
+  } catch (error) {
     console.error('Footer links unavailable.', error)
-    return { rows: [] }
-  })
-
-  const rows = Array.isArray(result)
-    ? result
-    : result && typeof result === 'object' && 'rows' in result && Array.isArray(result.rows)
-      ? result.rows
-      : []
-
-  return rows.map((row) => {
-    const value = row as Record<string, unknown>
-    return {
-      platform: typeof value.platform === 'string' ? value.platform : null,
-      url: typeof value.url === 'string' ? value.url : null,
-    } satisfies FooterSocialLink
-  })
-}, ['footer-social-links'], { revalidate: 3600, tags: ['footer-social-links'] })
+    return []
+  }
+}, ['footer-social-links-v2'], { revalidate: 3600, tags: ['footer-social-links'] })

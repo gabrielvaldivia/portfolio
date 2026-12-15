@@ -3,6 +3,7 @@ import { getPayload } from '@/lib/payload'
 import { getGalleryPhotoDocuments } from '@/lib/photos'
 import { getSiteSettings } from '@/lib/queries'
 import { getPagePath } from '@/lib/pageOrdering'
+import { isStudioOnlyPath } from '@/lib/studioRouting'
 import { SITE_ORIGIN } from '@/lib/siteMetadata'
 
 export const revalidate = 3600
@@ -88,7 +89,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const page of pages.docs) {
     const slug = typeof page.slug === 'string' ? page.slug : undefined
     const path = getPagePath(slug)
-    if (path) addEntry(path, { lastModified: getLastModified(page.updatedAt) })
+    // Chat stays out of search engines, and valdivia.works lists its own sections.
+    if (path && path !== '/chat' && !isStudioOnlyPath(path)) addEntry(path, { lastModified: getLastModified(page.updatedAt) })
   }
 
   for (const project of projects.docs) {

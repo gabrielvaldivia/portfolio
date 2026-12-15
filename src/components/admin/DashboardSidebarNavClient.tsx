@@ -4,6 +4,7 @@ import {
   BriefcaseBusinessIcon,
   BrowserIcon,
   BubbleChatIcon,
+  BubbleChatQuestionIcon,
   Camera01Icon,
   Clock01Icon,
   CustomerService01Icon,
@@ -14,6 +15,8 @@ import {
   LayoutGridIcon,
   Mail01Icon,
   Menu02Icon,
+  Mic01Icon,
+  Presentation01Icon,
   Setting06Icon,
   TimelineListIcon,
   User03Icon,
@@ -29,9 +32,11 @@ import { AdminHugeIcon } from './Hugeicons'
 
 export type DashboardSidebarIconKey =
   | 'admin'
+  | 'chat'
   | 'clients'
   | 'collections'
   | 'conversations'
+  | 'interviews'
   | 'media'
   | 'notes'
   | 'page'
@@ -44,6 +49,7 @@ export type DashboardSidebarIconKey =
   | 'settings'
   | 'sideProjects'
   | 'subscribers'
+  | 'talks'
   | 'timeline'
   | 'users'
 
@@ -68,9 +74,11 @@ type DashboardSidebarNavClientProps = {
 
 const icons: Record<DashboardSidebarIconKey, IconSvgElement> = {
   admin: Setting06Icon,
+  chat: BubbleChatQuestionIcon,
   clients: IdentityCardIcon,
   collections: LayoutGridIcon,
   conversations: BubbleChatIcon,
+  interviews: Mic01Icon,
   media: Image03Icon,
   notes: File02Icon,
   page: BrowserIcon,
@@ -83,6 +91,7 @@ const icons: Record<DashboardSidebarIconKey, IconSvgElement> = {
   settings: Setting06Icon,
   sideProjects: Layers01Icon,
   subscribers: Mail01Icon,
+  talks: Presentation01Icon,
   timeline: TimelineListIcon,
   users: User03Icon,
 }

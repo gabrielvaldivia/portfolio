@@ -102,7 +102,7 @@ async function findPage(payload: Payload, req: PayloadRequest, slug: string) {
 }
 
 async function getStudioAboutSections(payload: Payload, req: PayloadRequest) {
-  const studioAbout = await payload.findGlobal({ slug: 'valdivia-works-about', depth: 0, overrideAccess: true, req })
+  const studioAbout = await payload.findGlobal({ slug: 'valdivia-works-about' as never, depth: 0, overrideAccess: true, req })
   return ((studioAbout as { sections?: Section[] | null }).sections || []) as Section[]
 }
 
@@ -130,7 +130,7 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
     // valdivia.works keeps the pitch, talks, interviews and patents it shows today.
     if (!(await getStudioAboutSections(payload, req)).length) {
       await payload.updateGlobal({
-        slug: 'valdivia-works-about',
+        slug: 'valdivia-works-about' as never,
         data: { sections: aboutSections } as never,
         depth: 0,
         overrideAccess: true,

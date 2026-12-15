@@ -8,21 +8,29 @@ import {
   type DashboardSidebarNavSection,
 } from './DashboardSidebarNavClient'
 
+type PersonalPage = 'home' | 'about' | 'interviews' | 'talks' | 'chat'
+
 type NavEntry = {
   icon: DashboardSidebarIconKey
   label: string
-} & ({ collection: string } | { global: string } | { page: 'home' | 'about' })
+} & ({ collection: string } | { global: string } | { page: PersonalPage })
 
-/** Sections of the admin by site. Shared content is used by both sites. */
+/**
+ * Sections of the admin by site. gabrielvaldivia.com's follow its menu, then its
+ * other pages, then what visitors send. Shared content is used by both sites.
+ */
 const personalEntries: NavEntry[] = [
   { icon: 'page', label: 'Home', page: 'home' },
-  { icon: 'page', label: 'About', page: 'about' },
   { icon: 'notes', label: 'Notes', collection: 'notes' },
+  { icon: 'interviews', label: 'Interviews', page: 'interviews' },
+  { icon: 'talks', label: 'Talks', page: 'talks' },
+  { icon: 'page', label: 'About', page: 'about' },
   { icon: 'photos', label: 'Photos', collection: 'photos' },
-  { icon: 'timeline', label: 'Timeline', global: 'timeline' },
   { icon: 'people', label: 'People', collection: 'people' },
-  { icon: 'subscribers', label: 'Subscribers', collection: 'note-subscribers' },
+  { icon: 'timeline', label: 'Timeline', global: 'timeline' },
+  { icon: 'chat', label: 'Chat', page: 'chat' },
   { icon: 'conversations', label: 'Conversations', collection: 'conversations' },
+  { icon: 'subscribers', label: 'Subscribers', collection: 'note-subscribers' },
 ]
 
 const studioEntries: NavEntry[] = [
@@ -33,7 +41,7 @@ const studioEntries: NavEntry[] = [
 ]
 
 const sharedEntries: NavEntry[] = [
-  { icon: 'projects', label: 'Projects', collection: 'projects' },
+  { icon: 'projects', label: 'Work', collection: 'projects' },
   { icon: 'sideProjects', label: 'Playground', collection: 'side-projects' },
   { icon: 'pages', label: 'Navigation', collection: 'pages' },
   { icon: 'services', label: 'Services', collection: 'services' },
@@ -45,13 +53,12 @@ function canRead(permissions: SanitizedPermissions | undefined, entry: NavEntry)
   return Boolean(permissions?.collections?.['collection' in entry ? entry.collection : 'pages']?.read)
 }
 
-/** gabrielvaldivia.com's Home and About are documents in Pages. */
+/** The sidebar links some of gabrielvaldivia.com's pages, which are documents in Pages. */
 async function personalPageIds(payload: BasePayload) {
   const { docs } = await payload.find({
     collection: 'pages',
-    where: { slug: { in: ['home', 'about'] } },
+    where: { slug: { in: personalEntries.flatMap((entry) => ('page' in entry ? [entry.page] : [])) } },
     depth: 0,
-    limit: 2,
     pagination: false,
     select: { slug: true },
   })

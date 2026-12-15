@@ -1,5 +1,6 @@
 import { getPagePath } from './pageOrdering'
 import { SITE_ORIGIN } from './siteMetadata'
+import { isStudioOnlyPath } from './studioRouting'
 
 /**
  * IndexNow tells Bing (and Yandex, Seznam, Naver) about changed pages right away.
@@ -25,7 +26,8 @@ export function indexNowPaths(collection: string, doc: PublicDoc): string[] {
       return doc._status === 'published' ? [`/notes/${slug}`, '/notes'] : []
     case 'pages': {
       const path = doc.status === 'published' ? getPagePath(doc.slug as string) : null
-      return path ? [path] : []
+      // Chat is kept out of search engines, and valdivia.works serves its own sections.
+      return path && path !== '/chat' && !isStudioOnlyPath(path) ? [path] : []
     }
     case 'projects':
       return doc.hide === true ? [] : [`/work/${slug}`, '/work']

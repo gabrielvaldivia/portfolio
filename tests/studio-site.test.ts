@@ -4,7 +4,7 @@ import { orderPersonalNavigationItems, orderSiteNavigationItems } from '../src/l
 import { forStudio } from '../src/lib/studioMetadata'
 import { buildPageMetadata } from '../src/lib/pageMetadata'
 
-test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and leaves out About, Photos, People and Clients', () => {
+test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and leaves out About, Photos, People, Chat and Clients', () => {
   const menu = ['/', 'https://valdivia.works', '/notes', '/playground', '/interviews', '/talks', '/credits']
   const pages = [
     { label: 'Home', url: '/' },
@@ -13,6 +13,9 @@ test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and
     { label: 'Playground', url: '/playground' },
     { label: 'Clients', url: '/clients' },
     { label: 'People', url: '/people' },
+    { label: 'Talks', url: '/talks' },
+    { label: 'Interviews', url: '/interviews' },
+    { label: 'Chat', url: '/chat' },
   ]
   assert.deepEqual(orderPersonalNavigationItems(pages).map((item) => item.url), menu)
   // The layout passes pages already in the shared order, with Notes and Photos added.

@@ -3,6 +3,7 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { buildPageMetadata } from '@/lib/pageMetadata'
 import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
 import { getPublishedPageBySlug } from '@/lib/queries'
+import { isBuiltInPage } from '@/lib/builtInPages'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
@@ -14,12 +15,10 @@ export async function generateStaticParams() {
   return []
 }
 
-// Reserved slugs handled by other routes; the home page lives at /
-const RESERVED = ['home', 'work', 'about', 'clients', 'playground', 'notes', 'pricing', 'engagement-models', 'working-together', 'design-system', 'admin']
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  if (RESERVED.includes(slug)) return {}
+  // Built-in pages have routes of their own; the home page lives at /.
+  if (isBuiltInPage(slug)) return {}
   const page = await getPublishedPageBySlug(slug)
   if (!page) return {}
   return withSiteSocialDefaults(buildPageMetadata(page, {
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function DynamicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  if (RESERVED.includes(slug)) notFound()
+  if (isBuiltInPage(slug)) notFound()
 
   const page = await getPublishedPageBySlug(slug)
   if (!page) notFound()

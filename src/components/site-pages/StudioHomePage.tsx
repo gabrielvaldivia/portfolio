@@ -1,16 +1,14 @@
 
 import { HomeInfoSection } from '@/components/HomeInfoSection'
-import { PersonalIntro } from '@/components/PersonalIntro'
 import { ProjectCard } from '@/components/ProjectCard'
 import { Testimonial } from '@/components/Testimonial'
 import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
-import { contactLinks, normalizeSocialLink } from '@/lib/socialLinks'
+import { normalizeSocialLink } from '@/lib/socialLinks'
 import { listClientLogos } from '@/lib/clientLogos'
 import { slimResponsiveImage } from '@/lib/responsiveImage'
 import { HomeContact } from '@/components/HomeContact'
-import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
 import { HomeHeroHeading } from '@/components/HomeHeroHeading'
 import { HomeHeroProjects } from '@/components/HomeHeroProjects'
 import { normalizeHeroPills } from '@/lib/heroProjectPills'
@@ -21,18 +19,13 @@ import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
-import { getFooterSocialLinks, getHomePage, getPageBySlug, getRepeatedQuestions } from '@/lib/queries'
 import { getStudioHomePage } from '@/lib/studioContent'
-import type { Site } from '@/lib/sites'
-import { getPayload, isPayloadUnavailable } from '@/lib/payload'
-import { getFAQItemsFromSections } from '@/lib/buildContext'
+import { STUDIO_SITE } from '@/lib/sites'
+import { getPayload } from '@/lib/payload'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { cn } from '@/lib/cn'
-import { lexicalToPlainText } from '@/lib/agentMarkdown'
-import { getAboutPagePortraits } from '@/lib/aboutBio'
 import Link from 'next/link'
 
-const PUBLIC_CMS_API = 'https://www.gabrielvaldivia.com/api'
 const HOME_HERO_TAGLINE = SITE_TAGLINE
 
 function HomeContainer({
@@ -45,54 +38,6 @@ function HomeContainer({
   id?: string
 }) {
   return <div id={id} className={`home-page-content home-page-gutters mx-auto w-full ${className}`}>{children}</div>
-}
-
-async function getPublicHomepagePreview() {
-  const request = async (path: string) => {
-    const response = await fetch(`${PUBLIC_CMS_API}${path}`, { cache: 'no-store' })
-    if (!response.ok) throw new Error(`Public CMS request failed with ${response.status}`)
-    return response.json()
-  }
-
-  const requestAllLikedWork = async () => {
-    const items: any[] = []
-    let nextCursor: any = null
-
-    do {
-      const params = new URLSearchParams({ view: 'feed', limit: '100' })
-      if (nextCursor) {
-        params.set('cursorLikeCount', String(nextCursor.likeCount))
-        params.set('cursorUpdatedAt', String(nextCursor.updatedAt))
-        params.set('cursorTargetId', String(nextCursor.targetId))
-      }
-
-      const page = await request(`/activity?${params.toString()}`)
-      items.push(...(Array.isArray(page.items) ? page.items : []))
-      nextCursor = page.nextCursor || null
-    } while (nextCursor)
-
-    return items
-  }
-
-  const [pageResult, services, projectsResult, likedWorkResult] = await Promise.all([
-    request('/pages?where%5Bslug%5D%5Bequals%5D=home&depth=3&limit=1'),
-    request('/services?where%5Bfeatured%5D%5Bequals%5D=true&sort=order&depth=0&limit=20'),
-    request('/projects?depth=3&limit=100&sort=order&where%5Bhide%5D%5Bnot_equals%5D=true'),
-    requestAllLikedWork().catch((error) => {
-      console.warn('Public liked work preview unavailable.', error)
-      return []
-    }),
-  ])
-
-  return [pageResult, services, [], projectsResult, likedWorkResult] as const
-}
-
-function normalizeAskedQuestion(question: string) {
-  return question
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 function splitApproachItem(item: any, index: number) {
@@ -209,19 +154,14 @@ function resolveHeroProjects(slides: any[], projects: any[]) {
 function SectionWithTitle({
   title,
   children,
-  titleRight,
-  titleRightInline = false,
 }: {
   title?: string
   children: React.ReactNode
-  titleRight?: React.ReactNode
-  titleRightInline?: boolean
 }) {
   return (
     <div className="home-section-layout">
-      <div className={cn('flex items-start', titleRightInline ? 'gap-2' : 'justify-between gap-5')}>
+      <div className="flex items-start justify-between gap-5">
         {title && <h3 className="text-balance">{title}</h3>}
-        {titleRight}
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -238,44 +178,23 @@ function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | n
   )
 }
 
-/** The Home page of either site. valdivia.works reads its own sections from the Valdivia Works Home global. */
-export async function HomePage({ site }: { site: Site }) {
-  const studio = site.key === 'studio'
+/** valdivia.works's Home, from the Valdivia Works Home global. gabrielvaldivia.com's is PersonalHomePage. */
+export async function StudioHomePage() {
+  const site = STUDIO_SITE
   const payload = await getPayload()
-  // Without a local database, preview with the public content (the studio's Home shows it until it has its own).
-  const usePublicPreview = process.env.NODE_ENV === 'development' && isPayloadUnavailable(payload)
-  const [pageResult, services, askedQuestions, projectsResult, likedWorkResult] = usePublicPreview
-    ? await getPublicHomepagePreview().catch((error) => {
-        console.error('Public homepage preview unavailable.', error)
-        return [{ docs: [] }, { docs: [] }, [], { docs: [] }, []] as const
-      })
-    : await Promise.all([
-        studio ? getStudioHomePage() : getHomePage(),
-        payload.find({ collection: 'services', sort: 'order', limit: 20, where: { featured: { equals: true } }, select: { title: true } }),
-        // Asked questions come from the chat, which valdivia.works does not have.
-        studio ? [] : getRepeatedQuestions().catch((error) => {
-          console.error('Asked questions unavailable.', error)
-          return []
-        }),
-        // Hero slides only need card fields, plus team and client to match testimonials.
-        payload.find({ collection: 'projects', sort: 'order', limit: 100, depth: 2, where: { hide: { not_equals: true } },
-          select: { title: true, slug: true, subtitle: true, featuredImage: true, team: true, client: true } }),
-        getModuleLikeFeed(null).catch((error) => {
-          console.error('Liked work unavailable.', error)
-          return []
-        }),
-      ])
+  const [pageResult, services, projectsResult, likedWorkResult] = await Promise.all([
+    getStudioHomePage(),
+    payload.find({ collection: 'services', sort: 'order', limit: 20, where: { featured: { equals: true } }, select: { title: true } }),
+    // Hero slides only need card fields, plus team and client to match testimonials.
+    payload.find({ collection: 'projects', sort: 'order', limit: 100, depth: 2, where: { hide: { not_equals: true } },
+      select: { title: true, slug: true, subtitle: true, featuredImage: true, team: true, client: true } }),
+    getModuleLikeFeed(null).catch((error) => {
+      console.error('Liked work unavailable.', error)
+      return []
+    }),
+  ])
   const page = pageResult.docs[0] || null
   const sections = (page?.sections || []) as any[]
-  const introBlock = sections.find((section: any) => section.blockType === 'intro')
-  const aboutBio = introBlock
-    ? await getPageBySlug('about')
-        .then((about) => ((about as any)?.aboutSections || []).find((section: any) => section.blockType === 'aboutBioSection'))
-        .catch((error) => {
-          console.error('About bio unavailable.', error)
-          return undefined
-        })
-    : undefined
   // Info holds Approach. Without Info, Approach is a section of its own.
   const hasInfo = sections.some((section: any) => section.blockType === 'aboutSection')
   const approachBlock = sections.find((section: any) => section.blockType === 'numberedGrid')
@@ -294,9 +213,7 @@ export async function HomePage({ site }: { site: Site }) {
           return []
         })
     : []
-  const introLinks = introBlock ? contactLinks(await getFooterSocialLinks().catch(() => [])) : []
-  const introText = lexicalToPlainText(introBlock?.text)
-  const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
+  const heroHeading = sections.find((section: any) => section.blockType === 'hero')?.heading
   // Describe the page with the headline visitors actually see.
   const structuredData = buildSiteStructuredData([{
     '@type': 'WebPage',
@@ -313,24 +230,11 @@ export async function HomePage({ site }: { site: Site }) {
   const homepageTestimonials = sections.find((section: any) => (
     section.blockType === 'hScroll' && section.source === 'featuredTestimonials'
   ))?.testimonials || []
-  const faqItems = getFAQItemsFromSections(sections)
   const likedWorkItems = buildLikedWorkMarqueeItems(likedWorkResult as any[])
   const allLikedWorkRows = splitLikedWorkRows(likedWorkItems)
   // The rest of the cards load from /api/liked-work after the page appears.
   const likedWorkRows = getInitialLikedWorkRows(allLikedWorkRows)
   const hasMoreLikedWork = likedWorkRows.some((row, index) => row.length < allLikedWorkRows[index].length)
-  const suggestedQuestions = (askedQuestions as { normalized: string; question: string }[])
-    .map(({ normalized, question }) => {
-      const authored = faqItems.find((item) => normalizeAskedQuestion(item.question) === normalized)
-      return { question, answer: authored?.answer || '' }
-    })
-
-  for (const item of faqItems.filter((faq) => faq.showAsPill !== false)) {
-    if (suggestedQuestions.length >= 5) break
-    if (suggestedQuestions.some((question) => normalizeAskedQuestion(question.question) === normalizeAskedQuestion(item.question))) continue
-    suggestedQuestions.push(item)
-  }
-
   if (!sections.length) {
     return (
       <>
@@ -345,21 +249,6 @@ export async function HomePage({ site }: { site: Site }) {
 
   function renderSection(block: any, i: number, options?: { heroStrip?: boolean }) {
     switch (block.blockType) {
-      case 'intro':
-        // gabrielvaldivia.com's whole Home, centered in the window when it fits.
-        return (
-          <PersonalIntro
-            key={block.id || i}
-            siteName={site.name}
-            text={block.text}
-            bio={aboutBio?.bio}
-            links={introLinks}
-            portraits={getAboutPagePortraits(aboutBio)}
-            home
-            className="flex min-h-svh flex-col justify-center py-20"
-          />
-        )
-
       case 'hero': {
         const heroProjects = resolveHeroProjects(block.slides || [], projectsResult.docs as any[])
         return (
@@ -529,22 +418,6 @@ export async function HomePage({ site }: { site: Site }) {
         )
       }
 
-      case 'accordion': {
-        return (
-          <HomeContainer key={block.id || i} className="h-full scroll-mt-5 tablet:scroll-mt-32" id="ask-me-anything">
-            <SectionWithTitle
-              title={block.title || 'Ask me anything'}
-              titleRight={<AskMeAnythingRestart />}
-              titleRightInline
-            >
-              <div className="min-h-0 tablet:flex-1">
-                <AskMeAnything items={faqItems} suggestedQuestions={suggestedQuestions.slice(0, 5)} />
-              </div>
-            </SectionWithTitle>
-          </HomeContainer>
-        )
-      }
-
       case 'callout':
         return (
           <section key={block.id || i} id="contact" className="h-full scroll-mt-10">
@@ -596,8 +469,7 @@ export async function HomePage({ site }: { site: Site }) {
           const groups: { blocks: any[] }[] = []
           sections
             .filter((block: any) => (
-              block.blockType !== 'accordion'
-              && !(hasInfo && block.blockType === 'numberedGrid')
+              !(hasInfo && block.blockType === 'numberedGrid')
               && !(block.blockType === 'hScroll' && block.source === 'featuredTestimonials')
             ))
             .forEach((block: any) => {
@@ -690,7 +562,7 @@ export async function HomePage({ site }: { site: Site }) {
         })()}
 
       </div>
-      {studio && <div className="h-20 tablet:h-28 desktop:h-40" />}
+      <div className="h-20 tablet:h-28 desktop:h-40" />
     </>
   )
 }

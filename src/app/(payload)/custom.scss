@@ -3545,7 +3545,7 @@ html[data-theme="dark"] .media-masonry-viewer__footer-delete:focus-visible {
   display: none;
 }
 
-/* Nav is a small directory of editable pages, rather than a data-table collection. */
+/* Navigation is a small directory of the sites' pages, rather than a data-table collection. Projects reuses its rows. */
 .collection-list--nav-pages {
   min-height: calc(100vh - var(--app-header-height));
   background: var(--cms-bg-main);
@@ -3576,8 +3576,42 @@ html[data-theme="dark"] .media-masonry-viewer__footer-delete:focus-visible {
   background: var(--cms-bg-main);
 }
 
-.nav-pages-list-view__sortable > .nav-pages-list-view__item:first-child,
-.nav-pages-list-view__sortable:empty + .nav-pages-list-view__item {
+/* Navigation's order comes from the site, so its rows have no drag handle. */
+.nav-pages-list-view__item--fixed {
+  display: block;
+}
+
+.nav-pages-list-view__item--fixed:first-child {
+  border-top: 0.5px solid var(--cms-border-secondary);
+}
+
+.nav-pages-list-view__group + .nav-pages-list-view__group {
+  margin-top: 40px;
+}
+
+.nav-pages-list-view__heading {
+  margin: 0;
+  color: var(--cms-text-primary);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.nav-pages-list-view__description,
+.page-content-source {
+  margin: 0;
+  color: var(--cms-text-tertiary);
+}
+
+.nav-pages-list-view__description {
+  margin-bottom: 12px;
+}
+
+.nav-pages-list-view__heading,
+.nav-pages-list-view__description {
+  padding-left: 2px;
+}
+
+.nav-pages-list-view__sortable > .nav-pages-list-view__item:first-child {
   border-top: 0.5px solid var(--cms-border-secondary);
 }
 
@@ -3646,7 +3680,12 @@ html[data-theme="dark"] .media-masonry-viewer__footer-delete:focus-visible {
   text-decoration: none;
 }
 
-.nav-pages-list-view__link:hover,
+.nav-pages-list-view__link--static {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-right: calc(20px + var(--cms-icon-size));
+}
+
+.nav-pages-list-view__link:not(.nav-pages-list-view__link--static):hover,
 .nav-pages-list-view__link:focus-visible {
   background: var(--cms-bg-secondary);
   color: var(--cms-text-primary);
@@ -3690,6 +3729,10 @@ html[data-theme="dark"] .media-masonry-viewer__footer-delete:focus-visible {
     min-height: 58px;
     padding-right: 4px;
     padding-left: 2px;
+  }
+
+  .nav-pages-list-view__link--static {
+    padding-right: calc(16px + var(--cms-icon-size));
   }
 
   .nav-pages-list-view__drag-handle {

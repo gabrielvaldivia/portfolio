@@ -2,7 +2,6 @@
 
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { SocialIcon } from './Icons'
 import { Avatar } from './Avatar'
 import { ConversationSidebarList } from './ConversationSidebarList'
 import { cn } from '@/lib/cn'
@@ -27,17 +26,11 @@ type Message = {
 type FAQItem = {
   question: string
   answer: string
-  showAsPill?: boolean
 }
 
 type ProjectLink = {
   title: string
   slug: string
-}
-
-type SocialLink = {
-  platform: string
-  url: string
 }
 
 type BlogPost = {
@@ -340,16 +333,11 @@ function formatDate(date: string | Date) {
 }
 
 function getSuggestedQuestions(faqItems: FAQItem[]) {
-  return faqItems
-    .filter((item) => item.showAsPill !== false)
-    .map((item) => item.question)
-    .slice(0, 4)
+  return faqItems.map((item) => item.question).slice(0, 4)
 }
 
 function getRandomSuggestedQuestions(faqItems: FAQItem[]) {
-  const questions = faqItems
-    .filter((item) => item.showAsPill !== false)
-    .map((item) => item.question)
+  const questions = faqItems.map((item) => item.question)
 
   for (let index = questions.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1))
@@ -366,7 +354,6 @@ export function Chat({
   projects = [],
   sideProjects = [],
   people = [],
-  socialLinks = [],
   talks = [],
   persistentSidebar = false,
   initialConversationId = null,
@@ -377,15 +364,11 @@ export function Chat({
   projects?: ProjectLink[]
   sideProjects?: { title: string; slug: string }[]
   people?: PersonLink[]
-  socialLinks?: SocialLink[]
   talks?: TalkLink[]
   persistentSidebar?: boolean
   initialConversationId?: number | null
 }) {
   const [messages, setMessages] = useState<Message[]>([{ role: 'assistant', content: GREETINGS[0] }])
-  const [showLinks, setShowLinks] = useState(false)
-  const [inputFocused, setInputFocused] = useState(false)
-  const [iconsCollapsed, setIconsCollapsed] = useState(false)
   const [isMultiline, setIsMultiline] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useChatSidebar(persistentSidebar)
   const [hasScrolled, setHasScrolled] = useState(false)
@@ -450,7 +433,6 @@ export function Chat({
     [persistentSidebar],
   )
   const [animateBubbles, setAnimateBubbles] = useState(true)
-  const linksRef = useRef<HTMLDivElement>(null)
   const hasRandomized = useRef(false)
   const locationRef = useRef('')
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([])
@@ -523,31 +505,11 @@ export function Chat({
       .catch(() => {})
   }, [blogPosts.length, messages])
 
-  useEffect(() => {
-    if (!showLinks) return
-    function handleClickOutside(e: MouseEvent) {
-      if (linksRef.current && !linksRef.current.contains(e.target as Node)) {
-        setShowLinks(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showLinks])
   const [input, setInput] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const userScrolledUp = useRef(false)
-
-  const shouldCollapse = inputFocused || !!input.trim() || showLinks
-  useEffect(() => {
-    if (shouldCollapse) {
-      setIconsCollapsed(true)
-    } else {
-      const timer = setTimeout(() => setIconsCollapsed(false), 300)
-      return () => clearTimeout(timer)
-    }
-  }, [shouldCollapse])
 
   const handleScroll = useCallback(() => {
     const el = scrollRef.current
@@ -841,81 +803,10 @@ export function Chat({
 
       {/* Input */}
       <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-[800px] items-end gap-3 pt-2">
-        {socialLinks.length > 0 && (
-          <div ref={linksRef} className="relative shrink-0 flex items-end">
-            <div className={`flex items-end transition-all duration-300 ease-in-out ${iconsCollapsed ? 'overflow-hidden' : 'gap-2'}`}
-              style={shouldCollapse ? { width: '42px' } : undefined}
-            >
-              {/* Plus button — always in DOM, overlays first icon position */}
-              <button
-                type="button"
-                onClick={() => setShowLinks(!showLinks)}
-                aria-label={showLinks ? 'Close social links' : 'Open social links'}
-                aria-expanded={showLinks}
-                aria-controls="chat-social-links"
-                aria-hidden={!shouldCollapse}
-                tabIndex={shouldCollapse ? 0 : -1}
-                className={`w-[42px] tablet:w-[45px] desktop:w-[48px] h-[42px] tablet:h-[45px] desktop:h-[48px] flex items-center justify-center rounded-full cursor-pointer shrink-0 transition-all duration-300 ease-in-out ${
-                  shouldCollapse
-                    ? `opacity-100 ${showLinks ? 'bg-black/10 dark:bg-white/10 rotate-45' : 'bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/5 dark:hover:bg-white/5'}`
-                    : 'opacity-0 pointer-events-none'
-                } absolute left-0 bottom-0 z-10`}
-              >
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
-
-              {/* Social icons */}
-              {socialLinks.map((link, idx) => (
-                <a
-                  key={idx}
-                  href={shouldCollapse ? undefined : link.url}
-                  aria-hidden={shouldCollapse}
-                  tabIndex={shouldCollapse ? -1 : undefined}
-                  aria-label={link.platform}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-[42px] tablet:w-[45px] desktop:w-[48px] h-[42px] tablet:h-[45px] desktop:h-[48px] flex items-center justify-center rounded-full bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/5 dark:hover:bg-white/5 text-text-body hover:text-text-strong cursor-pointer shrink-0 transition-all duration-300 ease-in-out ${
-                    shouldCollapse ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'
-                  }`}
-                  style={{
-                    transitionDelay: shouldCollapse ? '0ms' : `${idx * 30}ms`,
-                  }}
-                >
-                  <SocialIcon platform={link.platform} />
-                </a>
-              ))}
-            </div>
-
-            {showLinks && shouldCollapse && (
-              <nav id="chat-social-links" aria-label="Social links" className="absolute bottom-12 left-0 bg-background rounded-[16px] shadow-lg border border-border py-2 min-w-[160px] z-10">
-                {socialLinks.map((link, i) => (
-                  <a
-                    key={i}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-2 text-caption text-text-body hover:text-text-strong hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
-                    onClick={() => setShowLinks(false)}
-                  >
-                    <span className="w-[16px] h-[16px] flex items-center justify-center shrink-0">
-                      <SocialIcon platform={link.platform} />
-                    </span>
-                    {link.platform}
-                  </a>
-                ))}
-              </nav>
-            )}
-          </div>
-        )}
-
         <div className="flex-1 relative">
           <textarea
             ref={inputRef as any}
             value={input}
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => setTimeout(() => setInputFocused(false), 200)}
             onChange={(e) => {
               const val = e.target.value
               setInput(val)

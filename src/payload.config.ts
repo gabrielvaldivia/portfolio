@@ -23,7 +23,7 @@ import { NoteSubscribers } from './collections/NoteSubscribers'
 import { SiteSettings } from './globals/SiteSettings'
 import { Timeline } from './globals/Timeline'
 import { WorkingTogether } from './globals/WorkingTogether'
-import { ValdiviaWorks, ValdiviaWorksAbout, ValdiviaWorksHome } from './globals/ValdiviaWorks'
+import { ValdiviaWorks, ValdiviaWorksHome } from './globals/ValdiviaWorks'
 import { getPayloadSecret } from './lib/payloadSecret'
 import { withContentRevalidation, withGlobalRevalidation } from './lib/contentRevalidation'
 import { withCmsUserAccess, withGlobalCmsUserAccess } from './lib/cmsAccess'
@@ -102,7 +102,7 @@ const joinURLParts = (...parts: Array<string | undefined>) =>
 const mcpCollections = {
   pages: {
     enabled: true,
-    description: 'Portfolio pages and their page-builder sections.',
+    description: 'Pages of gabrielvaldivia.com, found by slug. home holds the portrait, intro, bio and contact links (About shows the first three); talks and interviews hold those lists; chat holds the suggested questions; about holds the patents. Other pages hold SEO, and custom pages hold content blocks.',
   },
   notes: {
     enabled: { find: true, create: false, update: false, delete: false },
@@ -150,11 +150,7 @@ const mcpGlobals = {
   },
   'valdivia-works-home': {
     enabled: true,
-    description: 'Home page sections and SEO for valdivia.works: the hero carousel, Info, Approach, contact form and Work. Its Contact links also fill both sites\' footers when gabrielvaldivia.com Home has none.',
-  },
-  'valdivia-works-about': {
-    enabled: true,
-    description: 'Content of the removed valdivia.works About page. No page shows it; the gabrielvaldivia.com chat still reads its bio.',
+    description: 'Home page sections and SEO for valdivia.works: the hero carousel, Info, Approach, contact form and Work. Its Contact links also fill the valdivia.works footer.',
   },
   'valdivia-works': {
     enabled: true,
@@ -188,7 +184,7 @@ export default buildConfig({
     },
   },
   collections: [Pages, Notes, NoteSubscribers, Projects, SideProjects, Clients, People, Services, Conversations, Photos, Users, Media].map((collection) => withContentRevalidation(withCmsUserAccess(collection))),
-  globals: [SiteSettings, Timeline, WorkingTogether, ValdiviaWorksHome, ValdiviaWorksAbout, ValdiviaWorks].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
+  globals: [SiteSettings, Timeline, WorkingTogether, ValdiviaWorksHome, ValdiviaWorks].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
   editor: lexicalEditor(),
   secret: getPayloadSecret(),
   cors: {

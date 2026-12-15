@@ -22,7 +22,7 @@ export function groupByYear<Item extends YearListItem>(items: Item[]) {
     .map(([year, entries]) => ({ year, entries }))
 }
 
-type AboutEntry = {
+type EventEntry = {
   id?: string | null
   title?: string | null
   url?: string | null
@@ -30,35 +30,18 @@ type AboutEntry = {
   year?: string | number | null
 }
 
-type AboutSection = {
-  blockType?: string
-  title?: string | null
-  talks?: AboutEntry[] | null
-  interviews?: AboutEntry[] | null
-}
-
-const ABOUT_LISTS = {
-  talks: { blockType: 'aboutTalksSection', title: 'Talks' },
-  interviews: { blockType: 'aboutInterviewsSection', title: 'Interviews' },
-} as const
-
 /**
- * gabrielvaldivia.com's Talks and Interviews pages list what is entered on the About page, newest first.
- * Entries go by their event or publication; what they were about, if known, is the description.
+ * gabrielvaldivia.com's talks or interviews, newest first. Entries go by their event
+ * or publication; what they were about, if known, is the description.
  */
-export function aboutList(aboutSections: AboutSection[], list: keyof typeof ABOUT_LISTS): { title: string; items: YearListItem[] } {
-  const { blockType, title } = ABOUT_LISTS[list]
-  const section = aboutSections.find((candidate) => candidate.blockType === blockType)
-  return {
-    title: section?.title?.trim() || title,
-    items: groupByYear((section?.[list] || []).filter((entry) => entry.event || entry.title).map((entry, index) => ({
-      id: entry.id || `${list}-${index}`,
-      title: (entry.event || entry.title) as string,
-      href: entry.url || null,
-      description: entry.event ? entry.title || null : null,
-      year: entry.year == null ? null : String(entry.year).trim(),
-    }))).flatMap(({ entries }) => entries),
-  }
+export function eventListItems(entries: EventEntry[] | null | undefined): YearListItem[] {
+  return groupByYear((entries || []).filter((entry) => entry.event || entry.title).map((entry, index) => ({
+    id: entry.id || String(index),
+    title: (entry.event || entry.title) as string,
+    href: entry.url || null,
+    description: entry.event ? entry.title || null : null,
+    year: entry.year == null ? null : String(entry.year).trim(),
+  }))).flatMap(({ entries }) => entries)
 }
 
 /** A list the site menu opens in place, with its own page at `url`. */

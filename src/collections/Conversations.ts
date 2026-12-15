@@ -3,7 +3,7 @@ import { isCmsUser as isAuthenticated } from '../lib/cmsAccess'
 
 export const Conversations: CollectionConfig = {
   slug: 'conversations',
-  labels: { singular: 'Chat', plural: 'Chats' },
+  labels: { singular: 'Conversation', plural: 'Conversations' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'location', 'updatedAt'],

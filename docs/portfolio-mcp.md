@@ -31,7 +31,7 @@ To sign every MCP client out, change your admin password; tokens carry a fingerp
 
 Clients get every tool the plugin config in `src/payload.config.ts` exposes, limited by your CMS account's own access:
 
-- Find, create, update, and delete pages, projects, side projects, clients, people, and services.
+- Find, create, update, and delete pages (including Home, Talks, Interviews and Chat), projects, side projects, clients, people, and services.
 - Find notes, photos, and media, and update photos and media. Delete is off for these because the plugin's delete tool accepts a filter that can match a whole collection.
 - Read and update site settings and the timeline.
 - `createNoteDraft` and `updateNoteDraft` edit private drafts. Their data argument is a JSON object string of note fields.
