@@ -228,33 +228,32 @@ export default buildConfig({
         tools: portfolioMcpTools,
       },
     }),
-    ...(hasR2Storage
-      ? [
-          s3Storage({
-            clientUploads: true,
-            collections: {
-              media: {
-                disablePayloadAccessControl: true,
-                generateFileURL: ({ filename, prefix }) => joinURLParts(r2PublicURL, prefix, filename),
-              },
-              photos: {
-                prefix: 'photos',
-                disablePayloadAccessControl: true,
-                generateFileURL: ({ filename, prefix }) => joinURLParts(r2PublicURL, prefix, filename),
-              },
-            },
-            bucket: r2Bucket,
-            config: {
-              endpoint: r2Endpoint,
-              forcePathStyle: true,
-              credentials: {
-                accessKeyId: r2AccessKeyId,
-                secretAccessKey: r2SecretAccessKey,
-              },
-              region: 'auto',
-            },
-          }),
-        ]
-      : []),
+    s3Storage({
+      // Keep the plugin registered without R2 credentials. Its upload handler wraps the whole
+      // admin, so an import map generated without it renders a blank admin in production.
+      enabled: hasR2Storage,
+      clientUploads: true,
+      collections: {
+        media: {
+          disablePayloadAccessControl: true,
+          generateFileURL: ({ filename, prefix }) => joinURLParts(r2PublicURL, prefix, filename),
+        },
+        photos: {
+          prefix: 'photos',
+          disablePayloadAccessControl: true,
+          generateFileURL: ({ filename, prefix }) => joinURLParts(r2PublicURL, prefix, filename),
+        },
+      },
+      bucket: r2Bucket,
+      config: {
+        endpoint: r2Endpoint,
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: r2AccessKeyId,
+          secretAccessKey: r2SecretAccessKey,
+        },
+        region: 'auto',
+      },
+    }),
   ],
 })

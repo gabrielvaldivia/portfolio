@@ -50,6 +50,7 @@ import { AdminBrandLogo as AdminBrandLogo_eedf415196c71adeb5318383c5699418 } fro
 import { SidebarAccount as SidebarAccount_6824242b93ea38525d48c2f04b269307 } from '../../../components/admin/SidebarAccount'
 import { DashboardSidebarNav as DashboardSidebarNav_6a758ad7cb5cc101d90941723d3113c7 } from '../../../components/admin/DashboardSidebarNav'
 import { AdminCreateHeaderProvider as AdminCreateHeaderProvider_4aa9eaf97521636c719f2232cc0ea64b } from '../../../components/admin/AdminCreateHeaderProvider'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { RecentDashboard as RecentDashboard_4faa576baf2dd80e3ba876847f6a3f95 } from '../../../components/admin/RecentDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -107,6 +108,7 @@ export const importMap = {
   "./components/admin/SidebarAccount#SidebarAccount": SidebarAccount_6824242b93ea38525d48c2f04b269307,
   "./components/admin/DashboardSidebarNav#DashboardSidebarNav": DashboardSidebarNav_6a758ad7cb5cc101d90941723d3113c7,
   "./components/admin/AdminCreateHeaderProvider#AdminCreateHeaderProvider": AdminCreateHeaderProvider_4aa9eaf97521636c719f2232cc0ea64b,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "./components/admin/RecentDashboard#RecentDashboard": RecentDashboard_4faa576baf2dd80e3ba876847f6a3f95,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
