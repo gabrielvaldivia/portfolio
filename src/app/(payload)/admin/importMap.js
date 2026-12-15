@@ -1,4 +1,3 @@
-import { HeroSlidePillsField as HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2 } from '../../../components/admin/HeroSlidePillsField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -22,6 +21,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { HeroSlidePillsField as HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2 } from '../../../components/admin/HeroSlidePillsField'
 import { PagesEditMenuTabs as PagesEditMenuTabs_f53d9e879e971bb835b4c9dfd1fb5507 } from '../../../components/admin/PagesEditMenuTabs'
 import { NavPagesListView as NavPagesListView_be450e4073f3de8a897b9e5ad5fa514a } from '../../../components/admin/NavPagesListView'
 import { CountCell as CountCell_e755e4135daf158f1260d9a64b4ae50d } from '../../../components/admin/NoteStatsCell'
@@ -50,13 +50,11 @@ import { AdminBrandLogo as AdminBrandLogo_eedf415196c71adeb5318383c5699418 } fro
 import { SidebarAccount as SidebarAccount_6824242b93ea38525d48c2f04b269307 } from '../../../components/admin/SidebarAccount'
 import { DashboardSidebarNav as DashboardSidebarNav_6a758ad7cb5cc101d90941723d3113c7 } from '../../../components/admin/DashboardSidebarNav'
 import { AdminCreateHeaderProvider as AdminCreateHeaderProvider_4aa9eaf97521636c719f2232cc0ea64b } from '../../../components/admin/AdminCreateHeaderProvider'
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { RecentDashboard as RecentDashboard_4faa576baf2dd80e3ba876847f6a3f95 } from '../../../components/admin/RecentDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
-  "./components/admin/HeroSlidePillsField#HeroSlidePillsField": HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -80,6 +78,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "./components/admin/HeroSlidePillsField#HeroSlidePillsField": HeroSlidePillsField_6406b3029f8d93860be09f0631659ee2,
   "./components/admin/PagesEditMenuTabs#PagesEditMenuTabs": PagesEditMenuTabs_f53d9e879e971bb835b4c9dfd1fb5507,
   "./components/admin/NavPagesListView#NavPagesListView": NavPagesListView_be450e4073f3de8a897b9e5ad5fa514a,
   "./components/admin/NoteStatsCell#CountCell": CountCell_e755e4135daf158f1260d9a64b4ae50d,
@@ -108,7 +107,6 @@ export const importMap = {
   "./components/admin/SidebarAccount#SidebarAccount": SidebarAccount_6824242b93ea38525d48c2f04b269307,
   "./components/admin/DashboardSidebarNav#DashboardSidebarNav": DashboardSidebarNav_6a758ad7cb5cc101d90941723d3113c7,
   "./components/admin/AdminCreateHeaderProvider#AdminCreateHeaderProvider": AdminCreateHeaderProvider_4aa9eaf97521636c719f2232cc0ea64b,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "./components/admin/RecentDashboard#RecentDashboard": RecentDashboard_4faa576baf2dd80e3ba876847f6a3f95,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

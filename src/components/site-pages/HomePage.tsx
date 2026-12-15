@@ -272,32 +272,36 @@ function HomeLatestList({ id, title, href, items }: { id: string; title: string;
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-8">
       <HomeContainer>
-        <h2 id={`${id}-heading`} className="text-balance">{title}</h2>
-        <ul className="mt-6 list-none p-0 tablet:mt-8">
-          {items.map((item) => {
-            const body = (
-              <>
-                <h3 className="heading-4 text-pretty">
-                  {item.title}
-                  {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
-                </h3>
-                {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
-              </>
-            )
-
-            return (
-              <li key={item.id}>
-                {item.href ? (
-                  <Link href={item.href} className="group block py-3 transition-opacity tablet:hover:opacity-60">{body}</Link>
-                ) : (
-                  <div className="py-3">{body}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-        <div className="mt-4">
-          <SeeAllLink href={href}>View all</SeeAllLink>
+        <div className="home-grid tablet:items-baseline">
+          <h2 id={`${id}-heading`} className="home-grid-sidebar text-balance">{title}</h2>
+          <div className="home-grid-main">
+            <ul className="-mt-3 list-none p-0">
+              {items.map((item) => {
+                const body = (
+                  <>
+                    <h3 className="heading-4 text-pretty">
+                      {item.title}
+                      {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
+                    </h3>
+                    {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
+                  </>
+                )
+    
+                return (
+                  <li key={item.id}>
+                    {item.href ? (
+                      <Link href={item.href} className="group block py-3 transition-opacity tablet:hover:opacity-60">{body}</Link>
+                    ) : (
+                      <div className="py-3">{body}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="mt-4">
+              <SeeAllLink href={href}>View all</SeeAllLink>
+            </div>
+          </div>
         </div>
       </HomeContainer>
     </section>
