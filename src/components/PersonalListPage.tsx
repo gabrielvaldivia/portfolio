@@ -9,7 +9,7 @@ export function PersonalListPage({ title, children }: { title: string; children:
   return (
     <section data-no-footer className="pb-20 desktop:pt-12">
       <ReadingColumn>
-        <h1 className="page-title pb-4 tablet:pb-12">{title}</h1>
+        <h1 className="page-title pb-10 tablet:pb-12">{title}</h1>
         {children}
       </ReadingColumn>
     </section>

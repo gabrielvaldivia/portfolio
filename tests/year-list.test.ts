@@ -29,9 +29,9 @@ test('Talks and Interviews list what is entered on the About page by event, newe
     ] },
   ]
   assert.deepEqual(aboutList(aboutSections, 'talks'), { title: 'Speaking', items: [
-    { id: 't1', title: 'Config', href: 'https://example.com/config', description: 'Designing At The Speed of Startups', location: 'San Francisco, CA', year: '2025' },
-    { id: 't4', title: 'UXU APAC', href: null, description: null, location: null, year: '2019' },
-    { id: 'talks-0', title: 'Front Conference', href: null, description: 'No link yet', location: null, year: null },
+    { id: 't1', title: 'Config', href: 'https://example.com/config', description: 'Designing At The Speed of Startups', year: '2025' },
+    { id: 't4', title: 'UXU APAC', href: null, description: null, year: '2019' },
+    { id: 'talks-0', title: 'Front Conference', href: null, description: 'No link yet', year: null },
   ] })
   assert.deepEqual(aboutList(aboutSections, 'interviews'), { title: 'Interviews', items: [] })
 })

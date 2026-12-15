@@ -1,6 +1,11 @@
 {
-  "throughCommit": "074c3292393de70398395de6cba3788f29bd8ba2",
+  "throughCommit": "7d174acb5b3763c9d025ee0aec1303507b351335",
   "commits": [
+    {
+      "hash": "7d174acb5b3763c9d025ee0aec1303507b351335",
+      "date": "2026-12-15",
+      "subject": "Give Playground and Notes the Talks layout on phones, and fix the Subject label"
+    },
     {
       "hash": "074c3292393de70398395de6cba3788f29bd8ba2",
       "date": "2026-12-15",

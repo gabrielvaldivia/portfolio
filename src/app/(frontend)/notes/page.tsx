@@ -65,7 +65,7 @@ export default async function NotesPage() {
       <JsonLd data={structuredData} />
       <section className="pb-20 desktop:pt-12">
         <ReadingColumn>
-          <h1 className="page-title pb-4 tablet:pb-12">Notes</h1>
+          <h1 className="page-title pb-10 tablet:pb-12">Notes</h1>
           <NotesSubscribePanel />
 
           {notes.length > 0 ? (

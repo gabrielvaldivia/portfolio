@@ -6,8 +6,6 @@ export type YearListItem = {
   year?: string | null
 }
 
-export type EventListItem = YearListItem & { location?: string | null }
-
 /** Newest year first, undated entries last. Entries keep their CMS order within a year. */
 export function groupByYear<Item extends YearListItem>(items: Item[]) {
   const groups = new Map<string, Item[]>()
@@ -29,7 +27,6 @@ type AboutEntry = {
   title?: string | null
   url?: string | null
   event?: string | null
-  location?: string | null
   year?: string | number | null
 }
 
@@ -49,7 +46,7 @@ const ABOUT_LISTS = {
  * gabrielvaldivia.com's Talks and Interviews pages list what is entered on the About page, newest first.
  * Entries go by their event or publication; what they were about, if known, is the description.
  */
-export function aboutList(aboutSections: AboutSection[], list: keyof typeof ABOUT_LISTS): { title: string; items: EventListItem[] } {
+export function aboutList(aboutSections: AboutSection[], list: keyof typeof ABOUT_LISTS): { title: string; items: YearListItem[] } {
   const { blockType, title } = ABOUT_LISTS[list]
   const section = aboutSections.find((candidate) => candidate.blockType === blockType)
   return {
@@ -59,7 +56,6 @@ export function aboutList(aboutSections: AboutSection[], list: keyof typeof ABOU
       title: (entry.event || entry.title) as string,
       href: entry.url || null,
       description: entry.event ? entry.title || null : null,
-      location: entry.location || null,
       year: entry.year == null ? null : String(entry.year).trim(),
     }))).flatMap(({ entries }) => entries),
   }
