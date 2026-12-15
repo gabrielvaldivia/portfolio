@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
-  "buildCommand": "next build",
+  "buildCommand": "npm run migrate:deploy && next build",
   "ignoreCommand": "node scripts/ignore-vercel-build.mjs",
   "outputDirectory": ".next",
   "crons": [
