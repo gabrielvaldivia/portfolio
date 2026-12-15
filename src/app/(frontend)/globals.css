@@ -1235,7 +1235,7 @@ body:has([data-no-footer]) > footer {
 .personal-intro-text :is(h1, .rich-text) {
   color: var(--color-text-strong);
   font-family: var(--font-heading);
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
@@ -1257,7 +1257,7 @@ body:has([data-no-footer]) > footer {
 
 @media (min-width: 810px) {
   .personal-intro-text :is(h1, .rich-text) {
-    font-size: 36px;
+    font-size: 28px;
   }
 }
 

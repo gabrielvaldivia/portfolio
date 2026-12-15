@@ -1,6 +1,11 @@
 {
-  "throughCommit": "58ffea61b5e1ef229fa6f5cf9596f3b8139d20b0",
+  "throughCommit": "735d1cfb7191f9d8cb8d22d160762745633c9bdc",
   "commits": [
+    {
+      "hash": "735d1cfb7191f9d8cb8d22d160762745633c9bdc",
+      "date": "2026-12-15",
+      "subject": "Give valdivia.works its logo, Info section and simpler navigation"
+    },
     {
       "hash": "58ffea61b5e1ef229fa6f5cf9596f3b8139d20b0",
       "date": "2026-12-15",
