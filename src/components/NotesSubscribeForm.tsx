@@ -5,7 +5,7 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
 export function NotesSubscribeForm({ layout = 'wide', onDismiss }: {
-  layout?: 'wide' | 'sidebar' | 'modal'
+  layout?: 'wide' | 'modal'
   onDismiss?: () => void
 }) {
   const id = useId()
@@ -52,7 +52,6 @@ export function NotesSubscribeForm({ layout = 'wide', onDismiss }: {
         onDismiss && 'group/subscribe relative',
         layout !== 'modal' && 'rounded-2xl border border-border bg-elevated p-6',
         layout === 'wide' && 'note-measure mx-auto mt-16 tablet:p-8 dark:border-transparent',
-        layout === 'sidebar' && 'desktop:p-8 dark:bg-transparent',
       )}
     >
       {onDismiss ? (

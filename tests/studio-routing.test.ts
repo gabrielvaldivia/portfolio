@@ -37,7 +37,7 @@ test('valdivia.works shares APIs, framework files and static assets', async () =
 })
 
 test('valdivia.works sends gabrielvaldivia.com-only sections there', async () => {
-  for (const path of ['/notes', '/notes/hello', '/photos/a-photo', '/people', '/timeline', '/chat', '/activity', '/credits', '/admin', '/admin/collections/pages']) {
+  for (const path of ['/notes', '/notes/hello', '/photos/a-photo', '/people', '/talks', '/interviews', '/timeline', '/chat', '/activity', '/credits', '/admin', '/admin/collections/pages']) {
     const response = await responseFor(`https://valdivia.works${path}`)
     assert.equal(response.status, 307, path)
     assert.equal(response.headers.get('location'), `https://www.gabrielvaldivia.com${path}`, path)

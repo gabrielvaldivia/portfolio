@@ -7,6 +7,8 @@ import { getPayload } from './payload'
 import type { PageLike } from './pageMetadata'
 import { getPagePath, sortPagesByOrder, type OrderedPage } from './pageOrdering'
 import { orderSiteNavigationItems } from './siteNavigation'
+import { smartQuotes } from './smartPunctuation'
+import { aboutList, menuListItems, type MenuList } from './yearList'
 
 type GetProjectsOptions = {
   includeHidden?: boolean
@@ -363,6 +365,30 @@ export const getNavigationPages = unstable_cache(async function getNavigationPag
 
   return pages.length > 0 ? orderSiteNavigationItems(pages) : pages
 }, ['navigation-pages'], { revalidate: 3600, tags: ['navigation-pages'] })
+
+/** The lists gabrielvaldivia.com's menu opens in place, in the order their own pages show them. */
+export const getMenuLists = unstable_cache(async function getMenuLists(): Promise<MenuList[]> {
+  const payload = await getPayload()
+  const [notes, projects, about] = await Promise.all([
+    getPublishedNoteList(),
+    payload.find({ collection: 'side-projects', sort: 'order', limit: 100, depth: 0, select: { title: true, slug: true, year: true } }),
+    payload.find({ collection: 'pages', where: { slug: { equals: 'about' } }, depth: 0, limit: 1, select: { aboutSections: true } }),
+  ])
+  const aboutSections = ((about.docs[0] as any)?.aboutSections || []) as Parameters<typeof aboutList>[0]
+  const playground = (projects.docs as any[]).map((project) => ({
+    id: String(project.id),
+    title: project.title as string,
+    href: project.slug ? `/playground/${project.slug}` : null,
+    year: project.year ? String(project.year) : null,
+  }))
+
+  return [
+    { title: 'Notes', url: '/notes', items: notes.docs.map((note) => ({ title: smartQuotes(note.title), url: `/notes/${note.slug}` })) },
+    { title: 'Playground', url: '/playground', items: menuListItems(playground) },
+    { title: 'Interviews', url: '/interviews', items: menuListItems(aboutList(aboutSections, 'interviews').items) },
+    { title: 'Talks', url: '/talks', items: menuListItems(aboutList(aboutSections, 'talks').items) },
+  ]
+}, ['menu-lists'], { revalidate: 3600, tags: ['navigation-pages'] })
 
 export const getSiteSettings = unstable_cache(async function getSiteSettings() {
   const payload = await getPayload()

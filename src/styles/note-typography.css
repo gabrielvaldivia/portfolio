@@ -511,8 +511,6 @@ body:has(.note-page[data-note-slug]) .site-menu-toggle[aria-expanded='false'] {
     overflow: hidden;
 
     body > header, body > footer, .note-after { display: none; }
-    /* Saved settings apply before the menu collapses itself, so the links never flash. */
-    .site-nav-links { visibility: hidden; }
     /* Skip the entrance, but keep the animation: removing it would replay it on the way back to scrolling. */
     .page-transition { animation-duration: 0s; }
 

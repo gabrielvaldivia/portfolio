@@ -34,6 +34,9 @@ surfaces, borders, and focus rings; use a text role for text and icons.
 Activity notification icons use `text-like` (red), `text-highlight` (amber, adjusted
 for light/dark contrast), and `text-chat` (the existing blue accent).
 
+`text-studio` is blood orange, for links to Valdivia Works in gabrielvaldivia.com's intro
+and bio. It shifts to `text-studio-hover` on hover and has no underline.
+
 The CMS admin, email templates, developer toolbar, and decorative effect palettes
 are outside this frontend text migration. Editor typography still has its own
 theme colors. The design-system page shows all four frontend text roles.

@@ -1,5 +1,7 @@
-import PlaygroundPage, { generateMetadata as playgroundMetadata } from '@/app/(frontend)/playground/page'
+import { generateMetadata as playgroundMetadata } from '@/app/(frontend)/playground/page'
+import { PlaygroundPage } from '@/components/site-pages/PlaygroundPage'
 import { studioMetadata } from '@/lib/pageMetadataDefaults'
+import { STUDIO_SITE } from '@/lib/sites'
 
 export const revalidate = 3600
 
@@ -8,4 +10,6 @@ export function generateMetadata() {
 }
 
 /** The same Playground as gabrielvaldivia.com, linked from About. */
-export default PlaygroundPage
+export default function Page() {
+  return <PlaygroundPage site={STUDIO_SITE} />
+}

@@ -1,11 +1,12 @@
 
 import { HomeAboutSection } from '@/components/HomeAboutSection'
+import { PersonalIntro } from '@/components/PersonalIntro'
 import { ProjectCard } from '@/components/ProjectCard'
 import { Testimonial } from '@/components/Testimonial'
 import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
-import { normalizeSocialLink } from '@/lib/socialLinks'
+import { contactLinks, normalizeSocialLink } from '@/lib/socialLinks'
 import { slimResponsiveImage } from '@/lib/responsiveImage'
 import { ContactForm } from '@/components/ContactForm'
 import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
@@ -19,7 +20,7 @@ import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
-import { getHomePage, getPageBySlug, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
+import { getFooterSocialLinks, getHomePage, getPageBySlug, getRepeatedQuestions } from '@/lib/queries'
 import { getStudioHomePage } from '@/lib/studioContent'
 import type { Site } from '@/lib/sites'
 import { getPayload, isPayloadUnavailable } from '@/lib/payload'
@@ -27,8 +28,7 @@ import { getFAQItemsFromSections } from '@/lib/buildContext'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { cn } from '@/lib/cn'
 import { lexicalToPlainText } from '@/lib/agentMarkdown'
-import { latestNoteItems, latestPlaygroundItems, latestTalkItems, type HomeListItem } from '@/lib/homeLists'
-import { HoverChevron } from '@/components/Icons'
+import { getAboutPagePortraits } from '@/lib/aboutBio'
 import Link from 'next/link'
 
 const PUBLIC_CMS_API = 'https://www.gabrielvaldivia.com/api'
@@ -249,65 +249,6 @@ function SeeAllLink({ href, children }: { href: string; children: React.ReactNod
   )
 }
 
-/** gabrielvaldivia.com opens with a short blurb and a link to About, in place of the hero. */
-function HomeIntro({ text, siteName }: { text: unknown; siteName: string }) {
-  return (
-    <section id="intro" aria-labelledby="home-intro-heading" className="scroll-mt-0 tablet:pt-20 desktop:pt-24">
-      <HomeContainer>
-        <h1 id="home-intro-heading" className="sr-only">{siteName}</h1>
-        <div className="home-grid">
-          <div className="home-intro tablet:col-span-6 desktop:col-span-5">
-            <RichText data={text} />
-            <div className="mt-4 tablet:mt-6">
-              <SeeAllLink href="/about">Read more</SeeAllLink>
-            </div>
-          </div>
-        </div>
-      </HomeContainer>
-    </section>
-  )
-}
-
-function HomeLatestList({ id, title, href, items }: { id: string; title: string; href: string; items: HomeListItem[] }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-8">
-      <HomeContainer>
-        <div className="home-grid tablet:items-baseline">
-          <h2 id={`${id}-heading`} className="home-grid-sidebar text-balance">{title}</h2>
-          <div className="home-grid-main">
-            <ul className="-mt-3 list-none p-0">
-              {items.map((item) => {
-                const body = (
-                  <>
-                    <h3 className="heading-4 text-pretty">
-                      {item.title}
-                      {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
-                    </h3>
-                    {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
-                  </>
-                )
-    
-                return (
-                  <li key={item.id}>
-                    {item.href ? (
-                      <Link href={item.href} className="group block py-3 transition-opacity tablet:hover:opacity-60">{body}</Link>
-                    ) : (
-                      <div className="py-3">{body}</div>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-            <div className="mt-4">
-              <SeeAllLink href={href}>View all</SeeAllLink>
-            </div>
-          </div>
-        </div>
-      </HomeContainer>
-    </section>
-  )
-}
-
 function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | null }) {
   const lines = (heading?.trim() || HOME_HERO_TAGLINE).split(/\r?\n/)
 
@@ -347,28 +288,16 @@ export async function HomePage({ site }: { site: Site }) {
       ])
   const page = pageResult.docs[0] || null
   const sections = (page?.sections || []) as any[]
-  // gabrielvaldivia.com lists its newest Notes and Playground projects.
-  const [latestNotes, latestPlayground, latestTalks] = await Promise.all([
-    sections.some((section: any) => section.blockType === 'latestNotes')
-      ? getPublishedNoteList().then(({ docs }) => latestNoteItems(docs)).catch((error) => {
-          console.error('Latest notes unavailable.', error)
-          return []
-        })
-      : [],
-    sections.some((section: any) => section.blockType === 'latestPlayground')
-      ? getSideProjects().then(({ docs }) => latestPlaygroundItems(docs as any[])).catch((error) => {
-          console.error('Latest playground unavailable.', error)
-          return []
-        })
-      : [],
-    sections.some((section: any) => section.blockType === 'latestTalks')
-      ? getPageBySlug('about').then((about) => latestTalkItems(((about as any)?.aboutSections || []) as any[])).catch((error) => {
-          console.error('Latest talks unavailable.', error)
-          return []
-        })
-      : [],
-  ])
   const introBlock = sections.find((section: any) => section.blockType === 'intro')
+  const aboutBio = introBlock
+    ? await getPageBySlug('about')
+        .then((about) => ((about as any)?.aboutSections || []).find((section: any) => section.blockType === 'aboutBioSection'))
+        .catch((error) => {
+          console.error('About bio unavailable.', error)
+          return undefined
+        })
+    : undefined
+  const introLinks = introBlock ? contactLinks(await getFooterSocialLinks().catch(() => [])) : []
   const introText = lexicalToPlainText(introBlock?.text)
   const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
   // Describe the page with the headline visitors actually see.
@@ -420,19 +349,19 @@ export async function HomePage({ site }: { site: Site }) {
   function renderSection(block: any, i: number, options?: { heroStrip?: boolean }) {
     switch (block.blockType) {
       case 'intro':
-        return <HomeIntro key={block.id || i} text={block.text} siteName={site.name} />
-
-      case 'latestNotes':
-        if (!latestNotes.length) return null
-        return <HomeLatestList key={block.id || i} id="notes" title={block.title || 'Notes'} href="/notes" items={latestNotes} />
-
-      case 'latestPlayground':
-        if (!latestPlayground.length) return null
-        return <HomeLatestList key={block.id || i} id="playground" title={block.title || 'Playground'} href="/playground" items={latestPlayground} />
-
-      case 'latestTalks':
-        if (!latestTalks.length) return null
-        return <HomeLatestList key={block.id || i} id="talks" title={block.title || 'Talks & interviews'} href="/about#talks" items={latestTalks} />
+        // gabrielvaldivia.com's whole Home, centered in the window when it fits.
+        return (
+          <PersonalIntro
+            key={block.id || i}
+            siteName={site.name}
+            text={block.text}
+            bio={aboutBio?.bio}
+            links={introLinks}
+            portraits={getAboutPagePortraits(aboutBio)}
+            home
+            className="flex min-h-svh flex-col justify-center py-20"
+          />
+        )
 
       case 'hero': {
         const heroProjects = resolveHeroProjects(block.slides || [], projectsResult.docs as any[])
@@ -778,7 +707,7 @@ export async function HomePage({ site }: { site: Site }) {
         })()}
 
       </div>
-      <div className="h-20 tablet:h-28 desktop:h-40" />
+      {studio && <div className="h-20 tablet:h-28 desktop:h-40" />}
     </>
   )
 }

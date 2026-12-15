@@ -154,6 +154,8 @@ html[data-credits-playing='true']::-webkit-scrollbar {
   --color-text-like-hover: #dc2626;
   --color-text-highlight: var(--text-highlight-color);
   --color-text-chat: rgb(var(--color-accent-rgb));
+  --color-text-studio: var(--text-studio-color);
+  --color-text-studio-hover: var(--text-studio-hover-color);
   /* Non-text surfaces, borders, and focus rings retain their existing token. */
   --color-content: rgb(var(--color-content-rgb));
   --color-background: rgb(var(--color-background-rgb));
@@ -173,6 +175,8 @@ html[data-credits-playing='true']::-webkit-scrollbar {
   --text-body-alpha: 0.9;
   --text-error-color: #dc2626;
   --text-highlight-color: #b45309;
+  --text-studio-color: #d6320a;
+  --text-studio-hover-color: #a82606;
   --color-background-rgb: 255 255 255;
   --color-background-alt-rgb: 0 0 0 / 0.03;
   --color-background-alt-hover-rgb: 0 0 0 / 0.06;
@@ -195,6 +199,8 @@ html[data-credits-playing='true']::-webkit-scrollbar {
     --text-body-alpha: 0.8;
     --text-error-color: #f87171;
     --text-highlight-color: #fbbf24;
+    --text-studio-color: #ff4a1f;
+    --text-studio-hover-color: #ff7a57;
     --color-background-rgb: 0 0 0;
     --color-background-alt-rgb: 255 255 255 / 0.1;
     --color-background-alt-hover-rgb: 255 255 255 / 0.15;
@@ -1210,29 +1216,87 @@ html:has([data-about-intro]) {
   justify-content: space-between;
 }
 
-/* gabrielvaldivia.com's short intro uses the Heading size. */
-.home-intro .rich-text {
-  color: var(--color-text-strong);
-  font-family: var(--font-heading);
-  font-size: 34px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+/* gabrielvaldivia.com's Home is only its intro and the menu button, without the site name or footer. */
+body:has([data-personal-home]) > :is(.site-header, footer) {
+  display: none;
 }
 
-.home-intro .rich-text p + p {
-  margin-top: 0.5em;
+/* Notes, Playground and the pages under them; their layouts add the marker. */
+body:has([data-no-footer]) > footer {
+  display: none;
+}
+
+/* Talks and Interviews can be shorter than the window; the footer still sits at its bottom edge. */
+body:has(.page-title) {
+  min-height: 100dvh;
+}
+
+body:has(.page-title) > footer {
+  position: sticky;
+  top: 100dvh;
+}
+
+/* Titles of gabrielvaldivia.com's Notes, Playground, Talks and Interviews, the size of a note's own title (--note-title-size). */
+.page-title {
+  font-size: 2.125rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 @media (min-width: 810px) {
-  .home-intro .rich-text {
-    font-size: 48px;
-  }
+  .page-title { font-size: 3.75rem; }
 }
 
 @media (min-width: 1280px) {
-  .home-intro .rich-text {
-    font-size: 64px;
-    line-height: 1.1;
+  .page-title { font-size: 4rem; }
+}
+
+/* Entries on those pages, set like a note's body text (--note-body-size and --note-body-leading). */
+.note-body-list {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.note-body-list :is(h2, h3, p) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+@media (min-width: 810px) {
+  .note-body-list {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+}
+
+/* The large text gabrielvaldivia.com's Home and About open with, sized to read in the same column as a note. */
+.personal-intro-text :is(h1, .rich-text) {
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.personal-intro-text .rich-text p + p {
+  margin-top: 0.5em;
+}
+
+/* Valdivia Works is blood orange wherever gabrielvaldivia.com's intro and bio link to it. */
+#intro .rich-text a[href^="https://valdivia.works"] {
+  color: var(--color-text-studio);
+  text-decoration: none;
+  transition: color 200ms ease-out;
+}
+
+#intro .rich-text a[href^="https://valdivia.works"]:is(:hover, :focus-visible) {
+  color: var(--color-text-studio-hover);
+}
+
+@media (min-width: 810px) {
+  .personal-intro-text :is(h1, .rich-text) {
+    font-size: 36px;
   }
 }
 

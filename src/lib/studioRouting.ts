@@ -16,6 +16,8 @@ export const PERSONAL_ONLY_PATHS = [
   '/photos',
   '/photo',
   '/people',
+  '/talks',
+  '/interviews',
   '/timeline',
   '/chat',
   '/activity',

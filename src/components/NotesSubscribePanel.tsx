@@ -3,19 +3,8 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
-import { useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useId, useRef, useState } from 'react'
 import { NotesSubscribeForm } from '@/components/NotesSubscribeForm'
-
-const compactQuery = '(max-width: 1023px)'
-
-function subscribeToCompactLayout(onChange: () => void) {
-  const query = window.matchMedia(compactQuery)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
-const getCompactSnapshot = () => window.matchMedia(compactQuery).matches
-const getServerCompactSnapshot = () => false
 
 function RssLink() {
   return (
@@ -31,7 +20,8 @@ function RssLink() {
   )
 }
 
-function MobileNotesSubscribe() {
+/** A floating Subscribe button that opens into the email form. */
+export function NotesSubscribePanel() {
   const [open, setOpen] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const layoutId = useId()
@@ -45,7 +35,7 @@ function MobileNotesSubscribe() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <LayoutGroup id={layoutId}>
         <Dialog.Portal forceMount>
-          <motion.div layoutRoot className="pointer-events-none fixed inset-x-0 bottom-(--note-pill-bottom) z-40 flex justify-center px-5 lg:hidden">
+          <motion.div layoutRoot className="pointer-events-none fixed inset-x-0 bottom-(--note-pill-bottom) z-40 flex justify-center px-5">
             <Dialog.Trigger asChild>
               <motion.button
                 layoutId={reduceMotion ? undefined : 'subscribe-surface'}
@@ -119,18 +109,5 @@ function MobileNotesSubscribe() {
         </Dialog.Portal>
       </LayoutGroup>
     </Dialog.Root>
-  )
-}
-
-export function NotesSubscribePanel() {
-  const compact = useSyncExternalStore(subscribeToCompactLayout, getCompactSnapshot, getServerCompactSnapshot)
-
-  if (compact) return <MobileNotesSubscribe />
-
-  return (
-    <aside className="top-24 hidden min-w-0 self-start lg:order-2 lg:sticky lg:block desktopXL:top-9">
-      <NotesSubscribeForm layout="sidebar" />
-      <RssLink />
-    </aside>
   )
 }

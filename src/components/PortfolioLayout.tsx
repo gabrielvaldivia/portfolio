@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer'
 import { AgentationToolbar } from '@/components/AgentationToolbar'
 import { OverlayManager } from '@/components/OverlayManager'
 import { PageTransition } from '@/components/PageTransition'
-import { getFooterSocialLinks, getNavigationPages, getSiteSettings } from '@/lib/queries'
+import { getFooterSocialLinks, getMenuLists, getNavigationPages, getSiteSettings } from '@/lib/queries'
 import { normalizeSocialLink } from '@/lib/socialLinks'
 import { fontVariables } from '@/lib/fonts'
 import { noteReaderScript } from '@/lib/noteReader'
@@ -14,10 +14,11 @@ import { PERSONAL_SITE, type Site } from '@/lib/sites'
 
 export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { children: React.ReactNode; site?: Site }) {
   const studio = site.key === 'studio'
-  const [settings, footerLinks, navigationPages] = await Promise.all([
+  const [settings, footerLinks, navigationPages, menuLists] = await Promise.all([
     getSiteSettings(),
     getFooterSocialLinks(),
     getNavigationPages(),
+    studio ? undefined : getMenuLists(),
   ])
 
   const s = settings as any
@@ -35,7 +36,7 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
   const content = (
     <>
       <OverlayManager overlays={(s?.overlays as any[]) || []} />
-      <NavMenu pages={navigationPages} site={site.key} />
+      <NavMenu pages={navigationPages} lists={menuLists} site={site.key} />
       <Suspense fallback={<SiteHeaderFallback name={site.name} />}><SiteHeader name={site.name} /></Suspense>
       <PageTransition>{children}</PageTransition>
       <Footer email={footerEmail} showLinks={!studio} socialLinks={footerSocialLinks} />

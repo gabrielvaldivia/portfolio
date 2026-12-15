@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { orderPersonalNavigationItems, orderStudioNavigationItems, studioFallbackNavigationItems } from '../src/lib/siteNavigation'
+import { orderPersonalNavigationItems, orderSiteNavigationItems, orderStudioNavigationItems, studioFallbackNavigationItems } from '../src/lib/siteNavigation'
 import { forStudio } from '../src/lib/studioMetadata'
 import { buildPageMetadata } from '../src/lib/pageMetadata'
 
@@ -28,15 +28,21 @@ test('the studio menu keeps CMS order and titles for its sections, then Working 
   }
 })
 
-test('the gabrielvaldivia.com menu leaves out Clients, which lives on valdivia.works, and About, linked from Home', () => {
-  const items = orderPersonalNavigationItems([
+test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and leaves out About, Photos, People and Clients', () => {
+  const menu = ['/', 'https://valdivia.works', '/notes', '/playground', '/interviews', '/talks']
+  const pages = [
     { label: 'Home', url: '/' },
     { label: 'About', url: '/about' },
     { label: 'Work', url: '/work' },
+    { label: 'Playground', url: '/playground' },
     { label: 'Clients', url: '/clients' },
     { label: 'People', url: '/people' },
-  ])
-  assert.deepEqual(items.map((item) => item.url), ['/', '/work', '/notes', '/photos', '/people'])
+  ]
+  assert.deepEqual(orderPersonalNavigationItems(pages).map((item) => item.url), menu)
+  // The layout passes pages already in the shared order, with Notes and Photos added.
+  assert.deepEqual(orderPersonalNavigationItems(orderSiteNavigationItems(pages)).map((item) => item.url), menu)
+  // A page published later still joins the menu.
+  assert.deepEqual(orderPersonalNavigationItems([...pages, { label: 'Press', url: '/press' }]).map((item) => item.url), [...menu, '/press'])
 })
 
 test('shared page metadata carries the studio name on valdivia.works', () => {

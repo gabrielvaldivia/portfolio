@@ -1,35 +1,23 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ChevronLeft } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useVisiblePathname } from '@/lib/useVisiblePathname'
-import { useNoteMenuItems } from '@/components/NoteMenuNotes'
-import { useNoteReader } from '@/components/useNoteReader'
 import { cn } from '@/lib/cn'
 import { orderPersonalNavigationItems, orderStudioNavigationItems } from '@/lib/siteNavigation'
-import type { SiteKey } from '@/lib/sites'
+import { PERSONAL_SITE, type SiteKey } from '@/lib/sites'
+import type { MenuList } from '@/lib/yearList'
 
 type NavMenuPage = {
   label: string
   url: string
 }
 
-const fallbackPages: NavMenuPage[] = [
-  { label: 'Home', url: '/' },
-  { label: 'Work', url: '/work' },
-  { label: 'Notes', url: '/notes' },
-  { label: 'Photos', url: '/photos' },
-  { label: 'People', url: '/people' },
-]
+const fallbackPages: NavMenuPage[] = [{ label: 'Home', url: '/' }]
 
+/** valdivia.works spells out its pages at the top on desktop. gabrielvaldivia.com shows only the menu button. */
 const expandedDesktopPagePool = [
-  { label: 'Home', url: '/' },
-  { label: 'Work', url: '/work' },
-  { label: 'Notes', url: '/notes' },
-] as const
-
-const studioExpandedDesktopPagePool = [
   { label: 'Home', url: '/' },
   { label: 'About', url: '/about' },
   { label: 'Work', url: '/work' },
@@ -56,7 +44,7 @@ function isNavPageActive(pathname: string, url: string) {
     || (url !== '/' && pathname.startsWith(`${url}/`))
 }
 
-export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; site?: SiteKey }) {
+export function NavMenu({ pages, lists = [], site = 'personal' }: { pages?: NavMenuPage[]; lists?: MenuList[]; site?: SiteKey }) {
   const [open, setOpen] = useState(false)
   const [expandedNavHidden, setExpandedNavHidden] = useState(false)
   const pathname = useVisiblePathname()
@@ -69,11 +57,11 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
   const navPages = site === 'studio'
     ? orderStudioNavigationItems(pages || [])
     : orderPersonalNavigationItems(pages?.length ? pages : fallbackPages)
-  const desktopPagePool = site === 'studio' ? studioExpandedDesktopPagePool : expandedDesktopPagePool
+  const menuButtonOnly = site === 'personal'
   const currentShortcutUrl = shortcutPathname === '/'
     ? '/'
-    : desktopPagePool.find((page) => isNavPageActive(shortcutPathname, page.url))?.url
-  const desktopPages = desktopPagePool
+    : expandedDesktopPagePool.find((page) => isNavPageActive(shortcutPathname, page.url))?.url
+  const desktopPages = expandedDesktopPagePool
     .filter((page) => page.url !== currentShortcutUrl)
     .slice(0, 3)
     // Offsets count from the menu button, so a shorter row takes the last ones.
@@ -81,9 +69,7 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
       ...page,
       collapseOffset: expandedDesktopCollapseOffsets[index + expandedDesktopCollapseOffsets.length - shown.length],
     }))
-  const readingBook = useNoteReader().layout === 'book' && /^\/notes\/[^/]+\/?$/.test(pathname)
-  const expandedControlsHidden = expandedNavHidden || readingBook || open
-  const collapsedMenuButtonVisible = expandedControlsHidden
+  const expandedControlsHidden = expandedNavHidden || open
 
   const handleMenuNavigate = (event: { preventDefault: () => void }, url: string) => {
     if (url !== '/' || pathname !== '/') return
@@ -93,6 +79,7 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
   }
 
   useEffect(() => {
+    if (menuButtonOnly) return
     let animationFrame: number | null = null
 
     const updateExpandedNav = () => {
@@ -117,7 +104,7 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
       window.removeEventListener('scroll', handleScroll)
       if (animationFrame !== null) cancelAnimationFrame(animationFrame)
     }
-  }, [])
+  }, [menuButtonOnly])
 
   return (
     <>
@@ -127,65 +114,72 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
         style={isChat ? { transform: 'translateY(var(--chat-viewport-top, 0px))' } : undefined}
       >
         <div className={cn('relative flex items-center justify-end', isChat && 'chat-nav-content')}>
-          <div
-            aria-hidden={expandedControlsHidden}
-            inert={expandedControlsHidden ? true : undefined}
-            className={cn(
-              'site-nav-links absolute right-16 top-0 flex h-10 items-center gap-6 whitespace-nowrap',
-              expandedControlsHidden && 'pointer-events-none',
-            )}
-          >
-            {desktopPages.map((page) => (
+          {!menuButtonOnly && (
+            <>
               <div
-                key={page.collapseOffset}
+                aria-hidden={expandedControlsHidden}
+                inert={expandedControlsHidden ? true : undefined}
+                className={cn(
+                  'absolute right-16 top-0 flex h-10 items-center gap-6 whitespace-nowrap',
+                  expandedControlsHidden && 'pointer-events-none',
+                )}
+              >
+                {desktopPages.map((page) => (
+                  <div
+                    key={page.collapseOffset}
+                    style={{
+                      opacity: expandedControlsHidden ? 0 : 1,
+                      transform: expandedControlsHidden
+                        ? `translateX(${page.collapseOffset}px) scale(0.82)`
+                        : 'translateX(0) scale(1)',
+                    }}
+                    className="origin-right transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0"
+                  >
+                    <Link
+                      href={page.url}
+                      prefetch
+                      aria-current={isNavPageActive(pathname, page.url) ? 'page' : undefined}
+                      className="rounded-sm text-body text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
+                    >
+                      {page.label}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={false}
+                aria-hidden={expandedControlsHidden}
+                tabIndex={expandedControlsHidden ? -1 : 0}
                 style={{
                   opacity: expandedControlsHidden ? 0 : 1,
-                  transform: expandedControlsHidden
-                    ? `translateX(${page.collapseOffset}px) scale(0.82)`
-                    : 'translateX(0) scale(1)',
+                  transform: `scale(${expandedControlsHidden ? 0.82 : 1})`,
                 }}
-                className="origin-right transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0"
+                className={cn(
+                  'group absolute right-0 top-0 flex h-10 origin-right items-center rounded-sm text-body text-text-strong transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
+                  expandedControlsHidden && 'pointer-events-none',
+                )}
               >
-                <Link
-                  href={page.url}
-                  prefetch
-                  aria-current={isNavPageActive(pathname, page.url) ? 'page' : undefined}
-                  className="rounded-sm text-body text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
-                >
-                  {page.label}
-                </Link>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={false}
-            aria-hidden={expandedControlsHidden}
-            tabIndex={expandedControlsHidden ? -1 : 0}
-            style={{
-              opacity: expandedControlsHidden ? 0 : 1,
-              transform: `scale(${expandedControlsHidden ? 0.82 : 1})`,
-            }}
-            className={cn(
-              'site-nav-links group absolute right-0 top-0 flex h-10 origin-right items-center rounded-sm text-body text-text-strong transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
-              expandedControlsHidden && 'pointer-events-none',
-            )}
-          >
-            <span className="text-text-muted transition-colors duration-150 group-hover:text-text-strong group-focus-visible:text-text-strong">
-              More
-            </span>
-          </button>
+                <span className="text-text-muted transition-colors duration-150 group-hover:text-text-strong group-focus-visible:text-text-strong">
+                  More
+                </span>
+              </button>
+            </>
+          )}
 
           <MorphMenu
             open={open}
             setOpen={setOpen}
+            title={menuButtonOnly ? PERSONAL_SITE.name : undefined}
             pages={navPages}
+            lists={lists}
+            hydrated={hydrated}
             pathname={pathname}
             onNavigate={handleMenuNavigate}
-            visible={collapsedMenuButtonVisible}
+            visible={menuButtonOnly || expandedControlsHidden}
           />
         </div>
       </nav>
@@ -199,7 +193,10 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
           <MorphMenu
             open={open}
             setOpen={setOpen}
+            title={menuButtonOnly ? PERSONAL_SITE.name : undefined}
             pages={navPages}
+            lists={lists}
+            hydrated={hydrated}
             pathname={pathname}
             onNavigate={handleMenuNavigate}
           />
@@ -217,54 +214,88 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
   )
 }
 
-const MAX_MENU_NOTES = 9
+// A step below the page's body text, which the tighter menu would otherwise look larger than
+const menuText = 'text-[16px] leading-[1.4] tablet:text-[18px]'
+// Chevrons are drawn as tall as the open X (two 16px lines crossed at 45°), with its 1.5px
+// stroke. The arrow fills a square, so it is drawn about a quarter smaller to look the same size.
+const menuChevron = { className: 'size-[22px] shrink-0', strokeWidth: 1.5, absoluteStrokeWidth: true, 'aria-hidden': true } as const
+const menuArrow = { ...menuChevron, className: 'size-[19px] shrink-0' } as const
+// Centers a row's icon under the X without the row growing to fit it. The icon is opaque and this
+// fades to the label's tone, so the arrow's strokes don't darken where they cross.
+const menuIconSlot = 'ml-auto flex size-4 shrink-0 translate-y-px items-center justify-center text-text-strong transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover/row:opacity-100 motion-reduce:duration-0'
+
+// Rows transition color, opacity and translate. Only the last two wait their turn, so hovering answers at once.
+const rowDelay = (ms: number) => ({ transitionDelay: `0ms, ${ms}ms, ${ms}ms` })
+
+const MAX_LIST_ITEMS = 9
+const PAGES_VIEW = 'pages'
+
+/** The newest entries, keeping the page being read in the list if it's older. */
+function getMenuItems(items: MenuList['items'], pathname: string | null) {
+  const activeIndex = items.findIndex((item) => item.url === pathname)
+  return activeIndex >= MAX_LIST_ITEMS
+    ? [...items.slice(0, MAX_LIST_ITEMS - 1), items[activeIndex]]
+    : items.slice(0, MAX_LIST_ITEMS)
+}
 
 function MorphMenu({
   open,
   setOpen,
+  title,
   pages,
+  lists,
+  hydrated,
   pathname,
   onNavigate,
   visible = true,
 }: {
   open: boolean
   setOpen: (open: boolean) => void
+  /** gabrielvaldivia.com's name, above its pages. valdivia.works keeps its smaller menu without one. */
+  title?: string
   pages: NavMenuPage[]
+  lists: MenuList[]
+  hydrated: boolean
   pathname: string
   onNavigate: (event: { preventDefault: () => void }, url: string) => void
   visible?: boolean
 }) {
-  // On a note, the menu opens on the list of notes; back shows the site's pages,
-  // which slide in from the left one after another
-  const notes = useNoteMenuItems()
-  const onNote = Boolean(notes?.length) && /^\/notes\/[^/]+\/?$/.test(pathname)
-  const [view, setView] = useState<'notes' | 'pages'>('pages')
+  // A page with a list slides over to it, and back returns to the pages. Views
+  // are named by their list's url. On a note or project, the menu opens on the
+  // list it belongs to.
+  const homeView = lists.find((list) => list.items.length > 0 && pathname.startsWith(`${list.url}/`))?.url ?? PAGES_VIEW
+  const [view, setView] = useState(PAGES_VIEW)
+  // After moving between views, rows arrive one after another
   const [cascaded, setCascaded] = useState(false)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
-  const pagesRef = useRef<HTMLDivElement>(null)
-  const notesRef = useRef<HTMLDivElement>(null)
-  const notesListRef = useRef<HTMLDivElement>(null)
-  // The nine newest notes, keeping the one being read in the list if it's older
-  const activeNoteIndex = notes?.findIndex((note) => pathname === `/notes/${note.slug}`) ?? -1
-  const menuNotes = !notes
-    ? []
-    : activeNoteIndex >= MAX_MENU_NOTES
-      ? [...notes.slice(0, MAX_MENU_NOTES - 1), notes[activeNoteIndex]]
-      : notes.slice(0, MAX_MENU_NOTES)
+  const viewsRef = useRef<HTMLDivElement>(null)
+  const getViewElement = (name: string) => viewsRef.current?.querySelector<HTMLElement>(`[data-menu-view="${name}"]`)
+
+  const showView = (next: string) => {
+    const previous = view
+    setCascaded(true)
+    setView(next)
+    // The control just used goes inert, so focus moves to its counterpart
+    requestAnimationFrame(() => {
+      getViewElement(next)
+        ?.querySelector<HTMLElement>(next === PAGES_VIEW ? `[data-opens="${previous}"]` : 'button')
+        ?.focus({ preventScroll: true })
+    })
+  }
 
   // Closed, the menu goes back to where it opens: at once if it hasn't been
   // open, otherwise once it has finished closing
   const wasOpen = useRef(false)
   useEffect(() => {
     if (open) { wasOpen.current = true; return }
-    const reset = () => { setView(onNote ? 'notes' : 'pages'); setCascaded(false) }
+    const reset = () => { setView(homeView); setCascaded(false) }
     if (!wasOpen.current) return reset()
     const id = window.setTimeout(() => { wasOpen.current = false; reset() }, 300)
     return () => window.clearTimeout(id)
-  }, [open, onNote])
+  }, [open, homeView])
 
   useLayoutEffect(() => {
-    const el = view === 'notes' && onNote ? notesRef.current : pagesRef.current
+    const el = getViewElement(view)
     if (!el) return
     const measure = () => setSize((current) => (
       current?.width === el.offsetWidth && current.height === el.offsetHeight ? current : { width: el.offsetWidth, height: el.offsetHeight }
@@ -273,12 +304,12 @@ function MorphMenu({
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [view, onNote, notes])
+  }, [view, lists])
 
-  // Opening on a long list, the current note is in view
+  // Opening on a long list, the current page is in view
   useEffect(() => {
-    if (!open || view !== 'notes') return
-    const list = notesListRef.current
+    if (!open || view === PAGES_VIEW) return
+    const list = getViewElement(view)?.querySelector<HTMLElement>('[data-menu-items]')
     const active = list?.querySelector<HTMLElement>('[data-active]')
     if (list && active) list.scrollTop = active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2
   }, [open, view])
@@ -339,126 +370,165 @@ function MorphMenu({
       >
         {/* Both views stay mounted; the panel eases between their sizes */}
         <div
+          ref={viewsRef}
           className="relative overflow-hidden transition-[width,height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0"
           style={size ? { width: size.width, height: size.height } : undefined}
         >
           <div
-            ref={pagesRef}
-            aria-hidden={view !== 'pages'}
-            inert={view === 'pages' ? undefined : true}
-            className={cn('flex min-w-[200px] flex-col pt-[4px] pb-2 pl-4 pr-12', (size || view !== 'pages') && 'absolute top-0 left-0')}
+            data-menu-view={PAGES_VIEW}
+            aria-hidden={view !== PAGES_VIEW}
+            inert={view === PAGES_VIEW ? undefined : true}
+            className={cn('flex flex-col pb-2 pl-4', title ? 'min-w-[264px] pr-[16.5px]' : 'min-w-[200px] pt-[4px] pr-12', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
           >
+            {title && (
+              // Starts where the dots do, level with the X
+              <div className="mb-3 flex h-10 items-center">
+                <span
+                  className={cn(
+                    'translate-y-[3px] whitespace-nowrap text-text-strong transition-opacity duration-200',
+                    menuText,
+                    open && view === PAGES_VIEW ? 'opacity-100 delay-75' : 'opacity-0',
+                  )}
+                >
+                  {title}
+                </span>
+              </div>
+            )}
             {pages.map((page, index) => {
               const isActive = isNavPageActive(pathname, page.url)
-              const shown = open && view === 'pages'
-              return (
+              const shown = open && view === PAGES_VIEW
+              const opensList = lists.some((list) => list.url === page.url && list.items.length > 0)
+              const rowProps = {
+                tabIndex: shown ? undefined : -1,
+                // Back from a list, the pages arrive from the left, one after another; leaving for one, they go back that way
+                style: rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : (view !== PAGES_VIEW ? index * 20 : 0)),
+                className: cn(
+                  'group/row flex cursor-pointer items-center gap-2 whitespace-nowrap py-1.5 text-left transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
+                  title ? menuText : 'text-body',
+                  shown ? 'translate-x-0 opacity-100' : 'opacity-0',
+                  !shown && view !== PAGES_VIEW && '-translate-x-3',
+                  isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',
+                ),
+              }
+              const iconSlot = cn(menuIconSlot, !isActive && 'opacity-40')
+              const label = (
+                <>
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-current' : 'bg-transparent'}`} />
+                  {page.label}
+                </>
+              )
+
+              return opensList ? (
+                <button key={page.url} type="button" data-opens={page.url} onClick={() => showView(page.url)} {...rowProps}>
+                  {label}
+                  <span className={iconSlot}><ChevronRight {...menuChevron} /></span>
+                </button>
+              ) : (
                 <Link
                   key={page.url}
                   href={page.url}
                   prefetch={true}
-                  tabIndex={shown ? undefined : -1}
                   onClick={() => setOpen(false)}
                   onNavigate={(event) => onNavigate(event, page.url)}
                   aria-current={isActive ? 'page' : undefined}
-                  // Back from the notes: the pages arrive from the left, one after another
-                  style={{ transitionDelay: shown ? `${cascaded ? 60 + index * 40 : 75}ms` : '0ms' }}
-                  className={cn(
-                    'flex items-center gap-2 whitespace-nowrap py-1.5 text-body transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
-                    shown ? 'translate-x-0 opacity-100' : 'opacity-0',
-                    !shown && view !== 'pages' && '-translate-x-3',
-                    isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',
-                  )}
+                  {...rowProps}
                 >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-current' : 'bg-transparent'}`} />
-                  {page.label}
+                  {label}
+                  {/* The arrow marks the link to the other site */}
+                  {!page.url.startsWith('/') && <span className={iconSlot}><ArrowUpRight {...menuArrow} /></span>}
                 </Link>
               )
             })}
           </div>
 
-          {notes && (
-            <div
-              ref={notesRef}
-              aria-hidden={view !== 'notes'}
-              inert={view === 'notes' ? undefined : true}
-              className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col pb-2"
-            >
-              {/* The title starts where the note titles do, level with the chevron */}
-              <div className="relative flex h-10 items-center pl-9">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCascaded(true)
-                    setView('pages')
-                    // The back button goes inert, so focus moves to the first page
-                    requestAnimationFrame(() => pagesRef.current?.querySelector('a')?.focus({ preventScroll: true }))
-                  }}
-                  aria-label="Back to menu"
-                  tabIndex={open && view === 'notes' ? undefined : -1}
-                  className={cn(
-                    'group/back absolute top-0 left-0 flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-content',
-                    open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
-                  )}
-                >
-                  {/* As tall as the open X (two 16px lines crossed at 45°), with the same 1.5px stroke */}
-                  <ChevronLeft className="size-[22.6px] translate-y-[4.75px] text-text-strong opacity-40 transition-opacity duration-150 group-hover/back:opacity-100 group-focus-visible/back:opacity-100" strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
-                </button>
-                <span
-                  className={cn(
-                    'translate-y-[4.75px] text-body text-text-strong transition-opacity duration-200',
-                    open && view === 'notes' ? 'opacity-100 delay-75' : 'opacity-0',
-                  )}
-                >
-                  Notes
-                </span>
+          {lists.filter((list) => list.items.length > 0).map((list) => {
+            const current = view === list.url
+            const shown = open && current
+            const items = getMenuItems(list.items, hydrated ? pathname : null)
+            // Entries arrive from the right, one after another, and slide off the same way
+            const rowStyle = (index: number) => rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : index * 20)
+            const rowClassName = (isActive: boolean) => cn(
+              'flex items-baseline gap-3 py-1.5 text-pretty transition-[color,opacity,translate] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
+              menuText,
+              shown ? 'translate-x-0 opacity-100 duration-300' : 'opacity-0 duration-200',
+              !shown && !current && 'translate-x-3',
+              isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',
+            )
+
+            return (
+              <div
+                key={list.url}
+                data-menu-view={list.url}
+                aria-hidden={!current}
+                inert={current ? undefined : true}
+                className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col pb-2"
+              >
+                {/* The title starts where the entries do, level with the chevron */}
+                <div className="relative mb-3 flex h-10 items-center pl-9">
+                  <button
+                    type="button"
+                    onClick={() => showView(PAGES_VIEW)}
+                    aria-label="Back to menu"
+                    tabIndex={shown ? undefined : -1}
+                    className={cn(
+                      'group/back absolute top-0 left-0 flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-content',
+                      shown ? 'opacity-100 delay-75' : 'opacity-0',
+                    )}
+                  >
+                    <span className="translate-y-[4.5px] text-text-strong opacity-40 transition-opacity duration-150 group-hover/back:opacity-100 group-focus-visible/back:opacity-100">
+                      <ChevronLeft {...menuChevron} />
+                    </span>
+                  </button>
+                  <span
+                    className={cn(
+                      'translate-y-[3px] text-text-strong transition-opacity duration-200',
+                      menuText,
+                      shown ? 'opacity-100 delay-75' : 'opacity-0',
+                    )}
+                  >
+                    {list.title}
+                  </span>
+                </div>
+                <div data-menu-items className="max-h-[min(28rem,calc(100dvh-8rem))] overflow-x-hidden overflow-y-auto overscroll-contain pl-4 pr-4">
+                  {items.map((item, index) => {
+                    const isActive = hydrated && pathname === item.url
+                    const external = !item.url.startsWith('/')
+                    return (
+                      <Link
+                        key={item.url}
+                        href={item.url}
+                        prefetch={false}
+                        // Talks and interviews are on other sites, as on their own pages
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener noreferrer' : undefined}
+                        tabIndex={shown ? undefined : -1}
+                        onClick={() => setOpen(false)}
+                        aria-current={isActive ? 'page' : undefined}
+                        data-active={isActive || undefined}
+                        style={rowStyle(index)}
+                        className={rowClassName(isActive)}
+                      >
+                        <span className={`relative -top-px w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-current' : 'bg-transparent'}`} />
+                        {item.title}
+                      </Link>
+                    )
+                  })}
+                  <Link
+                    href={list.url}
+                    prefetch={true}
+                    tabIndex={shown ? undefined : -1}
+                    onClick={() => setOpen(false)}
+                    aria-current={pathname === list.url ? 'page' : undefined}
+                    style={rowStyle(items.length)}
+                    className={rowClassName(false)}
+                  >
+                    <span className="w-2 h-2 shrink-0" aria-hidden="true" />
+                    View all
+                  </Link>
+                </div>
               </div>
-              <div ref={notesListRef} className="max-h-[min(28rem,calc(100dvh-8rem))] overflow-y-auto overscroll-contain pl-4 pr-4">
-                {menuNotes.map((note, index) => {
-                  const url = `/notes/${note.slug}`
-                  const isActive = pathname === url
-                  const shown = open && view === 'notes'
-                  return (
-                    <Link
-                      key={note.slug}
-                      href={url}
-                      prefetch={false}
-                      tabIndex={shown ? undefined : -1}
-                      onClick={() => setOpen(false)}
-                      aria-current={isActive ? 'page' : undefined}
-                      data-active={isActive || undefined}
-                      // Leaving for the pages, the notes slide off to the right in the same order
-                      style={{ transitionDelay: shown ? '75ms' : `${Math.min(index, 8) * 20}ms` }}
-                      className={cn(
-                        'flex items-baseline gap-3 py-1.5 text-body text-pretty transition-[color,opacity,translate] duration-200 ease-out motion-reduce:translate-x-0 motion-reduce:duration-0',
-                        shown ? 'translate-x-0 opacity-100' : 'opacity-0',
-                        !shown && view === 'pages' && 'translate-x-3',
-                        isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',
-                      )}
-                    >
-                      <span className={`relative -top-px w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-current' : 'bg-transparent'}`} />
-                      {note.title}
-                    </Link>
-                  )
-                })}
-                <Link
-                  href="/notes"
-                  prefetch={true}
-                  tabIndex={open && view === 'notes' ? undefined : -1}
-                  onClick={() => setOpen(false)}
-                  onNavigate={(event) => onNavigate(event, '/notes')}
-                  style={{ transitionDelay: open && view === 'notes' ? '75ms' : `${menuNotes.length * 20}ms` }}
-                  className={cn(
-                    'flex items-baseline gap-3 py-1.5 text-body text-text-subtle transition-[color,opacity,translate] duration-200 ease-out hover:text-text-strong motion-reduce:translate-x-0 motion-reduce:duration-0',
-                    open && view === 'notes' ? 'translate-x-0 opacity-100' : 'opacity-0',
-                    !(open && view === 'notes') && view === 'pages' && 'translate-x-3',
-                  )}
-                >
-                  <span className="w-2 h-2 shrink-0" aria-hidden="true" />
-                  View all
-                </Link>
-              </div>
-            </div>
-          )}
+            )
+          })}
         </div>
       </div>
     </div>

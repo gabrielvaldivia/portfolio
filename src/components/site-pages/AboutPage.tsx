@@ -1,7 +1,9 @@
 
 import { getAboutPagePortraits } from '@/lib/aboutBio'
+import { lexicalToPlainText } from '@/lib/agentMarkdown'
 import { AboutBio } from '@/components/AboutBio'
 import { AboutContinuity, AboutSharedElement } from '@/components/AboutContinuity'
+import { PersonalIntro } from '@/components/PersonalIntro'
 import { Container } from '@/components/Container'
 import { FitText } from '@/components/FitText'
 import { PayloadImage } from '@/components/PayloadImage'
@@ -101,8 +103,10 @@ export async function AboutPage({ site }: { site: Site }) {
     aboutSections.find((section: any) => section.blockType === 'aboutBioSection'),
     homeSections.find((section: any) => section.blockType === 'aboutSection'),
   )
-  // Match the JSON-LD to what the page shows: the bio headline is the page's h1.
-  const bioHeading = aboutSections.find((section: any) => section.blockType === 'aboutBioSection')?.title
+  // Match the JSON-LD to the headline the page shows: Home's intro on gabrielvaldivia.com, the bio title on valdivia.works.
+  const bioSection = aboutSections.find((section: any) => section.blockType === 'aboutBioSection')
+  const homeIntro = site.key === 'personal' ? homeSections.find((section: any) => section.blockType === 'intro') : null
+  const bioHeading = lexicalToPlainText(homeIntro?.text) || bioSection?.title
   const structuredData = buildSiteStructuredData([{
     '@type': 'ProfilePage',
     '@id': absoluteSiteUrl('/about#profile-page', site.origin),
@@ -113,6 +117,22 @@ export async function AboutPage({ site }: { site: Site }) {
     isPartOf: websiteReference(site.origin),
     mainEntity: personReference(site.origin),
   }], site.origin, site.name)
+
+  // gabrielvaldivia.com's About is Home's intro with the bio open. Home lists the talks and projects.
+  if (site.key === 'personal') {
+    return (
+      <>
+        <JsonLd data={structuredData} />
+        <PersonalIntro
+          siteName={site.name}
+          text={homeIntro?.text}
+          bio={bioSection?.bio}
+          portraits={{ image: portraitImage, darkImage }}
+          className="pb-20 tablet:pb-40 desktop:pt-12"
+        />
+      </>
+    )
+  }
 
   const renderMediaList = (items: any[]) => (
     <div className="flex flex-col gap-8">

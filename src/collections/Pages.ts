@@ -299,30 +299,6 @@ const IntroBlock: Block = {
   ],
 }
 
-const LatestNotesBlock: Block = {
-  slug: 'latestNotes',
-  labels: { singular: 'Latest Notes', plural: 'Latest Notes' },
-  fields: [
-    { name: 'title', type: 'text', defaultValue: 'Notes', admin: { description: 'Shows the three newest published notes and a View all link.' } },
-  ],
-}
-
-const LatestPlaygroundBlock: Block = {
-  slug: 'latestPlayground',
-  labels: { singular: 'Latest Playground', plural: 'Latest Playground' },
-  fields: [
-    { name: 'title', type: 'text', defaultValue: 'Playground', admin: { description: 'Shows the first three projects on the Playground page and a View all link.' } },
-  ],
-}
-
-const LatestTalksBlock: Block = {
-  slug: 'latestTalks',
-  labels: { singular: 'Latest Talks & Interviews', plural: 'Latest Talks & Interviews' },
-  fields: [
-    { name: 'title', type: 'text', defaultValue: 'Talks & interviews', admin: { description: 'Shows the three most recent talks and interviews from the About page and a View all link.' } },
-  ],
-}
-
 const SocialLinksBlock: Block = {
   slug: 'socialLinks',
   labels: { singular: 'Contact', plural: 'Contact Sections' },
@@ -514,7 +490,7 @@ export const Pages: CollectionConfig = {
         initCollapsed: true,
         description: 'Page sections appear in this order. Chat Knowledge supplies the separate Chat page.',
       },
-      blocks: [IntroBlock, LatestNotesBlock, LatestPlaygroundBlock, LatestTalksBlock, HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
+      blocks: [IntroBlock, HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
     },
 
     // ── About fields ──

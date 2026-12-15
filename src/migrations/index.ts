@@ -36,6 +36,7 @@ import * as migration_20261215_220000_simplify_personal_home from './20261215_22
 import * as migration_20261215_230000_personal_intro_and_about from './20261215_230000_personal_intro_and_about';
 import * as migration_20261215_235000_home_talks from './20261215_235000_home_talks';
 import * as migration_20261215_240000_shorten_personal_intro from './20261215_240000_shorten_personal_intro';
+import * as migration_20261216_000000_shorten_copy from './20261216_000000_shorten_copy';
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261215_240000_shorten_personal_intro.up,
     down: migration_20261215_240000_shorten_personal_intro.down,
     name: '20261215_240000_shorten_personal_intro',
+  },
+  {
+    up: migration_20261216_000000_shorten_copy.up,
+    down: migration_20261216_000000_shorten_copy.down,
+    name: '20261216_000000_shorten_copy',
   },
 ];

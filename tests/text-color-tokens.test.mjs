@@ -43,10 +43,10 @@ test('footer text, icons, and copyright share the muted role', () => {
   assert.match(footer, /px-5 tablet:px-10/)
 })
 
-test('Playground descriptions are muted and year labels retain their body color', () => {
-  const playground = readFileSync('src/app/(frontend)/playground/page.tsx', 'utf8')
-  assert.match(playground, /<h2 className="[^\"]*text-text-body[^\"]*">\{year\}/)
-  assert.equal(playground.match(/<p className="text-text-muted[^\"]*">\{project.description\}/g)?.length, 3)
+test('Playground, Talks and Interviews descriptions are muted and year labels retain their body color', () => {
+  const list = readFileSync('src/components/YearList.tsx', 'utf8')
+  assert.match(list, /<h2 className="[^\"]*text-text-body[^\"]*">\{year\}/)
+  assert.equal(list.match(/<p className="text-text-muted[^\"]*">\{item.description\}/g)?.length, 1)
 })
 
 test('About Playground descriptions use muted in linked and unlinked rows', () => {

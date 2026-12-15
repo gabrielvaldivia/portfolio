@@ -1,3 +1,4 @@
+import { STUDIO_ORIGIN, STUDIO_SITE } from './sites'
 import { isStudioOnlyPath } from './studioRouting'
 
 export type SiteNavigationItem = {
@@ -46,9 +47,24 @@ export function orderSiteNavigationItems<T extends SiteNavigationItem>(items: re
   return orderedItems
 }
 
-/** gabrielvaldivia.com's menu: the shared order, without valdivia.works-only sections or About, which the Home intro links to. */
-export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]) {
-  return orderSiteNavigationItems(items).filter((item) => item.url !== '/about' && !isStudioOnlyPath(item.url))
+/** Pages gabrielvaldivia.com has but leaves out of its menu. The Home intro links to About, and valdivia.works shows the work. */
+const PERSONAL_UNLISTED_PATHS = new Set(['/about', '/work', '/people', '/photos'])
+
+const studioSiteNavigationItem: SiteNavigationItem = { label: STUDIO_SITE.name, url: STUDIO_ORIGIN }
+
+/** Lists that follow Notes in gabrielvaldivia.com's menu. */
+const personalListNavigationItems: SiteNavigationItem[] = [
+  { label: 'Playground', url: '/playground' },
+  { label: 'Interviews', url: '/interviews' },
+  { label: 'Talks', url: '/talks' },
+]
+
+/** gabrielvaldivia.com's menu: the shared order with valdivia.works before Notes and its lists after, without unlisted pages or valdivia.works-only sections. */
+export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]): SiteNavigationItem[] {
+  const lists = new Set(personalListNavigationItems.map((item) => item.url))
+  return orderSiteNavigationItems(items)
+    .filter((item) => !PERSONAL_UNLISTED_PATHS.has(item.url) && !lists.has(item.url) && !isStudioOnlyPath(item.url))
+    .flatMap((item) => (item.url === notesNavigationItem.url ? [studioSiteNavigationItem, item, ...personalListNavigationItems] : [item]))
 }
 
 export const workingTogetherNavigationItem = {

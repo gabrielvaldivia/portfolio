@@ -19,6 +19,8 @@ const STATIC_ROUTES: Array<{
   { path: '/work', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/playground', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/notes', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/talks', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/interviews', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/people', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/photos', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/timeline', changeFrequency: 'monthly', priority: 0.5 },

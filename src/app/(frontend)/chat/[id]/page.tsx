@@ -54,17 +54,18 @@ const getChatPageContent = unstable_cache(async () => {
       return !['x', 'twitter', 'email', 'mail', 'linkedin'].includes(platform)
     })
     .map((link: any) => normalizeSocialLink({ platform: link.platform, url: link.url }))
+  // Chat answers with the titles in About's sections. The older fields keep links in saved chats that use an earlier title.
+  const aboutSections = (aboutData?.aboutSections || []) as any[]
   const talkLinks = [
-    ...((aboutData?.talks || []) as any[])
-      .filter((t: any) => t.url)
-      .map((t: any) => ({ title: t.title, url: t.url })),
-    ...((aboutData?.interviews || []) as any[])
-      .filter((t: any) => t.url)
-      .map((t: any) => ({ title: t.title, url: t.url })),
+    ...aboutSections.flatMap((section: any) => [...(section.talks || []), ...(section.interviews || [])]),
+    ...((aboutData?.talks || []) as any[]),
+    ...((aboutData?.interviews || []) as any[]),
   ]
+    .filter((t: any) => t.url)
+    .map((t: any) => ({ title: t.title, url: t.url }))
 
   return { faqItems, projectLinks, peopleLinks, sideProjectLinks, socialLinks, talkLinks }
-}, ['chat-page-content-v1'], { tags: ['chat-page-content'], revalidate: 3600 })
+}, ['chat-page-content-v2'], { tags: ['chat-page-content'], revalidate: 3600 })
 
 export default async function ChatByIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
