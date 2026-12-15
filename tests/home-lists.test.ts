@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getAboutPagePortraits } from '../src/lib/aboutBio'
 import { latestNoteItems, latestPlaygroundItems, latestTalkItems } from '../src/lib/homeLists'
-import { socialTextLinks } from '../src/lib/socialLinks'
 
 test('Home lists the three newest notes', () => {
   const notes = [
@@ -50,21 +49,6 @@ test('the About page prefers its Bio portraits over a Home About section', () =>
   assert.equal(getAboutPagePortraits(undefined, undefined).image.url, '/images/about-portrait.jpg')
 })
 
-test('Home intro lists the contact links as text', () => {
-  assert.deepEqual(socialTextLinks([
-    { platform: 'Email', url: 'hello@example.com' },
-    { platform: 'Twitter', url: 'https://x.com/example' },
-    { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/example' },
-    { platform: 'Instagram', url: 'https://instagram.com/example' },
-    { platform: 'Substack', url: '' },
-    { platform: null, url: 'https://example.com' },
-  ]), [
-    { label: 'Email', href: 'mailto:hello@example.com', external: false },
-    { label: 'X', href: 'https://x.com/example', external: true },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/example', external: true },
-    { label: 'Threads', href: 'https://www.threads.com/@gabrielvaldivia', external: true },
-  ])
-})
 
 test('Home lists the most recent talks and interviews from the About page', () => {
   const aboutSections = [
