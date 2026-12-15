@@ -1,3 +1,5 @@
+import { isStudioOnlyPath } from './studioRouting'
+
 export type SiteNavigationItem = {
   label: string
   url: string
@@ -42,6 +44,11 @@ export function orderSiteNavigationItems<T extends SiteNavigationItem>(items: re
   }
 
   return orderedItems
+}
+
+/** gabrielvaldivia.com's menu: the shared order, without valdivia.works-only sections. */
+export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]) {
+  return orderSiteNavigationItems(items).filter((item) => !isStudioOnlyPath(item.url))
 }
 
 export const workingTogetherNavigationItem = {

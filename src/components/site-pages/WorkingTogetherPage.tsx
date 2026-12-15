@@ -1,17 +1,12 @@
-
-import { cookies } from 'next/headers'
 import { ArrowDown } from 'lucide-react'
 
 import { ContactForm } from '@/components/ContactForm'
-import { EngagementAccessForm } from '@/components/EngagementAccessForm'
 import { EngagementDetailHeader } from '@/components/EngagementDetailHeader'
 import { HScrollContainer } from '@/components/HScrollContainer'
 import { ProjectCard } from '@/components/ProjectCard'
 import { cn } from '@/lib/cn'
-import { ENGAGEMENT_ACCESS_COOKIE, hasEngagementAccess } from '@/lib/engagementAccess'
 import { getWorkingTogether } from '@/lib/workingTogether'
 import type { ResponsiveImageMedia } from '@/lib/responsiveImage'
-import type { Site } from '@/lib/sites'
 
 type EngagementExample = {
   featuredImage?: ResponsiveImageMedia
@@ -50,34 +45,12 @@ function EngagementExamples({ examples }: { examples: EngagementExample[] }) {
   )
 }
 
-/** Where a price would be, before the visitor has entered an email. */
-function PriceOnRequest({ large = false, linked = false }: { large?: boolean; linked?: boolean }) {
-  const className = cn(large ? 'text-body-large' : 'text-body', 'text-text-muted')
-  if (!linked) return <span className={className}>Pricing by email</span>
-  return (
-    <a href="#pricing" className={cn(className, 'underline-offset-4 hover:text-text-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-strong')}>
-      See pricing
-    </a>
-  )
-}
-
 /**
- * gabrielvaldivia.com asks for an email before showing anything; valdivia.works
- * shows the engagements and asks for one only to reveal prices.
+ * Public on both sites, prices included. The email gate (EngagementAccessForm
+ * and /api/engagement-models/access) is off for now.
  */
-export async function WorkingTogetherPage({ site }: { site: Site }) {
-  const cookieStore = await cookies()
-  const hasAccess = hasEngagementAccess(cookieStore.get(ENGAGEMENT_ACCESS_COOKIE)?.value)
-  if (site.key === 'personal' && !hasAccess) {
-    return (
-      <section aria-label="Working together access" className="engagement-access-gate flex flex-1 items-center justify-center bg-background px-5 py-10 text-text-strong">
-        <EngagementAccessForm />
-      </section>
-    )
-  }
-
-  const showPrices = hasAccess
-  const content = await getWorkingTogether({ showPrices })
+export async function WorkingTogetherPage() {
+  const content = await getWorkingTogether()
   const { engagements } = content
 
   return (
@@ -118,14 +91,10 @@ export async function WorkingTogetherPage({ site }: { site: Site }) {
                     <p className="min-h-[3lh] text-balance text-body text-text-muted">{engagement.summary}</p>
                   </div>
                   <div className="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-6">
-                    {engagement.price ? (
-                      <p className="flex items-baseline gap-1 tabular-nums">
-                        <span className="text-h4">{engagement.price}</span>
-                        <span className="text-body text-text-muted">{engagement.cadence}</span>
-                      </p>
-                    ) : (
-                      <PriceOnRequest />
-                    )}
+                    <p className="flex items-baseline gap-1 tabular-nums">
+                      <span className="text-h4">{engagement.price}</span>
+                      <span className="text-body text-text-muted">{engagement.cadence}</span>
+                    </p>
                     <span className="inline-flex items-center gap-2 text-body group-hover:underline group-focus-visible:underline">
                       View details <ArrowDown className="size-4" aria-hidden="true" />
                     </span>
@@ -133,11 +102,6 @@ export async function WorkingTogetherPage({ site }: { site: Site }) {
                 </a>
               ))}
             </div>
-            {!showPrices && (
-              <div id="pricing" className="mt-10 scroll-mt-10 tablet:mt-12">
-                <EngagementAccessForm label="Enter your email to see pricing" submitLabel="See pricing" pendingLabel="Opening pricing" />
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -188,14 +152,10 @@ export async function WorkingTogetherPage({ site }: { site: Site }) {
 
                 <div className="order-4 flex flex-col gap-5 tablet:col-span-8 tablet:col-start-3 desktop:col-span-10 desktop:col-start-3">
                   <div className="flex flex-wrap items-center gap-4">
-                    {engagement.price ? (
-                      <p className="flex items-baseline gap-1 tabular-nums">
-                        <span className="text-h4 desktop:text-h3">{engagement.price}</span>
-                        <span className="text-body-large text-text-muted">{engagement.cadence}</span>
-                      </p>
-                    ) : (
-                      <PriceOnRequest large linked />
-                    )}
+                    <p className="flex items-baseline gap-1 tabular-nums">
+                      <span className="text-h4 desktop:text-h3">{engagement.price}</span>
+                      <span className="text-body-large text-text-muted">{engagement.cadence}</span>
+                    </p>
                     <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-4 py-2 text-[13px] text-text-strong tablet:text-[14px]">
                       <span aria-hidden="true" className="size-2 rounded-full bg-green-500" />
                       <span className="tabular-nums">{engagement.availability}</span>

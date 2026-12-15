@@ -1,5 +1,4 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
-import { isStudioHost, PERSONAL_SITE, STUDIO_SITE, type Site } from './sites'
 import { getPayloadSecret } from './payloadSecret'
 
 export const ENGAGEMENT_ACCESS_COOKIE = 'gv_engagement_access'
@@ -37,28 +36,22 @@ export function hasEngagementAccess(token: string | undefined, now = Date.now())
   return timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(sign(`${expires}.${nonce}`), 'hex'))
 }
 
-/** On valdivia.works the email unlocks prices only, so its notification says so. */
-export function engagementNotification(email: string, now = new Date(), site: Site = PERSONAL_SITE) {
+export function engagementNotification(email: string, now = new Date()) {
   const local = process.env.NODE_ENV !== 'production'
   const day = now.toISOString().slice(0, 10)
   const viewerHash = sign(`notification:${email}`)
-  const studio = site.key === 'studio'
-  const origin = studio
-    ? site.origin
-    : (process.env.NEXT_PUBLIC_SERVER_URL || 'https://www.gabrielvaldivia.com').replace(/\/+$/, '')
+  const origin = (process.env.NEXT_PUBLIC_SERVER_URL || 'https://www.gabrielvaldivia.com').replace(/\/+$/, '')
 
   return {
     // Keep the payload stable so retries within a UTC day can be deduplicated by Resend.
-    idempotencyKey: `engagement-view:v2:${local ? 'local' : 'production'}:${day}:${viewerHash}${studio ? ':studio' : ''}`,
+    idempotencyKey: `engagement-view:v2:${local ? 'local' : 'production'}:${day}:${viewerHash}`,
     message: {
       from: process.env.ENGAGEMENT_EMAIL_FROM || 'Portfolio <onboarding@resend.dev>',
       to: process.env.ENGAGEMENT_EMAIL_TO || process.env.CONTACT_EMAIL_TO || 'gabe@valdivia.works',
       replyTo: email,
-      subject: `${local ? '[Local preview] ' : ''}${studio ? `New ${site.name} pricing viewer` : 'New engagement models viewer'}: ${email}`,
+      subject: `${local ? '[Local preview] ' : ''}New engagement models viewer: ${email}`,
       text: [
-        studio
-          ? `${email} entered their email to see your pricing on ${site.name}.`
-          : `${email} entered their email to view your engagement models.`,
+        `${email} entered their email to view your engagement models.`,
         '',
         `Page: ${origin}/working-together`,
         `Date: ${day} (UTC)`,
@@ -68,9 +61,4 @@ export function engagementNotification(email: string, now = new Date(), site: Si
       ].join('\n'),
     },
   }
-}
-
-/** The site a request came in on, for messages that name it. */
-export function siteForHost(host?: string | null): Site {
-  return isStudioHost(host) ? STUDIO_SITE : PERSONAL_SITE
 }

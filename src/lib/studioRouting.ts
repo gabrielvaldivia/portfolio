@@ -25,11 +25,22 @@ export const PERSONAL_ONLY_PATHS = [
   '/admin',
 ] as const
 
-/** Paths the studio serves itself; everything else in its menu comes from these. */
-export const STUDIO_PATHS = ['/', '/about', '/work', '/clients', '/playground', '/working-together'] as const
+/**
+ * Sections that belong to valdivia.works only. On gabrielvaldivia.com they
+ * send visitors to the same address there, and the menu leaves them out.
+ */
+export const STUDIO_ONLY_PATHS = ['/clients'] as const
+
+function matchesSection(paths: readonly string[], pathname: string) {
+  return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+}
 
 export function isPersonalOnlyPath(pathname: string) {
-  return PERSONAL_ONLY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  return matchesSection(PERSONAL_ONLY_PATHS, pathname)
+}
+
+export function isStudioOnlyPath(pathname: string) {
+  return matchesSection(STUDIO_ONLY_PATHS, pathname)
 }
 
 export function studioRedirects(): Redirect[] {
@@ -38,6 +49,9 @@ export function studioRedirects(): Redirect[] {
       { source: path, destination: `${PERSONAL_SITE.origin}${path}`, permanent: false, has: onStudio },
       { source: `${path}/:path+`, destination: `${PERSONAL_SITE.origin}${path}/:path+`, permanent: false, has: onStudio },
     ]),
+    ...STUDIO_ONLY_PATHS.map((path) => (
+      { source: path, destination: `${STUDIO_ORIGIN}${path}`, permanent: false, missing: onStudio }
+    )),
     { source: '/pricing', destination: '/working-together', permanent: true, has: onStudio },
     // The studio's internal paths only make sense on its own domain.
     { source: STUDIO_PATH_PREFIX, destination: `${STUDIO_ORIGIN}/`, permanent: false, missing: onStudio },

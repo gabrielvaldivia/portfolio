@@ -59,6 +59,18 @@ test('gabrielvaldivia.com is unaffected and never serves the studio routes', asy
   assert.equal(internal.headers.get('location'), 'https://valdivia.works/about')
 })
 
+test('gabrielvaldivia.com sends Clients to valdivia.works', async () => {
+  for (const host of ['gabrielvaldivia.com', 'www.gabrielvaldivia.com', 'localhost:3000']) {
+    const response = await responseFor(`https://${host}/clients`)
+    assert.equal(response.status, 307, host)
+    assert.equal(response.headers.get('location'), 'https://valdivia.works/clients', host)
+  }
+  // Only the section itself; similar paths and other pages stay put.
+  for (const path of ['/clientside', '/work/clients']) {
+    assert.equal((await responseFor(`https://www.gabrielvaldivia.com${path}`)).headers.has('location'), false, path)
+  }
+})
+
 test('studio hosts and visible paths are recognized exactly', () => {
   assert.equal(isStudioHost('valdivia.works'), true)
   assert.equal(isStudioHost('WWW.Valdivia.Works:443'), true)

@@ -12,11 +12,6 @@ import { noteReaderScript } from '@/lib/noteReader'
 import { SITE_ORIGIN } from '@/lib/siteMetadata'
 import { PERSONAL_SITE, type Site } from '@/lib/sites'
 
-const STUDIO_FOOTER_LINKS = [
-  { label: 'Working together', href: '/working-together' },
-  { label: 'gabrielvaldivia.com', href: PERSONAL_SITE.origin },
-]
-
 export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { children: React.ReactNode; site?: Site }) {
   const studio = site.key === 'studio'
   const [settings, footerLinks, navigationPages] = await Promise.all([
@@ -43,7 +38,7 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
       <NavMenu pages={navigationPages} site={site.key} />
       <Suspense fallback={<SiteHeaderFallback name={site.name} />}><SiteHeader name={site.name} /></Suspense>
       <PageTransition>{children}</PageTransition>
-      <Footer email={footerEmail} links={studio ? STUDIO_FOOTER_LINKS : undefined} socialLinks={footerSocialLinks} />
+      <Footer email={footerEmail} showLinks={!studio} socialLinks={footerSocialLinks} />
       <AgentationToolbar />
     </>
   )

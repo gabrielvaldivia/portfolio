@@ -9,17 +9,18 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 | On valdivia.works | Source |
 | --- | --- |
 | Home, About | The **Valdivia Works** global in the CMS. Empty sections fall back to the gabrielvaldivia.com Home and About. |
-| Work, Clients, Playground | Shared with gabrielvaldivia.com. |
-| Working together | The shared global. The engagements are public; only prices wait for an email, and never reach the HTML before then. |
+| Work, Playground | Shared with gabrielvaldivia.com. |
+| Clients | Shared content, listed only here. gabrielvaldivia.com leaves it out of its menu and sitemap, and `/clients` there redirects to valdivia.works. |
+| Working together | The shared global, public with prices on both sites. |
 | Notes, Photos, People, Timeline, Chat, Activity, Credits, Design system, Changelog, Admin | A temporary redirect to the same path on gabrielvaldivia.com. |
 
-On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so the studio pages are never served under the personal domain.
+On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so the studio pages are never served under the personal domain. The valdivia.works footer has no text links.
 
 Shared page bodies live in `src/components/site-pages/` and take a `site` (`src/lib/sites.ts`) for the name, canonical origin and structured data. Client components read the path through `useVisiblePathname`, which drops the internal prefix so prerendered studio pages hydrate cleanly.
 
 ## Launching
 
-1. Deploy, then run `npm run migrate` against production. The `20261215_120000_add_valdivia_works_global` migration only adds the `studio*` tables. Until it runs, the studio shows the gabrielvaldivia.com Home and About and logs one line per render; nothing fails.
+1. Deploy, then run `npm run migrate` against production. The `20261215_120000_add_valdivia_works_global` migration adds the `studio*` tables and the global's MCP key permission columns. Until it runs, the studio shows the gabrielvaldivia.com Home and About and logs one line per render, and the global's admin page fails.
 2. In Vercel, on this project's Domains, change `valdivia.works` from redirecting to gabrielvaldivia.com to serving the project, and have `www.valdivia.works` redirect to `valdivia.works`.
 3. Optional: set `NEXT_PUBLIC_STUDIO_URL` if the canonical address should be something other than `https://valdivia.works`.
 

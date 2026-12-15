@@ -1,5 +1,7 @@
 # Working together access
 
+The gate is off for now: `/working-together` is public on both sites, prices included, and the page renders statically. To turn it back on, render `EngagementAccessForm` in `src/components/site-pages/WorkingTogetherPage.tsx` for visitors without a valid access cookie and make both routes dynamic again. The rest of this page describes the gate as it works when enabled.
+
 `/working-together` requires an email before the server renders the engagement details. `/engagement-models` permanently redirects to `/working-together`, and `/pricing` redirects to the same gated page. Successful submissions save the address and notification in a private database queue, then open the page immediately. A scheduled worker sends the Resend notification to `ENGAGEMENT_EMAIL_TO`, falling back to `CONTACT_EMAIL_TO` and then `gabe@valdivia.works`. Replying to the notification addresses the visitor.
 
 The gate displays a single email field with an inline arrow to continue. It does not subscribe visitors to Notes or any mailing list. Email syntax is validated, but ownership is not verified.

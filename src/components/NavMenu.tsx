@@ -7,7 +7,7 @@ import { useVisiblePathname } from '@/lib/useVisiblePathname'
 import { useNoteMenuItems } from '@/components/NoteMenuNotes'
 import { useNoteReader } from '@/components/useNoteReader'
 import { cn } from '@/lib/cn'
-import { orderSiteNavigationItems, orderStudioNavigationItems } from '@/lib/siteNavigation'
+import { orderPersonalNavigationItems, orderStudioNavigationItems } from '@/lib/siteNavigation'
 import type { SiteKey } from '@/lib/sites'
 
 type NavMenuPage = {
@@ -21,7 +21,6 @@ const fallbackPages: NavMenuPage[] = [
   { label: 'Work', url: '/work' },
   { label: 'Notes', url: '/notes' },
   { label: 'Photos', url: '/photos' },
-  { label: 'Clients', url: '/clients' },
   { label: 'People', url: '/people' },
 ]
 
@@ -71,7 +70,7 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
   const isChat = pathname.startsWith('/chat')
   const navPages = site === 'studio'
     ? orderStudioNavigationItems(pages || [])
-    : orderSiteNavigationItems(pages?.length ? pages : fallbackPages)
+    : orderPersonalNavigationItems(pages?.length ? pages : fallbackPages)
   const desktopPagePool = site === 'studio' ? studioExpandedDesktopPagePool : expandedDesktopPagePool
   const currentShortcutUrl = shortcutPathname === '/'
     ? '/'

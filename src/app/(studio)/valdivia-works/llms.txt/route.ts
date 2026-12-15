@@ -14,7 +14,7 @@ export function GET() {
     `Valdivia Works is led by Gabriel Valdivia, a fractional Head of Design with prior design roles at Meta, Google, CNN, and Patreon. This file is a curated guide to the public material on ${STUDIO_SITE.origin.replace(/^https?:\/\//, '')}.`,
     [
       '## Start here',
-      markdownListItem('Working together', studio('/working-together'), 'The two engagement models. Prices are shared after a visitor enters an email.'),
+      markdownListItem('Working together', studio('/working-together'), 'The two engagement models and their prices.'),
       markdownListItem('Selected work', personal('/work/index.md'), 'Case studies with project context, collaborators, services, dates, and visual descriptions.'),
       markdownListItem('About', studio('/about'), 'Background, talks, interviews, and patents.'),
       markdownListItem('Clients', studio('/clients'), 'Companies the studio has worked with.'),

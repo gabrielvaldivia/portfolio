@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { WorkingTogetherPage } from '@/components/site-pages/WorkingTogetherPage'
-import { PERSONAL_SITE } from '@/lib/sites'
 
 export const metadata: Metadata = {
   title: 'Working together | Gabriel Valdivia',
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 }
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default function Page() {
-  return <WorkingTogetherPage site={PERSONAL_SITE} />
+  return <WorkingTogetherPage />
 }
