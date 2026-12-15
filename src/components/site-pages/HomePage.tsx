@@ -19,13 +19,16 @@ import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
-import { getHomePage, getRepeatedQuestions } from '@/lib/queries'
+import { getHomePage, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
 import { getStudioHomePage } from '@/lib/studioContent'
 import type { Site } from '@/lib/sites'
 import { getPayload, isPayloadUnavailable } from '@/lib/payload'
 import { getFAQItemsFromSections } from '@/lib/buildContext'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { cn } from '@/lib/cn'
+import { lexicalToPlainText } from '@/lib/agentMarkdown'
+import { latestNoteItems, latestPlaygroundItems, type HomeListItem } from '@/lib/homeLists'
+import { HoverChevron } from '@/components/Icons'
 import Link from 'next/link'
 
 const PUBLIC_CMS_API = 'https://www.gabrielvaldivia.com/api'
@@ -225,6 +228,85 @@ function SectionWithTitle({
   )
 }
 
+function SeeAllLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="home-grid-main justify-self-end inline-flex items-center gap-1 rounded-sm text-body text-text-muted transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
+    >
+      {children}
+      <svg
+        aria-hidden="true"
+        className="size-4 shrink-0 translate-y-px"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <path d="M6 4l4 4-4 4" />
+      </svg>
+    </Link>
+  )
+}
+
+/** gabrielvaldivia.com opens with a short line in place of the hero. */
+function HomeIntro({ text, siteName }: { text: unknown; siteName: string }) {
+  return (
+    <section id="intro" aria-labelledby="home-intro-heading" className="scroll-mt-0 tablet:pt-20 desktop:pt-24">
+      <HomeContainer>
+        <h1 id="home-intro-heading" className="sr-only">{siteName}</h1>
+        <div className="home-grid">
+          <div className="home-intro tablet:col-span-5 desktop:col-span-4">
+            <RichText data={text} />
+          </div>
+        </div>
+      </HomeContainer>
+    </section>
+  )
+}
+
+function HomeLatestList({ id, title, href, items }: { id: string; title: string; href: string; items: HomeListItem[] }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-8">
+      <HomeContainer>
+        <div className="home-grid home-work-heading items-baseline">
+          <h2 id={`${id}-heading`} className="home-grid-sidebar text-balance">{title}</h2>
+          <SeeAllLink href={href}>View all</SeeAllLink>
+        </div>
+        <ul className="mt-8 list-none p-0 tablet:mt-10 desktop:mt-12">
+          {items.map((item) => {
+            const body = (
+              <>
+                <div className="min-w-0 tablet:col-span-4 tablet:col-start-3 tablet:row-start-1">
+                  <h3 className="heading-4 text-pretty">
+                    {item.title}
+                    {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
+                  </h3>
+                  {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
+                </div>
+                {item.meta && (
+                  <p className="text-body text-text-subtle tabular-nums tablet:col-span-2 tablet:col-start-1 tablet:row-start-1">{item.meta}</p>
+                )}
+              </>
+            )
+            const rowClass = 'flex flex-col gap-1 py-5 tablet:grid tablet:grid-cols-6 tablet:items-baseline tablet:gap-x-10 tablet:gap-y-0 tablet:py-6'
+
+            return (
+              <li key={item.id} className="border-t border-border-strong">
+                {item.href ? (
+                  <Link href={item.href} className={cn('group transition-opacity tablet:hover:opacity-60', rowClass)}>{body}</Link>
+                ) : (
+                  <div className={rowClass}>{body}</div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </HomeContainer>
+    </section>
+  )
+}
+
 function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | null }) {
   const lines = (heading?.trim() || HOME_HERO_TAGLINE).split(/\r?\n/)
 
@@ -235,7 +317,7 @@ function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | n
   )
 }
 
-/** The Home page of either site. valdivia.works reads its own sections from the Valdivia Works global. */
+/** The Home page of either site. valdivia.works reads its own sections from the Valdivia Works Home global. */
 export async function HomePage({ site }: { site: Site }) {
   const studio = site.key === 'studio'
   const payload = await getPayload()
@@ -264,7 +346,23 @@ export async function HomePage({ site }: { site: Site }) {
       ])
   const page = pageResult.docs[0] || null
   const sections = (page?.sections || []) as any[]
-  const heroHeading = sections.find((section: any) => section.blockType === 'hero')?.heading
+  // gabrielvaldivia.com lists its newest Notes and Playground projects.
+  const [latestNotes, latestPlayground] = await Promise.all([
+    sections.some((section: any) => section.blockType === 'latestNotes')
+      ? getPublishedNoteList().then(({ docs }) => latestNoteItems(docs)).catch((error) => {
+          console.error('Latest notes unavailable.', error)
+          return []
+        })
+      : [],
+    sections.some((section: any) => section.blockType === 'latestPlayground')
+      ? getSideProjects().then(({ docs }) => latestPlaygroundItems(docs as any[])).catch((error) => {
+          console.error('Latest playground unavailable.', error)
+          return []
+        })
+      : [],
+  ])
+  const introText = lexicalToPlainText(sections.find((section: any) => section.blockType === 'intro')?.text)
+  const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
   // Describe the page with the headline visitors actually see.
   const structuredData = buildSiteStructuredData([{
     '@type': 'WebPage',
@@ -313,6 +411,17 @@ export async function HomePage({ site }: { site: Site }) {
 
   function renderSection(block: any, i: number, options?: { heroStrip?: boolean }) {
     switch (block.blockType) {
+      case 'intro':
+        return <HomeIntro key={block.id || i} text={block.text} siteName={site.name} />
+
+      case 'latestNotes':
+        if (!latestNotes.length) return null
+        return <HomeLatestList key={block.id || i} id="notes" title={block.title || 'Notes'} href="/notes" items={latestNotes} />
+
+      case 'latestPlayground':
+        if (!latestPlayground.length) return null
+        return <HomeLatestList key={block.id || i} id="playground" title={block.title || 'Playground'} href="/playground" items={latestPlayground} />
+
       case 'hero': {
         const heroProjects = resolveHeroProjects(block.slides || [], projectsResult.docs as any[])
         return (
@@ -480,22 +589,7 @@ export async function HomePage({ site }: { site: Site }) {
             <HomeContainer>
               <div className="home-grid home-work-heading items-baseline">
                 <h2 className="home-grid-sidebar text-balance">{block.title || 'Work'}</h2>
-                <Link
-                  href={block.linkUrl || '/work'}
-                  className="home-grid-main justify-self-end inline-flex items-center gap-1 rounded-sm text-body text-text-muted transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
-                >
-                  {block.linkText || 'See all'}
-                  <svg
-                    aria-hidden="true"
-                    className="size-4 shrink-0 translate-y-px"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M6 4l4 4-4 4" />
-                  </svg>
-                </Link>
+                <SeeAllLink href={block.linkUrl || '/work'}>{block.linkText || 'See all'}</SeeAllLink>
               </div>
             </HomeContainer>
             <div className="home-work-marquee mt-10 tablet:mt-12 desktop:mt-16">

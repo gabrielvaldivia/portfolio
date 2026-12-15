@@ -1,6 +1,26 @@
 {
-  "throughCommit": "abd5f4b126a8092b30afd1acce1ca1be2990489e",
+  "throughCommit": "20af72f64f81fa19c157d1768a492e6514cf0f13",
   "commits": [
+    {
+      "hash": "20af72f64f81fa19c157d1768a492e6514cf0f13",
+      "date": "2026-12-15",
+      "subject": "Group the admin by site and give Valdivia Works its own Home and About"
+    },
+    {
+      "hash": "365eb0f57c2c6998d23eba4d37ba24e49b0b3650",
+      "date": "2026-12-15",
+      "subject": "Open Working together, move Clients to valdivia.works, trim its footer"
+    },
+    {
+      "hash": "a47ec03b6a18c14008faeba865fc74d1789e8c33",
+      "date": "2026-12-15",
+      "subject": "Serve valdivia.works from this site as Valdivia Works"
+    },
+    {
+      "hash": "8407acc61aa36a120fd3601ac4bb0e5980494919",
+      "date": "2026-12-15",
+      "subject": "Fix the changelog entry that broke the last deploy"
+    },
     {
       "hash": "abd5f4b126a8092b30afd1acce1ca1be2990489e",
       "date": "2026-12-14",

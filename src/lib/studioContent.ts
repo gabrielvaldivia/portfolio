@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { getPayload } from './payload'
-import { getHomePage, getPageBySlug } from './queries'
+import { getPageBySlug } from './queries'
 
 type MetaImage = { url?: string | null; width?: number | null; height?: number | null; alt?: string | null }
 
@@ -36,7 +36,7 @@ async function readStudioGlobal<T>(slug: StudioGlobalSlug, depth: number): Promi
   } catch (error) {
     // Before the migration runs, every studio page would repeat a long query error.
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error
-    console.error(`Valdivia Works ${slug} unavailable; using gabrielvaldivia.com content:`, cause instanceof Error ? cause.message : cause)
+    console.error(`Valdivia Works ${slug} unavailable:`, cause instanceof Error ? cause.message : cause)
     return null
   }
 }
@@ -50,12 +50,10 @@ function hasItems(value: unknown): value is unknown[] {
   return Array.isArray(value) && value.length > 0
 }
 
-/** The studio Home: its own sections, or the gabrielvaldivia.com Home ones while it has none. */
+/** The studio Home. gabrielvaldivia.com's Home is personal now, so it is no fallback. */
 export async function getStudioHomePage() {
-  const [studio, personal] = await Promise.all([getStudioHome(), getHomePage()])
-  const personalPage = personal.docs[0]
-  const sections = hasItems(studio?.sections) ? studio.sections : personalPage?.sections || []
-  return { docs: [{ ...personalPage, sections, meta: studio?.meta || null }] }
+  const studio = await getStudioHome()
+  return { docs: [{ sections: hasItems(studio?.sections) ? studio.sections : [], meta: studio?.meta || null }] }
 }
 
 /** The studio About, with the same fallback, plus the Home page its portraits come from. */

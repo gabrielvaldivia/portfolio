@@ -182,8 +182,8 @@ const AboutBlock: Block = {
   labels: { singular: 'About', plural: 'About Sections' },
   fields: [
     sizeFields,
-    { name: 'image', type: 'upload', relationTo: 'media', label: 'Portrait (Light Mode)', admin: { description: 'Shared with the About page.' } },
-    { name: 'imageDark', type: 'upload', relationTo: 'media', label: 'Portrait (Dark Mode)', admin: { description: 'Shared with the About page. Leave empty to use the light portrait.' } },
+    { name: 'image', type: 'upload', relationTo: 'media', label: 'Portrait (Light Mode)', admin: { description: 'The About page uses these only when its Bio has no portrait.' } },
+    { name: 'imageDark', type: 'upload', relationTo: 'media', label: 'Portrait (Dark Mode)', admin: { description: 'Leave empty to use the light portrait.' } },
     { name: 'heading', type: 'text' },
     { name: 'text', type: 'richText' },
   ],
@@ -289,6 +289,32 @@ const CalloutBlock: Block = {
   ],
 }
 
+// ── gabrielvaldivia.com Home ──
+
+const IntroBlock: Block = {
+  slug: 'intro',
+  labels: { singular: 'Intro', plural: 'Intros' },
+  fields: [
+    { name: 'text', type: 'richText', required: true, admin: { description: 'A sentence or two at the top of the page.' } },
+  ],
+}
+
+const LatestNotesBlock: Block = {
+  slug: 'latestNotes',
+  labels: { singular: 'Latest Notes', plural: 'Latest Notes' },
+  fields: [
+    { name: 'title', type: 'text', defaultValue: 'Notes', admin: { description: 'Shows the three newest published notes and a View all link.' } },
+  ],
+}
+
+const LatestPlaygroundBlock: Block = {
+  slug: 'latestPlayground',
+  labels: { singular: 'Latest Playground', plural: 'Latest Playground' },
+  fields: [
+    { name: 'title', type: 'text', defaultValue: 'Playground', admin: { description: 'Shows the first three projects on the Playground page and a View all link.' } },
+  ],
+}
+
 const SocialLinksBlock: Block = {
   slug: 'socialLinks',
   labels: { singular: 'Contact', plural: 'Contact Sections' },
@@ -299,7 +325,7 @@ const SocialLinksBlock: Block = {
       name: 'links',
       type: 'array',
       label: 'Email and Footer Links',
-      admin: { description: 'Email is used by the contact form. All links appear in the site footer.' },
+      admin: { description: 'Email is used by the contact form. All links appear in the site footer; when gabrielvaldivia.com Home has no Contact section, both sites use the Valdivia Works Home links.' },
       fields: [
         {
           name: 'platform',
@@ -339,7 +365,9 @@ const AboutBioSectionBlock: Block = {
   labels: { singular: 'Bio', plural: 'Bio Sections' },
   fields: [
     { name: 'title', label: 'Heading', type: 'text' },
-    { name: 'bio', type: 'richText', admin: { description: 'The full About introduction. Edit the shared light and dark portraits in Home → About.' } },
+    { name: 'bio', type: 'richText', admin: { description: 'The full About introduction.' } },
+    { name: 'portrait', type: 'upload', relationTo: 'media', label: 'Portrait (Light Mode)' },
+    { name: 'portraitDark', type: 'upload', relationTo: 'media', label: 'Portrait (Dark Mode)', admin: { description: 'Leave empty to use the light portrait.' } },
   ],
 }
 
@@ -478,7 +506,7 @@ export const Pages: CollectionConfig = {
         initCollapsed: true,
         description: 'Page sections appear in this order. Chat Knowledge supplies the separate Chat page.',
       },
-      blocks: [HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
+      blocks: [IntroBlock, LatestNotesBlock, LatestPlaygroundBlock, HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
     },
 
     // ── About fields ──

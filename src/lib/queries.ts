@@ -369,19 +369,38 @@ export const getSiteSettings = unstable_cache(async function getSiteSettings() {
   return payload.findGlobal({ slug: 'site-settings' })
 }, ['site-settings'], { revalidate: 3600, tags: ['site-settings'] })
 
+/**
+ * Footer links come from a Contact section: gabrielvaldivia.com Home's when it has one,
+ * otherwise Valdivia Works Home's, so both sites keep their footer without a contact form.
+ */
 export const getFooterSocialLinks = unstable_cache(async function getFooterSocialLinks() {
   const payload = await getPayload()
   const result = await payload.db.drizzle.execute(sql`
-    SELECT link.platform::text AS platform, link.url
-    FROM pages AS page
-    INNER JOIN pages_blocks_social_links AS block
-      ON block._parent_id = page.id
-    INNER JOIN pages_blocks_social_links_links AS link
-      ON link._parent_id = block.id
-    WHERE page.slug = ${'home'}
-    ORDER BY block._order ASC, link._order ASC
+    WITH personal AS (
+      SELECT link.platform::text AS platform, link.url, block._order AS block_order, link._order AS link_order
+      FROM pages AS page
+      INNER JOIN pages_blocks_social_links AS block
+        ON block._parent_id = page.id
+      INNER JOIN pages_blocks_social_links_links AS link
+        ON link._parent_id = block.id
+      WHERE page.slug = ${'home'}
+    ), studio AS (
+      SELECT link.platform::text AS platform, link.url, block._order AS block_order, link._order AS link_order
+      FROM studio_home_blocks_social_links AS block
+      INNER JOIN studio_home_blocks_social_links_links AS link
+        ON link._parent_id = block.id
+    )
+    SELECT platform, url FROM (
+      SELECT 0 AS source, * FROM personal
+      UNION ALL
+      SELECT 1 AS source, * FROM studio WHERE NOT EXISTS (SELECT 1 FROM personal)
+    ) AS links
+    ORDER BY source ASC, block_order ASC, link_order ASC
     LIMIT 8
-  `)
+  `).catch((error) => {
+    console.error('Footer links unavailable.', error)
+    return { rows: [] }
+  })
 
   const rows = Array.isArray(result)
     ? result

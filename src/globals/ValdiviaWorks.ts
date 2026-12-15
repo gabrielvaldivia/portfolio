@@ -30,7 +30,7 @@ export const ValdiviaWorksHome: GlobalConfig = {
   dbName: 'studio_home',
   label: 'Valdivia Works Home',
   admin: {
-    description: 'The valdivia.works Home page. Leave it empty to show the gabrielvaldivia.com Home sections.',
+    description: 'The valdivia.works Home page. Its Contact links also fill both sites\' footers while gabrielvaldivia.com Home has no Contact section.',
   },
   fields: [
     {

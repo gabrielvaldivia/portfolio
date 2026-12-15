@@ -122,6 +122,8 @@ async function fetchContextSources() {
       depth: 0,
       overrideAccess: true,
     }),
+    // Approach and the rest of the studio pitch now live on the Valdivia Works Home.
+    Promise.resolve().then(() => payload.findGlobal({ slug: 'valdivia-works-home', depth: 2 })).catch(() => null),
   ])
 }
 
@@ -151,6 +153,7 @@ export async function buildContext(query = ''): Promise<CachedContext> {
     servicesResult,
     sideProjectsResult,
     annotatedConversations,
+    studioHome,
   ] = await loadContextSources()
 
   const home = homePage.docs[0] as any
@@ -170,7 +173,9 @@ export async function buildContext(query = ''): Promise<CachedContext> {
   let approachItems: string[] = []
   let systemPromptExtra = ''
 
-  for (const section of sections) {
+  // gabrielvaldivia.com Home wins where both homes have the same kind of section.
+  const studioSections = ((studioHome as any)?.sections || []) as any[]
+  for (const section of [...studioSections, ...sections]) {
     if (section.blockType === 'accordion') systemPromptExtra = clip(section.systemPromptExtra, 2_000)
     if (section.blockType === 'callout') {
       availability = clip(section.availability, 300)

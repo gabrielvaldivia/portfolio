@@ -1,5 +1,5 @@
 
-import { getAboutPortraits } from '@/lib/aboutBio'
+import { getAboutPagePortraits } from '@/lib/aboutBio'
 import { AboutBio } from '@/components/AboutBio'
 import { AboutContinuity, AboutSharedElement } from '@/components/AboutContinuity'
 import { Container } from '@/components/Container'
@@ -95,7 +95,8 @@ export async function AboutPage({ site }: { site: Site }) {
     ? publicPreview.homePage
     : homePage || publicPreview?.homePage
   const homeSections = (homeSource?.sections || []) as any[]
-  const { image: portraitImage, darkImage } = getAboutPortraits(
+  const { image: portraitImage, darkImage } = getAboutPagePortraits(
+    aboutSections.find((section: any) => section.blockType === 'aboutBioSection'),
     homeSections.find((section: any) => section.blockType === 'aboutSection'),
   )
   // Match the JSON-LD to what the page shows: the bio headline is the page's h1.

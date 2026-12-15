@@ -150,7 +150,7 @@ const mcpGlobals = {
   },
   'valdivia-works-home': {
     enabled: true,
-    description: 'Home page sections and SEO for valdivia.works. While empty, it shows the gabrielvaldivia.com Home sections.',
+    description: 'Home page sections and SEO for valdivia.works: the hero carousel, Approach, Work and contact form. Its Contact links also fill both sites\' footers when gabrielvaldivia.com Home has none.',
   },
   'valdivia-works-about': {
     enabled: true,

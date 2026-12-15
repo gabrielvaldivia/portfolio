@@ -1210,6 +1210,32 @@ html:has([data-about-intro]) {
   justify-content: space-between;
 }
 
+/* gabrielvaldivia.com's short intro uses the Heading size. */
+.home-intro .rich-text {
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.home-intro .rich-text p + p {
+  margin-top: 0.5em;
+}
+
+@media (min-width: 810px) {
+  .home-intro .rich-text {
+    font-size: 36px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-intro .rich-text {
+    font-size: 48px;
+    line-height: 1.2;
+  }
+}
+
 @media (min-width: 810px) {
   .home-work-heading {
     display: grid;

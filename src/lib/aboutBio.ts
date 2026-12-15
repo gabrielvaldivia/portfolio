@@ -12,7 +12,17 @@ function isPortrait(value: unknown): value is Portrait {
     && typeof value.url === 'string' && Boolean(value.url)
 }
 
-/** Home owns the portraits shared by its About preview and the full About page. */
+/** The About page's Bio owns its portraits; a Home About section can still supply its own. */
+export function getAboutPagePortraits(
+  bio?: { portrait?: unknown; portraitDark?: unknown },
+  homeAbout?: { image?: unknown; imageDark?: unknown },
+) {
+  return getAboutPortraits(isPortrait(bio?.portrait)
+    ? { image: bio.portrait, imageDark: bio.portraitDark }
+    : homeAbout)
+}
+
+/** The portraits of a Home About section, or the built-in portrait. */
 export function getAboutPortraits(section?: { image?: unknown; imageDark?: unknown }) {
   const image: Portrait = isPortrait(section?.image) ? section.image : {
     url: '/images/about-portrait.jpg',
