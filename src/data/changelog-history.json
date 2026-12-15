@@ -1,6 +1,31 @@
 {
-  "throughCommit": "d012d64a8fea45a77a7cccda0ecb6abfca4140cb",
+  "throughCommit": "5374a83f38bd7843c7e4c3c5cdac536c7ce1de85",
   "commits": [
+    {
+      "hash": "5374a83f38bd7843c7e4c3c5cdac536c7ce1de85",
+      "date": "2026-12-15",
+      "subject": "Set the Home lists beside their headings"
+    },
+    {
+      "hash": "ad86729af70b21c70aa251a4a5c44f586f4d0fc0",
+      "date": "2026-12-15",
+      "subject": "Drop the contact links from the gabrielvaldivia.com Home intro"
+    },
+    {
+      "hash": "e23efe663e08eb3afae06518b2afdb31181a130d",
+      "date": "2026-12-15",
+      "subject": "Create the Home talks table before the intro update that needs it"
+    },
+    {
+      "hash": "94346fa09c4edaa3a588f2e9568dec1f4b5920b8",
+      "date": "2026-12-15",
+      "subject": "Move About from the gabrielvaldivia.com menu to a Read more link on Home"
+    },
+    {
+      "hash": "7ab8b70180cbc1116c6b9d6cd736b169c8f8317b",
+      "date": "2026-12-15",
+      "subject": "Add talks and interviews to the gabrielvaldivia.com Home"
+    },
     {
       "hash": "d012d64a8fea45a77a7cccda0ecb6abfca4140cb",
       "date": "2026-12-15",
