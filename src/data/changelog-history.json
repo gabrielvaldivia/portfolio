@@ -1,6 +1,11 @@
 {
-  "throughCommit": "f4a809f935cfd14e051ff085e92bb31b875ff31e",
+  "throughCommit": "096316215a9705d6c488d26d85f2b0da9da54b6c",
   "commits": [
+    {
+      "hash": "096316215a9705d6c488d26d85f2b0da9da54b6c",
+      "date": "2026-12-15",
+      "subject": "Gray the bio in light mode so its links stand out"
+    },
     {
       "hash": "f4a809f935cfd14e051ff085e92bb31b875ff31e",
       "date": "2026-12-15",
