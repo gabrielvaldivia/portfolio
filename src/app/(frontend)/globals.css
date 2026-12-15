@@ -1244,11 +1244,19 @@ body:has([data-no-footer]) > footer {
   margin-top: 0.5em;
 }
 
-/* Valdivia Works is blood orange wherever gabrielvaldivia.com's intro and bio link to it. */
+/* Links in gabrielvaldivia.com's intro and bio stand out by color, and are underlined only on hover or focus. */
+#intro .rich-text a {
+  text-decoration-color: transparent;
+  transition: color 200ms ease-out, text-decoration-color 200ms ease-out;
+}
+
+#intro .rich-text a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+/* Valdivia Works is blood orange wherever they link to it. */
 #intro .rich-text a[href^="https://valdivia.works"] {
   color: var(--color-text-studio);
-  text-decoration: none;
-  transition: color 200ms ease-out;
 }
 
 #intro .rich-text a[href^="https://valdivia.works"]:is(:hover, :focus-visible) {

@@ -1,6 +1,11 @@
 {
-  "throughCommit": "735d1cfb7191f9d8cb8d22d160762745633c9bdc",
+  "throughCommit": "7b04ab5a296c4ee52e066626fbc7cdd935ad383a",
   "commits": [
+    {
+      "hash": "7b04ab5a296c4ee52e066626fbc7cdd935ad383a",
+      "date": "2026-12-15",
+      "subject": "Make the intro text on gabrielvaldivia.com's Home smaller"
+    },
     {
       "hash": "735d1cfb7191f9d8cb8d22d160762745633c9bdc",
       "date": "2026-12-15",
