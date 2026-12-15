@@ -1,3 +1,7 @@
+.tags-field__box {
+  position: relative;
+}
+
 .tags-field__control {
   display: flex;
   flex-wrap: wrap;
@@ -64,8 +68,44 @@
   padding: 0;
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--theme-text);
   outline: none;
   font-size: var(--cms-control-font-size);
   line-height: var(--cms-control-line-height);
+}
+
+.tags-field__menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--cms-input-border);
+  border-radius: var(--cms-control-radius);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  list-style: none;
+}
+
+.tags-field__option {
+  padding: 6px 12px;
+  border-radius: calc(var(--cms-control-radius) - 4px);
+  color: var(--theme-text);
+  font-size: var(--cms-control-font-size);
+  line-height: var(--cms-control-line-height);
+  cursor: pointer;
+}
+
+.tags-field__option[aria-selected='true'] {
+  background: var(--theme-elevation-100);
+}
+
+.tags-field__notice {
+  margin: 6px 0 0;
+  color: var(--theme-elevation-600);
 }
