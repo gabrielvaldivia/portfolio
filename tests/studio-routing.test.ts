@@ -16,7 +16,7 @@ function rewriteOf(response: Response) {
 test('valdivia.works pages render from the studio routes', async () => {
   for (const host of ['valdivia.works', 'www.valdivia.works']) {
     assert.equal(rewriteOf(await responseFor(`https://${host}/`)), '/valdivia-works')
-    for (const path of ['/about', '/work', '/work/dex', '/clients', '/playground', '/playground/sky', '/working-together', '/missing-page']) {
+    for (const path of ['/work', '/work/dex', '/clients', '/playground', '/playground/sky', '/working-together', '/missing-page']) {
       assert.equal(rewriteOf(await responseFor(`https://${host}${path}`)), `/valdivia-works${path}`, `${host}${path}`)
     }
     for (const path of ['/robots.txt', '/sitemap.xml', '/llms.txt']) {
@@ -42,8 +42,26 @@ test('valdivia.works sends gabrielvaldivia.com-only sections there', async () =>
     assert.equal(response.status, 307, path)
     assert.equal(response.headers.get('location'), `https://www.gabrielvaldivia.com${path}`, path)
   }
-  const pricing = await responseFor('https://valdivia.works/pricing')
-  assert.equal(pricing.headers.get('location'), 'https://valdivia.works/working-together')
+})
+
+test("valdivia.works sends its former About page to Home's Info; gabrielvaldivia.com keeps About", async () => {
+  const studio = await responseFor('https://valdivia.works/about')
+  assert.equal(studio.status, 307)
+  assert.equal(studio.headers.get('location'), 'https://valdivia.works/#info')
+  assert.equal((await responseFor('https://www.gabrielvaldivia.com/about')).headers.get('location'), null)
+})
+
+test('Working together lives on valdivia.works, and its earlier addresses lead there', async () => {
+  for (const host of ['valdivia.works', 'www.gabrielvaldivia.com', 'gabrielvaldivia.com']) {
+    for (const path of ['/engagement-models', '/pricing']) {
+      const response = await responseFor(`https://${host}${path}`)
+      assert.equal(response.status, 308, `${host}${path}`)
+      assert.equal(response.headers.get('location'), 'https://valdivia.works/working-together', `${host}${path}`)
+    }
+  }
+  const personal = await responseFor('https://www.gabrielvaldivia.com/working-together')
+  assert.equal(personal.status, 307)
+  assert.equal(personal.headers.get('location'), 'https://valdivia.works/working-together')
 })
 
 test('gabrielvaldivia.com is unaffected and never serves the studio routes', async () => {

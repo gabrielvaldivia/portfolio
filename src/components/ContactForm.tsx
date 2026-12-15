@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import { cn } from '@/lib/cn'
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'error'
@@ -13,12 +13,35 @@ function placeholderFor(error: FieldError | undefined, fallback: string) {
   return error && !error.filled ? error.text : fallback
 }
 
-export function ContactForm({ email }: { email: string }) {
+export type ContactDraft = Record<FieldName, string>
+export const EMPTY_CONTACT_DRAFT: ContactDraft = { fromEmail: '', subject: '', message: '' }
+
+/** The draft lives in the parent, so the two places Home shows this form stay in step. */
+export function ContactForm({ email, draft, onDraftChange }: {
+  email: string
+  draft: ContactDraft
+  onDraftChange: Dispatch<SetStateAction<ContactDraft>>
+}) {
+  const id = useId()
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const [copyLabel, setCopyLabel] = useState('Copy')
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [error, setError] = useState('')
+
+  // Grow with the message, including text typed in the other copy of the form.
+  useLayoutEffect(() => {
+    const textarea = messageRef.current
+    if (!textarea) return
+    textarea.style.height = 'auto'
+    if (draft.message) textarea.style.height = `${textarea.scrollHeight}px`
+  }, [draft.message])
+
+  function changeField(field: FieldName, value: string) {
+    onDraftChange((current) => ({ ...current, [field]: value }))
+    clearFieldError(field)
+    setSubmitState((current) => (current === 'sent' ? 'idle' : current))
+  }
 
   function clearFieldError(field: FieldName) {
     setFieldErrors((current) => {
@@ -44,9 +67,9 @@ export function ContactForm({ email }: { email: string }) {
 
     const form = event.currentTarget
     const formData = new FormData(form)
-    const fromEmail = String(formData.get('fromEmail') || '').trim()
-    const subject = String(formData.get('subject') || '').trim()
-    const message = String(formData.get('message') || '').trim()
+    const fromEmail = draft.fromEmail.trim()
+    const subject = draft.subject.trim()
+    const message = draft.message.trim()
     const nextFieldErrors: FieldErrors = {}
 
     if (!fromEmail) nextFieldErrors.fromEmail = { text: 'Enter your email.', filled: false }
@@ -85,8 +108,7 @@ export function ContactForm({ email }: { email: string }) {
 
       if (!response.ok) throw new Error(result.error || 'Could not send your message.')
 
-      form.reset()
-      messageRef.current?.style.removeProperty('height')
+      onDraftChange(EMPTY_CONTACT_DRAFT)
       setSubmitState('sent')
     } catch (submitError) {
       setSubmitState('error')
@@ -123,8 +145,9 @@ export function ContactForm({ email }: { email: string }) {
           autoComplete="email"
           placeholder={placeholderFor(fieldErrors.fromEmail, 'you@example.com')}
           aria-invalid={Boolean(fieldErrors.fromEmail)}
-          aria-describedby={fieldErrors.fromEmail ? 'contact-from-error' : undefined}
-          onChange={() => clearFieldError('fromEmail')}
+          aria-describedby={fieldErrors.fromEmail ? `${id}-from-error` : undefined}
+          value={draft.fromEmail}
+          onChange={(event) => changeField('fromEmail', event.target.value)}
           className={cn(
             'col-span-5 w-full bg-transparent text-left text-body text-text-strong outline-none',
             fieldErrors.fromEmail ? 'placeholder:text-text-error' : 'placeholder:text-text-muted',
@@ -132,7 +155,7 @@ export function ContactForm({ email }: { email: string }) {
         />
         {fieldErrors.fromEmail && (
           <span
-            id="contact-from-error"
+            id={`${id}-from-error`}
             className={fieldErrors.fromEmail.filled ? 'col-span-5 col-start-2 mt-2 text-caption text-text-error' : 'sr-only'}
           >
             {fieldErrors.fromEmail.text}
@@ -152,8 +175,9 @@ export function ContactForm({ email }: { email: string }) {
           maxLength={160}
           placeholder={placeholderFor(fieldErrors.subject, '')}
           aria-invalid={Boolean(fieldErrors.subject)}
-          aria-describedby={fieldErrors.subject ? 'contact-subject-error' : undefined}
-          onChange={() => clearFieldError('subject')}
+          aria-describedby={fieldErrors.subject ? `${id}-subject-error` : undefined}
+          value={draft.subject}
+          onChange={(event) => changeField('subject', event.target.value)}
           className={cn(
             'col-span-5 w-full bg-transparent text-left text-body text-text-strong outline-none',
             fieldErrors.subject ? 'placeholder:text-text-error' : 'placeholder:text-text-muted',
@@ -161,7 +185,7 @@ export function ContactForm({ email }: { email: string }) {
         />
         {fieldErrors.subject && (
           <span
-            id="contact-subject-error"
+            id={`${id}-subject-error`}
             className={fieldErrors.subject.filled ? 'col-span-5 col-start-2 mt-2 text-caption text-text-error' : 'sr-only'}
           >
             {fieldErrors.subject.text}
@@ -180,13 +204,9 @@ export function ContactForm({ email }: { email: string }) {
           rows={4}
           placeholder={placeholderFor(fieldErrors.message, 'Message')}
           aria-invalid={Boolean(fieldErrors.message)}
-          aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
-          onInput={(event) => {
-            clearFieldError('message')
-            const textarea = event.currentTarget
-            textarea.style.height = 'auto'
-            textarea.style.height = `${textarea.scrollHeight}px`
-          }}
+          aria-describedby={fieldErrors.message ? `${id}-message-error` : undefined}
+          value={draft.message}
+          onChange={(event) => changeField('message', event.target.value)}
           className={cn(
             'block w-full resize-none overflow-hidden bg-transparent text-left text-body text-text-strong outline-none',
             fieldErrors.message ? 'placeholder:text-text-error' : 'placeholder:text-text-muted',
@@ -194,7 +214,7 @@ export function ContactForm({ email }: { email: string }) {
         />
         {fieldErrors.message && (
           <span
-            id="contact-message-error"
+            id={`${id}-message-error`}
             className={fieldErrors.message.filled ? 'mt-2 block text-caption text-text-error' : 'sr-only'}
           >
             {fieldErrors.message.text}

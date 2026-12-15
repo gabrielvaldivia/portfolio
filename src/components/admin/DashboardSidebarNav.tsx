@@ -27,7 +27,6 @@ const personalEntries: NavEntry[] = [
 
 const studioEntries: NavEntry[] = [
   { icon: 'page', label: 'Home', global: 'valdivia-works-home' },
-  { icon: 'page', label: 'About', global: 'valdivia-works-about' },
   { icon: 'clients', label: 'Clients', collection: 'clients' },
   { icon: 'services', label: 'Working together', global: 'working-together' },
   { icon: 'settings', label: 'Settings', global: 'valdivia-works' },

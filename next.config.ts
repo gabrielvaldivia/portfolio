@@ -29,11 +29,6 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       {
-        source: '/engagement-models',
-        destination: '/working-together',
-        permanent: true,
-      },
-      {
         source: '/photo',
         destination: '/photos',
         permanent: true,

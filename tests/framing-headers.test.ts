@@ -47,7 +47,7 @@ test('existing page-specific security policies are preserved', async () => {
 
 test('legacy public URLs redirect to pages with the Campground policy', async () => {
   for (const host of ['gabrielvaldivia.com', 'www.gabrielvaldivia.com']) {
-    for (const [source, destination] of [['/engagement-models', '/working-together'], ['/photo', '/photos'], ['/photo/example', '/photos/example']]) {
+    for (const [source, destination] of [['/photo', '/photos'], ['/photo/example', '/photos/example']]) {
       const redirect = await responseFor(source, host)
       assert.equal(redirect.status, 308)
       assert.equal(redirect.headers.get('location'), `https://${host}${destination}`)

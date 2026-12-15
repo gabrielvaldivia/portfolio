@@ -131,36 +131,6 @@ try {
 
     }
 
-    const readMore = page.getByRole('link', { name: 'Read more', exact: true })
-    await readMore.scrollIntoViewIfNeeded()
-    const intro = page.locator('[data-about-intro="preview"]')
-    const before = await intro.boundingBox()
-    const beforeHeading = await intro.locator('h2').boundingBox()
-    const beforeBio = await intro.locator('.rich-text').boundingBox()
-    const bio = await intro.locator('.rich-text').innerText()
-    await readMore.click()
-    await page.waitForURL('**/about', { timeout: 60000 })
-    await page.waitForTimeout(300)
-    const fullIntro = page.locator('[data-about-intro="full"]')
-    const after = await fullIntro.boundingBox()
-    near(after.x, before.x, 'About keeps horizontal alignment')
-    near(after.y, before.y, 'About keeps reading position')
-    const afterHeading = await fullIntro.locator('h2').boundingBox()
-    const afterBio = await fullIntro.locator('.rich-text').boundingBox()
-    near(afterHeading.y, beforeHeading.y, 'the heading remains in place')
-    near(afterBio.y, beforeBio.y, 'the shared bio remains in place')
-    near(afterBio.height, beforeBio.height, 'the shared bio retains its geometry')
-    assert.equal(await fullIntro.locator('.rich-text').innerText(), bio, 'copy is shared across pages')
-    for (const name of ['Talks', 'Interviews', 'Patents', 'Playground']) {
-      assert.equal(await page.getByRole('heading', { name, exact: true }).count(), 1)
-    }
-    assert.equal(await page.getByRole('link', { name: 'two decades', exact: true }).getAttribute('href'), '/timeline')
-    assert.equal(await page.getByRole('link', { name: 'View timeline', exact: true }).count(), 0)
-
-    await page.goBack()
-    await page.waitForURL(url => url.pathname === '/')
-    await page.waitForTimeout(300)
-    near((await intro.boundingBox()).y, before.y, 'Back restores the reading position without scrolling through the page')
     if (!mobile) {
       await page.setViewportSize({ width: mobile ? 390 : 1600, height: mobile ? 200 : 400 })
       const cappedCard = await page.locator('[data-project-card]').first().boundingBox()
@@ -171,20 +141,20 @@ try {
     if (!mobile) {
       await page.setViewportSize({ width: 2200, height: 1000 })
       const wide = await page.evaluate(() => ({
-        content: document.querySelector('#about .home-page-content').getBoundingClientRect().width,
+        content: document.querySelector('#info .home-page-content').getBoundingClientRect().width,
         tagline: document.querySelector('.home-hero-tagline').getBoundingClientRect().width,
         strip: document.querySelector('.hero-project-strip-viewport').getBoundingClientRect(),
         cardX: document.querySelector('[data-project-card]').getBoundingClientRect().x,
         page: document.documentElement.scrollWidth,
       }))
-      assert.equal(wide.content, 1400, 'content maximum matches production About')
+      assert.equal(wide.content, 1400, 'content keeps its maximum width')
       assert.equal(wide.tagline, 2200, 'hero tagline has no maximum width')
       assert.equal(wide.strip.width, 2200, 'overflow remains visible beyond the grid')
       assert.equal(wide.strip.x, 0, 'strip reaches both viewport edges')
       assert.equal(wide.page, 2200, 'wide layout does not overflow the document')
     }
     assert.deepEqual(errors, [], 'no browser runtime errors')
-    console.log(`PASS: ${mobile ? 'mobile slideshow autoplay and swipe' : 'desktop drag and hover'}, full-width strip, shared About bio, expansion, and Back`)
+    console.log(`PASS: ${mobile ? 'mobile slideshow autoplay and swipe' : 'desktop drag and hover'}, and full-width strip`)
     await page.close()
   }
 } finally {

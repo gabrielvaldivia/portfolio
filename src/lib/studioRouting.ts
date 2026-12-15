@@ -31,7 +31,10 @@ export const PERSONAL_ONLY_PATHS = [
  * Sections that belong to valdivia.works only. On gabrielvaldivia.com they
  * send visitors to the same address there, and the menu leaves them out.
  */
-export const STUDIO_ONLY_PATHS = ['/clients'] as const
+export const STUDIO_ONLY_PATHS = ['/clients', '/working-together'] as const
+
+/** Earlier addresses of the Working together page. */
+const WORKING_TOGETHER_PATHS = ['/engagement-models', '/pricing'] as const
 
 function matchesSection(paths: readonly string[], pathname: string) {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
@@ -54,7 +57,12 @@ export function studioRedirects(): Redirect[] {
     ...STUDIO_ONLY_PATHS.map((path) => (
       { source: path, destination: `${STUDIO_ORIGIN}${path}`, permanent: false, missing: onStudio }
     )),
-    { source: '/pricing', destination: '/working-together', permanent: true, has: onStudio },
+    ...WORKING_TOGETHER_PATHS.flatMap((path) => [
+      { source: path, destination: '/working-together', permanent: true, has: onStudio },
+      { source: path, destination: `${STUDIO_ORIGIN}/working-together`, permanent: true, missing: onStudio },
+    ]),
+    // The studio's About page became the Info section on its Home.
+    { source: '/about', destination: '/#info', permanent: false, has: onStudio },
     // The studio's internal paths only make sense on its own domain.
     { source: STUDIO_PATH_PREFIX, destination: `${STUDIO_ORIGIN}/`, permanent: false, missing: onStudio },
     { source: `${STUDIO_PATH_PREFIX}/:path+`, destination: `${STUDIO_ORIGIN}/:path+`, permanent: false, missing: onStudio },

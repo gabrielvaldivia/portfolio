@@ -17,18 +17,17 @@ const open = async (options = {}) => {
   await page.addStyleTag({ content: '[data-agentation-root], nextjs-portal { display: none !important; }' })
   return { page, errors }
 }
-const underNav = page => page.evaluate(() => document.documentElement.hasAttribute('data-hero-under-nav'))
+const showsLines = page => page.evaluate(() => document.querySelector('.hero-mobile-pagination')?.getAttribute('aria-hidden') === 'false')
 
 try {
   const { page, errors } = await open()
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(300)
-  assert.equal(await underNav(page), false, 'the menu keeps its page color above the hero')
+  assert.equal(await showsLines(page), false, 'the progress lines stay hidden above the hero')
   const carousel = page.locator('.hero-mobile-carousel')
   await carousel.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'start' }))
   await page.waitForTimeout(400)
-  assert.equal(await underNav(page), true, 'the full-screen hero turns the menu icon white')
-  assert.equal(await page.locator('.mobile-site-nav .site-menu-toggle').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)')
+  assert.equal(await showsLines(page), true, 'the full-screen hero shows the progress lines')
 
   // Safari on iPhone runs CSS scroll snapping and native smooth scrolling in a
   // separate process, where they stopped slow swipes between slides. The

@@ -13,7 +13,8 @@ type Props = {
   priority?: boolean
   /** Rendered width hint; defaults to the responsive grid. */
   sizes?: string
-  variant?: 'default' | 'hero'
+  /** `compact` keeps the Work page card's proportions at about half its width. */
+  variant?: 'default' | 'hero' | 'compact'
   tabIndex?: number
   emphasizeHover?: boolean
   /** Heading level for the title; use 2 when the card sits directly under the page h1. */
@@ -22,6 +23,7 @@ type Props = {
 
 export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, priority, sizes = '(max-width: 810px) 100vw, (max-width: 1280px) 50vw, 33vw', variant = 'default', tabIndex, emphasizeHover = false, headingLevel = 3 }: Props) {
   const isHero = variant === 'hero'
+  const isCompact = variant === 'compact'
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   return (
@@ -42,13 +44,14 @@ export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, 
             ? 'group-hover:bg-background-alt-strong-hover'
             : 'group-hover:bg-alt-hover',
           isHero && 'h-full',
+          isCompact && 'aspect-[9/11] tablet:rounded-[24px] desktop:aspect-[7/9] desktop:rounded-[30px]',
         )}
       >
         {/* Project image */}
         <div
           className={cn(
             'relative overflow-hidden',
-            isHero ? 'min-h-0 flex-1' : 'aspect-square',
+            isHero || isCompact ? 'min-h-0 flex-1' : 'aspect-square',
           )}
         >
           {icon ? (
@@ -61,7 +64,7 @@ export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, 
               alt={featuredImage.alt || title}
               fill
               className={cn(
-                'object-cover',
+                isCompact ? 'object-contain' : 'object-cover',
                 !emphasizeHover && 'transition-transform duration-500 group-hover:scale-[1.03]',
               )}
               sizes={sizes}
@@ -74,11 +77,11 @@ export function ProjectCard({ title, slug, subtitle, featuredImage, href, icon, 
           )}
         </div>
         {/* Title and description */}
-        <div className="shrink-0 p-5 tablet:p-7">
-          <Heading className="heading-4 text-text-strong">
+        <div className={cn('shrink-0', isCompact ? 'p-4 pt-2 desktop:p-5 desktop:pt-3' : 'p-5 tablet:p-7')}>
+          <Heading className={cn('text-text-strong', isCompact ? 'text-body' : 'heading-4')}>
             {title}
           </Heading>
-          {subtitle && <p className="text-text-muted text-caption" style={{ marginTop: '8px' }}>{subtitle}</p>}
+          {subtitle && <p className={cn('text-text-muted text-caption', isCompact && 'min-h-[2lh] min-[1440px]:min-h-0')} style={{ marginTop: isCompact ? '2px' : '8px' }}>{subtitle}</p>}
         </div>
       </div>
     </Link>

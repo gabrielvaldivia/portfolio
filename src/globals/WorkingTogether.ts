@@ -4,22 +4,14 @@ import { DEFAULT_ENGAGEMENTS, DEFAULT_WORKING_TOGETHER, WORKING_TOGETHER_KEYS } 
 function engagementFields(model: (typeof DEFAULT_ENGAGEMENTS)[number]): Field[] {
   return [
     { name: 'name', type: 'text', required: true, defaultValue: model.name },
-    {
-      type: 'row',
-      fields: [
-        { name: 'price', type: 'text', required: true, defaultValue: model.price, admin: { width: '50%' } },
-        { name: 'cadence', type: 'text', label: 'Billing cadence', required: true, defaultValue: model.cadence, admin: { width: '50%' } },
-      ],
-    },
     { name: 'availability', type: 'text', required: true, defaultValue: model.availability },
     { name: 'summary', type: 'textarea', label: 'Card summary', required: true, defaultValue: model.summary },
     { name: 'description', type: 'textarea', label: 'Full description', required: true, defaultValue: model.description },
-    { name: 'terms', type: 'textarea', label: 'Billing terms', required: true, defaultValue: model.terms },
     {
       name: 'steps',
       type: 'array',
-      label: 'How it works',
-      labels: { singular: 'Step', plural: 'Steps' },
+      label: 'What you get',
+      labels: { singular: 'Item', plural: 'Items' },
       required: true,
       minRows: 1,
       defaultValue: model.steps.map((text) => ({ text })),
@@ -36,11 +28,15 @@ function engagementFields(model: (typeof DEFAULT_ENGAGEMENTS)[number]): Field[] 
   ]
 }
 
+/**
+ * The Working together page on valdivia.works. Prices, billing terms and a
+ * contact heading were edited here too; the code no longer reads them, and
+ * their columns stay in the database.
+ */
 export const WorkingTogether: GlobalConfig = {
   slug: 'working-together',
   label: 'Working together',
-  admin: { description: 'Edit the Working together page. Saving updates the live page.' },
-  // The shared CMS access rules keep the gated page's content out of the public API.
+  admin: { description: 'The valdivia.works/working-together page. No page links to it, so share its link. Saving updates the live page.' },
   fields: [
     {
       type: 'tabs',
@@ -50,7 +46,6 @@ export const WorkingTogether: GlobalConfig = {
           fields: [
             { name: 'title', type: 'text', required: true, defaultValue: DEFAULT_WORKING_TOGETHER.title },
             { name: 'introduction', type: 'textarea', required: true, defaultValue: DEFAULT_WORKING_TOGETHER.introduction },
-            { name: 'contactHeading', type: 'text', label: 'Contact heading', required: true, defaultValue: DEFAULT_WORKING_TOGETHER.contactHeading },
           ],
         },
         ...DEFAULT_ENGAGEMENTS.map((model, index) => ({

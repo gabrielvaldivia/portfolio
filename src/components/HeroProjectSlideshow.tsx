@@ -660,21 +660,15 @@ export function HeroProjectSlideshow({ projects: initialProjects }: Props) {
     if (!isMobileViewport) return
     const region = regionRef.current
     if (!region) return
-    const root = document.documentElement
     let frame: number | null = null
-    // Flag when the fully expanded carousel sits behind the mobile menu
-    // button, so the button can switch to its on-media color and the
-    // progress lines can appear. React re-renders only when this flips.
+    // Flag when the fully expanded carousel reaches the top of the screen, so
+    // the progress lines can appear. React re-renders only when this flips.
     const update = () => {
       frame = null
-      const toggle = document.querySelector('.mobile-site-nav .site-menu-toggle')?.getBoundingClientRect()
-      const toggleCenter = toggle ? toggle.top + toggle.height / 2 : 36
       const bounds = region.getBoundingClientRect()
       const expanded = prefersReducedMotion || window.scrollY >= expansionDistance.get() - 0.5
-      const underNav = expanded && bounds.top <= toggleCenter && bounds.bottom >= toggleCenter
-      root.toggleAttribute('data-hero-under-nav', underNav)
       // The lines sit at the carousel's top: show them only while most of it is on screen.
-      setIsMobileHeroFullScreen(underNav && bounds.top > -bounds.height / 2)
+      setIsMobileHeroFullScreen(expanded && bounds.top <= 36 && bounds.top > -bounds.height / 2)
     }
     const scheduleUpdate = () => {
       if (frame === null) frame = requestAnimationFrame(update)
@@ -688,7 +682,6 @@ export function HeroProjectSlideshow({ projects: initialProjects }: Props) {
       window.removeEventListener('scroll', scheduleUpdate)
       window.removeEventListener('resize', scheduleUpdate)
       if (frame !== null) cancelAnimationFrame(frame)
-      root.removeAttribute('data-hero-under-nav')
       setIsMobileHeroFullScreen(false)
     }
   }, [expansionDistance, isMobileViewport, prefersReducedMotion])

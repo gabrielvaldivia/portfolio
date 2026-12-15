@@ -1,5 +1,5 @@
 
-import { HomeAboutSection } from '@/components/HomeAboutSection'
+import { HomeInfoSection } from '@/components/HomeInfoSection'
 import { PersonalIntro } from '@/components/PersonalIntro'
 import { ProjectCard } from '@/components/ProjectCard'
 import { Testimonial } from '@/components/Testimonial'
@@ -7,8 +7,9 @@ import { RichText } from '@/components/RichText'
 import { ServicePill } from '@/components/ServicePill'
 import { HScrollContainer } from '@/components/HScrollContainer'
 import { contactLinks, normalizeSocialLink } from '@/lib/socialLinks'
+import { listClientLogos } from '@/lib/clientLogos'
 import { slimResponsiveImage } from '@/lib/responsiveImage'
-import { ContactForm } from '@/components/ContactForm'
+import { HomeContact } from '@/components/HomeContact'
 import { AskMeAnything, AskMeAnythingRestart } from '@/components/AskMeAnything'
 import { HomeHeroHeading } from '@/components/HomeHeroHeading'
 import { HomeHeroProjects } from '@/components/HomeHeroProjects'
@@ -205,7 +206,6 @@ function resolveHeroProjects(slides: any[], projects: any[]) {
   })
 }
 
-
 function SectionWithTitle({
   title,
   children,
@@ -225,27 +225,6 @@ function SectionWithTitle({
       </div>
       <div className="min-w-0">{children}</div>
     </div>
-  )
-}
-
-function SeeAllLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="home-grid-main justify-self-end inline-flex items-center gap-1 rounded-sm text-body text-text-muted transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
-    >
-      {children}
-      <svg
-        aria-hidden="true"
-        className="size-4 shrink-0 translate-y-px"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      >
-        <path d="M6 4l4 4-4 4" />
-      </svg>
-    </Link>
   )
 }
 
@@ -297,6 +276,24 @@ export async function HomePage({ site }: { site: Site }) {
           return undefined
         })
     : undefined
+  // Info holds Approach. Without Info, Approach is a section of its own.
+  const hasInfo = sections.some((section: any) => section.blockType === 'aboutSection')
+  const approachBlock = sections.find((section: any) => section.blockType === 'numberedGrid')
+  const approach = {
+    title: approachBlock?.title || 'Approach',
+    items: (approachBlock?.items || []).map((item: any, index: number) => {
+      const { title, description } = splitApproachItem(item, index)
+      return { id: String(item.id || index), title, description: <RichText data={description} /> }
+    }),
+  }
+  const clientLogos = hasInfo
+    ? await payload.find({ collection: 'clients', where: { logo: { exists: true } }, depth: 1, limit: 100, select: { name: true, logo: true } })
+        .then(({ docs }) => listClientLogos(docs))
+        .catch((error) => {
+          console.error('Client logos unavailable.', error)
+          return []
+        })
+    : []
   const introLinks = introBlock ? contactLinks(await getFooterSocialLinks().catch(() => [])) : []
   const introText = lexicalToPlainText(introBlock?.text)
   const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
@@ -380,7 +377,7 @@ export async function HomePage({ site }: { site: Site }) {
       }
 
       case 'aboutSection':
-        return <HomeAboutSection key={block.id || i} section={block} />
+        return <HomeInfoSection key={block.id || i} section={block} approach={approach} clients={clientLogos} />
 
       case 'hScroll': {
         const items = block.source === 'featuredProjects' ? (block.projects || []) : (block.testimonials || [])
@@ -526,16 +523,8 @@ export async function HomePage({ site }: { site: Site }) {
         if (!likedWorkItems.length) return null
 
         return (
-          <section key={block.id || i}>
-            <HomeContainer>
-              <div className="home-grid home-work-heading items-baseline">
-                <h2 className="home-grid-sidebar text-balance">{block.title || 'Work'}</h2>
-                <SeeAllLink href={block.linkUrl || '/work'}>{block.linkText || 'See all'}</SeeAllLink>
-              </div>
-            </HomeContainer>
-            <div className="home-work-marquee mt-10 tablet:mt-12 desktop:mt-16">
-              <LikedWorkMarqueeRows rows={likedWorkRows} fullRowsUrl={hasMoreLikedWork ? '/api/liked-work' : undefined} />
-            </div>
+          <section key={block.id || i} aria-label={block.title || 'Work'} className="home-work-marquee">
+            <LikedWorkMarqueeRows rows={likedWorkRows} fullRowsUrl={hasMoreLikedWork ? '/api/liked-work' : undefined} />
           </section>
         )
       }
@@ -587,14 +576,7 @@ export async function HomePage({ site }: { site: Site }) {
         return (
           <section key={block.id || i} id="contact" className="h-full scroll-mt-5 tablet:scroll-mt-32">
             <HomeContainer>
-              <div className="flex flex-col items-center gap-10 tablet:gap-12 desktop:gap-16">
-                <h2 className="contact-prompt max-w-4xl text-balance text-center font-normal">
-                  {block.title || "Building something new? Let's talk."}
-                </h2>
-                <div className="w-full max-w-[720px] rounded-[20px] bg-background-alt p-6 tablet:rounded-[30px] tablet:p-8 desktop:rounded-[40px] desktop:p-10">
-                  <ContactForm email={email} />
-                </div>
-              </div>
+              <HomeContact title={block.title || "Building something new? Let's talk."} email={email} />
             </HomeContainer>
           </section>
         )
@@ -615,6 +597,7 @@ export async function HomePage({ site }: { site: Site }) {
           sections
             .filter((block: any) => (
               block.blockType !== 'accordion'
+              && !(hasInfo && block.blockType === 'numberedGrid')
               && !(block.blockType === 'hScroll' && block.source === 'featuredTestimonials')
             ))
             .forEach((block: any) => {

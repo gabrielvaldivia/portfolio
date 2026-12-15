@@ -5,8 +5,8 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useVisiblePathname } from '@/lib/useVisiblePathname'
 import { cn } from '@/lib/cn'
-import { orderPersonalNavigationItems, orderStudioNavigationItems } from '@/lib/siteNavigation'
-import { PERSONAL_SITE, type SiteKey } from '@/lib/sites'
+import { orderPersonalNavigationItems } from '@/lib/siteNavigation'
+import { PERSONAL_SITE } from '@/lib/sites'
 import type { MenuList } from '@/lib/yearList'
 
 type NavMenuPage = {
@@ -16,18 +16,6 @@ type NavMenuPage = {
 
 const fallbackPages: NavMenuPage[] = [{ label: 'Home', url: '/' }]
 
-/** valdivia.works spells out its pages at the top on desktop. gabrielvaldivia.com shows only the menu button. */
-const expandedDesktopPagePool = [
-  { label: 'Home', url: '/' },
-  { label: 'About', url: '/about' },
-  { label: 'Work', url: '/work' },
-  { label: 'Clients', url: '/clients' },
-] as const
-
-const expandedDesktopCollapseOffsets = [196, 124, 60] as const
-
-const desktopNavCollapseThreshold = 64
-const desktopNavExpandThreshold = 16
 const closedMenuSurface = 'bg-neutral-300/45 peer-hover:bg-neutral-300/60 dark:bg-neutral-700/45 dark:peer-hover:bg-neutral-700/60'
 const openMenuSurface = 'bg-floating'
 // The panel is always rendered at full size; clip-path shrinks it to the
@@ -44,32 +32,13 @@ function isNavPageActive(pathname: string, url: string) {
     || (url !== '/' && pathname.startsWith(`${url}/`))
 }
 
-export function NavMenu({ pages, lists = [], site = 'personal' }: { pages?: NavMenuPage[]; lists?: MenuList[]; site?: SiteKey }) {
+/** gabrielvaldivia.com's menu. valdivia.works has none, only ProjectClose on project pages. */
+export function NavMenu({ pages, lists = [] }: { pages?: NavMenuPage[]; lists?: MenuList[] }) {
   const [open, setOpen] = useState(false)
-  const [expandedNavHidden, setExpandedNavHidden] = useState(false)
   const pathname = useVisiblePathname()
   const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot)
-  // A cached shared layout can be prerendered under a different route. Keep
-  // shortcut text identical in server HTML and the first hydration render,
-  // then use the actual browser route without rebuilding the whole page.
-  const shortcutPathname = hydrated ? pathname : '/'
   const isChat = pathname.startsWith('/chat')
-  const navPages = site === 'studio'
-    ? orderStudioNavigationItems(pages || [])
-    : orderPersonalNavigationItems(pages?.length ? pages : fallbackPages)
-  const menuButtonOnly = site === 'personal'
-  const currentShortcutUrl = shortcutPathname === '/'
-    ? '/'
-    : expandedDesktopPagePool.find((page) => isNavPageActive(shortcutPathname, page.url))?.url
-  const desktopPages = expandedDesktopPagePool
-    .filter((page) => page.url !== currentShortcutUrl)
-    .slice(0, 3)
-    // Offsets count from the menu button, so a shorter row takes the last ones.
-    .map((page, index, shown) => ({
-      ...page,
-      collapseOffset: expandedDesktopCollapseOffsets[index + expandedDesktopCollapseOffsets.length - shown.length],
-    }))
-  const expandedControlsHidden = expandedNavHidden || open
+  const navPages = orderPersonalNavigationItems(pages?.length ? pages : fallbackPages)
 
   const handleMenuNavigate = (event: { preventDefault: () => void }, url: string) => {
     if (url !== '/' || pathname !== '/') return
@@ -77,34 +46,6 @@ export function NavMenu({ pages, lists = [], site = 'personal' }: { pages?: NavM
     event.preventDefault()
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
-
-  useEffect(() => {
-    if (menuButtonOnly) return
-    let animationFrame: number | null = null
-
-    const updateExpandedNav = () => {
-      animationFrame = null
-      const latest = window.scrollY
-      setExpandedNavHidden((currentlyHidden) => (
-        currentlyHidden
-          ? latest > desktopNavExpandThreshold
-          : latest >= desktopNavCollapseThreshold
-      ))
-    }
-
-    const handleScroll = () => {
-      if (animationFrame === null) {
-        animationFrame = requestAnimationFrame(updateExpandedNav)
-      }
-    }
-
-    updateExpandedNav()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      if (animationFrame !== null) cancelAnimationFrame(animationFrame)
-    }
-  }, [menuButtonOnly])
 
   return (
     <>
@@ -114,72 +55,14 @@ export function NavMenu({ pages, lists = [], site = 'personal' }: { pages?: NavM
         style={isChat ? { transform: 'translateY(var(--chat-viewport-top, 0px))' } : undefined}
       >
         <div className={cn('relative flex items-center justify-end', isChat && 'chat-nav-content')}>
-          {!menuButtonOnly && (
-            <>
-              <div
-                aria-hidden={expandedControlsHidden}
-                inert={expandedControlsHidden ? true : undefined}
-                className={cn(
-                  'absolute right-16 top-0 flex h-10 items-center gap-6 whitespace-nowrap',
-                  expandedControlsHidden && 'pointer-events-none',
-                )}
-              >
-                {desktopPages.map((page) => (
-                  <div
-                    key={page.collapseOffset}
-                    style={{
-                      opacity: expandedControlsHidden ? 0 : 1,
-                      transform: expandedControlsHidden
-                        ? `translateX(${page.collapseOffset}px) scale(0.82)`
-                        : 'translateX(0) scale(1)',
-                    }}
-                    className="origin-right transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0"
-                  >
-                    <Link
-                      href={page.url}
-                      prefetch
-                      aria-current={isNavPageActive(pathname, page.url) ? 'page' : undefined}
-                      className="rounded-sm text-body text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
-                    >
-                      {page.label}
-                    </Link>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-label="Open navigation menu"
-                aria-expanded={false}
-                aria-hidden={expandedControlsHidden}
-                tabIndex={expandedControlsHidden ? -1 : 0}
-                style={{
-                  opacity: expandedControlsHidden ? 0 : 1,
-                  transform: `scale(${expandedControlsHidden ? 0.82 : 1})`,
-                }}
-                className={cn(
-                  'group absolute right-0 top-0 flex h-10 origin-right items-center rounded-sm text-body text-text-strong transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
-                  expandedControlsHidden && 'pointer-events-none',
-                )}
-              >
-                <span className="text-text-muted transition-colors duration-150 group-hover:text-text-strong group-focus-visible:text-text-strong">
-                  More
-                </span>
-              </button>
-            </>
-          )}
-
           <MorphMenu
             open={open}
             setOpen={setOpen}
-            title={menuButtonOnly ? PERSONAL_SITE.name : undefined}
             pages={navPages}
             lists={lists}
             hydrated={hydrated}
             pathname={pathname}
             onNavigate={handleMenuNavigate}
-            visible={menuButtonOnly || expandedControlsHidden}
           />
         </div>
       </nav>
@@ -193,7 +76,6 @@ export function NavMenu({ pages, lists = [], site = 'personal' }: { pages?: NavM
           <MorphMenu
             open={open}
             setOpen={setOpen}
-            title={menuButtonOnly ? PERSONAL_SITE.name : undefined}
             pages={navPages}
             lists={lists}
             hydrated={hydrated}
@@ -241,24 +123,19 @@ function getMenuItems(items: MenuList['items'], pathname: string | null) {
 function MorphMenu({
   open,
   setOpen,
-  title,
   pages,
   lists,
   hydrated,
   pathname,
   onNavigate,
-  visible = true,
 }: {
   open: boolean
   setOpen: (open: boolean) => void
-  /** gabrielvaldivia.com's name, above its pages. valdivia.works keeps its smaller menu without one. */
-  title?: string
   pages: NavMenuPage[]
   lists: MenuList[]
   hydrated: boolean
   pathname: string
   onNavigate: (event: { preventDefault: () => void }, url: string) => void
-  visible?: boolean
 }) {
   // A page with a list slides over to it, and back returns to the pages. Views
   // are named by their list's url. On a note or project, the menu opens on the
@@ -315,23 +192,12 @@ function MorphMenu({
   }, [open, view])
 
   return (
-    <div
-      aria-hidden={!visible}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: `scale(${visible ? 1 : 0.82})`,
-      }}
-      className={cn(
-        'relative size-10 origin-top-right transition-[opacity,transform] duration-200 ease-out motion-reduce:duration-0',
-        !visible && 'pointer-events-none',
-      )}
-    >
+    <div className="relative size-10">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={open}
-        tabIndex={visible ? 0 : -1}
         className={cn(
           'site-menu-toggle group peer absolute right-0 top-0 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
           'text-text-strong',
@@ -374,27 +240,25 @@ function MorphMenu({
           className="relative overflow-hidden transition-[width,height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0"
           style={size ? { width: size.width, height: size.height } : undefined}
         >
-          {/* With a title, the last page's text sits as far from the bottom as from the left */}
+          {/* The last page's text sits as far from the bottom as from the left */}
           <div
             data-menu-view={PAGES_VIEW}
             aria-hidden={view !== PAGES_VIEW}
             inert={view === PAGES_VIEW ? undefined : true}
-            className={cn('flex flex-col pl-4', title ? 'min-w-[264px] pr-[16.5px] pb-5' : 'min-w-[200px] pt-[4px] pr-12 pb-2', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
+            className={cn('flex min-w-[264px] flex-col pr-[16.5px] pb-5 pl-4', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
           >
-            {title && (
-              // Starts where the dots do, level with the X
-              <div className="mb-3 flex h-10 items-center">
-                <span
-                  className={cn(
-                    'translate-y-[3px] whitespace-nowrap text-text-strong transition-opacity duration-200',
-                    menuText,
-                    open && view === PAGES_VIEW ? 'opacity-100 delay-75' : 'opacity-0',
-                  )}
-                >
-                  {title}
-                </span>
-              </div>
-            )}
+            {/* Starts where the dots do, level with the X */}
+            <div className="mb-3 flex h-10 items-center">
+              <span
+                className={cn(
+                  'translate-y-[3px] whitespace-nowrap text-text-strong transition-opacity duration-200',
+                  menuText,
+                  open && view === PAGES_VIEW ? 'opacity-100 delay-75' : 'opacity-0',
+                )}
+              >
+                {PERSONAL_SITE.name}
+              </span>
+            </div>
             {pages.map((page, index) => {
               const isActive = isNavPageActive(pathname, page.url)
               const shown = open && view === PAGES_VIEW
@@ -405,7 +269,7 @@ function MorphMenu({
                 style: rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : (view !== PAGES_VIEW ? index * 20 : 0)),
                 className: cn(
                   'group/row flex cursor-pointer items-center gap-2 whitespace-nowrap py-1.5 text-left transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
-                  title ? menuText : 'text-body',
+                  menuText,
                   shown ? 'translate-x-0 opacity-100' : 'opacity-0',
                   !shown && view !== PAGES_VIEW && '-translate-x-3',
                   isActive ? 'text-text-strong' : 'text-text-subtle hover:text-text-strong',

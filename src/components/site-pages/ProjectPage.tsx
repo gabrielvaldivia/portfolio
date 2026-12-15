@@ -88,7 +88,7 @@ export async function ProjectPage({ site, slug }: { site: Site; slug: string }) 
     <>
       <JsonLd data={structuredData} />
 
-      <article>
+      <article data-project-page>
         {/* Wide screens: title, description and meta sit in a fixed left sidebar while the work scrolls. */}
         <Container className="wide:max-w-none wide:pl-[560px]">
           {/* Pinned to the browser's left edge; its top padding clears the site header (which stays clickable through it) plus 64px, matching the gap above the work. */}

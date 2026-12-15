@@ -1,6 +1,11 @@
 {
-  "throughCommit": "8cf76fc9d016fad25a70608729712cbe7ae5d0f5",
+  "throughCommit": "58ffea61b5e1ef229fa6f5cf9596f3b8139d20b0",
   "commits": [
+    {
+      "hash": "58ffea61b5e1ef229fa6f5cf9596f3b8139d20b0",
+      "date": "2026-12-15",
+      "subject": "Add Credits to the menu and drop the footer from the list pages"
+    },
     {
       "hash": "5374a83f38bd7843c7e4c3c5cdac536c7ce1de85",
       "date": "2026-12-15",

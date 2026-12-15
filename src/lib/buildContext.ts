@@ -124,7 +124,7 @@ async function fetchContextSources() {
     }),
     // Approach and the rest of the studio pitch now live on the Valdivia Works Home.
     Promise.resolve().then(() => payload.findGlobal({ slug: 'valdivia-works-home', depth: 2 })).catch(() => null),
-    // So is the studio bio: how Gabriel works with founders.
+    // The studio bio says how Gabriel works with founders. No page shows it now.
     Promise.resolve().then(() => payload.findGlobal({ slug: 'valdivia-works-about', depth: 2 })).catch(() => null),
   ])
 }

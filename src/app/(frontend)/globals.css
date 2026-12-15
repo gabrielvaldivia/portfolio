@@ -390,8 +390,7 @@ h1 {
 }
 
 /* Type scale: Display, Heading (h2), Subheading, Body large, Body, Caption, Mono (13/14px utilities). */
-.home-hero-heading,
-.contact-prompt {
+.home-hero-heading {
   font-size: 34px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -437,8 +436,7 @@ h1 {
     font-size: 72px;
   }
 
-  .home-hero-heading,
-  .contact-prompt {
+  .home-hero-heading {
     font-size: 72px;
   }
 
@@ -471,8 +469,7 @@ h1 {
     font-size: 100px;
   }
 
-  .home-hero-heading,
-  .contact-prompt {
+  .home-hero-heading {
     font-size: 100px;
     line-height: 1.05;
     letter-spacing: -0.03em;
@@ -540,11 +537,6 @@ h2,
 
   html.hero-project-pagination-active.hero-project-pagination-free {
     scroll-snap-type: none;
-  }
-
-  /* Set by HeroProjectSlideshow while the full-screen carousel is behind the menu. */
-  html[data-hero-under-nav] .mobile-site-nav .site-menu-toggle[aria-expanded='false'] {
-    color: var(--color-text-on-media-strong);
   }
 
   .hero-intro-snap-point {
@@ -1073,30 +1065,6 @@ img {
   display: block;
 }
 
-/* The portrait stays in place while the expanded bio and sections appear. */
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-group(.about-continuity) {
-  animation-duration: 180ms;
-  animation-timing-function: ease-out;
-}
-
-::view-transition-old(.about-continuity),
-::view-transition-new(.about-continuity) {
-  animation-duration: 180ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
 /* The hero spans the viewport, with shared page gutters and room for the next card. */
 .hero-project-strip {
   --project-strip-gutter: var(--home-gutter);
@@ -1147,8 +1115,7 @@ img {
   cursor: inherit;
 }
 
-.home-page-content,
-.about-page-container:has([data-about-expanded]) {
+.home-page-content {
   max-width: var(--home-max-width);
 }
 
@@ -1156,14 +1123,9 @@ img {
   background: linear-gradient(to bottom, transparent 40%, rgb(0 0 0 / 0.7));
 }
 
-/* Keep history restoration immediate when moving between the shared About sections. */
-html:has([data-about-intro]) {
-  scroll-behavior: auto;
-}
-
 /* One six-column grid connects the homepage sections below the full-width hero. */
 :root {
-  --home-max-width: 1400px; /* Match the production About container. */
+  --home-max-width: 1400px; /* One content width across Home. */
   --home-gutter: 20px;
   --home-grid-gap: 24px;
 }
@@ -1211,14 +1173,18 @@ html:has([data-about-intro]) {
   }
 }
 
-.home-work-heading {
-  display: flex;
-  justify-content: space-between;
-}
-
 /* gabrielvaldivia.com's Home is only its intro and the menu button, without the site name or footer. */
 body:has([data-personal-home]) > :is(.site-header, footer) {
   display: none;
+}
+
+/* Only project pages on valdivia.works have a close button. */
+.project-close {
+  display: none;
+}
+
+body:has([data-project-page]) .project-close {
+  display: block;
 }
 
 /* Credits opens without the site name, keeping its space above the first line. */
@@ -1295,15 +1261,9 @@ body:has([data-no-footer]) > footer {
   }
 }
 
-@media (min-width: 810px) {
-  .home-work-heading {
-    display: grid;
-  }
-}
-
-/* Give the shared mobile About intro room between the portrait and bio. */
+/* Give Info room between the portrait and bio on phones. */
 @media (max-width: 809px) {
-  .about-intro-grid {
+  .home-info-grid {
     row-gap: 48px;
   }
 }

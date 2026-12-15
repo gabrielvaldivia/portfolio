@@ -1,3 +1,4 @@
+import { PERSONAL_SITE, STUDIO_SITE } from './sites'
 import { SITE_ORIGIN, SITE_JOB_TITLE, SITE_PROFILE_URLS, SITE_TAGLINE } from './siteMetadata'
 
 type JsonLdNode = Record<string, unknown>
@@ -34,7 +35,8 @@ export function buildSiteStructuredData(nodes: JsonLdNode[], origin = SITE_ORIGI
         '@type': 'Person',
         '@id': personId,
         name: 'Gabriel Valdivia',
-        url: absoluteSiteUrl('/about', normalizedOrigin),
+        // valdivia.works has no About page.
+        url: absoluteSiteUrl('/about', normalizedOrigin === STUDIO_SITE.origin ? PERSONAL_SITE.origin : normalizedOrigin),
         image: absoluteSiteUrl('/avatar.jpg', normalizedOrigin),
         description: SITE_TAGLINE,
         jobTitle: SITE_JOB_TITLE,

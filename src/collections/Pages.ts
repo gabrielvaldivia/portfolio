@@ -179,12 +179,13 @@ const HScrollBlock: Block = {
 
 const AboutBlock: Block = {
   slug: 'aboutSection',
-  labels: { singular: 'About', plural: 'About Sections' },
+  labels: { singular: 'Info', plural: 'Info Sections' },
   fields: [
     sizeFields,
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Portrait (Light Mode)', admin: { description: 'The About page uses these only when its Bio has no portrait.' } },
     { name: 'imageDark', type: 'upload', relationTo: 'media', label: 'Portrait (Dark Mode)', admin: { description: 'Leave empty to use the light portrait.' } },
-    { name: 'heading', type: 'text' },
+    // Info has no heading of its own now; the column stays in the database.
+    { name: 'heading', type: 'text', admin: { hidden: true } },
     { name: 'text', type: 'richText' },
   ],
 }
@@ -229,7 +230,7 @@ const MarqueeBlock: Block = {
   labels: { singular: 'Work', plural: 'Work Sections' },
   fields: [
     sizeFields,
-    { name: 'title', type: 'text', defaultValue: 'Work', admin: { description: 'Displays work automatically, ranked by visitor likes.' } },
+    { name: 'title', type: 'text', defaultValue: 'Work', admin: { description: 'Displays work automatically, ranked by visitor likes. The title is not shown; screen readers announce it.' } },
     {
       name: 'clients',
       type: 'relationship',
@@ -237,8 +238,8 @@ const MarqueeBlock: Block = {
       hasMany: true,
       admin: { hidden: true },
     },
-    { name: 'linkUrl', type: 'text', defaultValue: '/work' },
-    { name: 'linkText', type: 'text', defaultValue: 'See all' },
+    { name: 'linkUrl', type: 'text', defaultValue: '/work', admin: { hidden: true } },
+    { name: 'linkText', type: 'text', defaultValue: 'See all', admin: { hidden: true } },
     { name: 'speed', type: 'number', defaultValue: 60, admin: { hidden: true } },
     { name: 'fontSize', type: 'number', defaultValue: 48, admin: { hidden: true } },
     { name: 'gap', type: 'number', defaultValue: 60, admin: { hidden: true } },

@@ -68,7 +68,6 @@ try {
             imageLoaded: !image || image.naturalWidth > 0,
             videoMuted: !video || video.muted && video.defaultMuted && video.volume === 0 && video.loop,
             arrowWidth: slide.querySelector('.hero-mobile-caption a[aria-label^="View "]')?.getBoundingClientRect().width ?? null,
-            menuWidth: document.querySelector('.mobile-site-nav button').getBoundingClientRect().width,
             pills: [...slide.querySelectorAll('.hero-project-pills li')].map(pill => ({
               top: pill.getBoundingClientRect().top,
               fontSize: getComputedStyle(pill.firstElementChild).fontSize,
@@ -85,7 +84,7 @@ try {
         near(result.lineWidth, 28, 'horizontal pagination lines')
         near(result.lineHeight, 2, 'thin pagination lines')
         assert.equal(result.paginationCount, 1, 'pagination stays shared between slides')
-        if (result.arrowWidth !== null) near(result.arrowWidth, result.menuWidth, 'project arrow matches the menu button size')
+        if (result.arrowWidth !== null) near(result.arrowWidth, 40, 'project arrow is the size of the other round buttons')
         assert.match(result.mask, /linear-gradient/)
         assert.equal((result.mask.match(/%/g) || []).length, 11, 'mask uses the eased alpha stops')
         result.pills.forEach(pill => {

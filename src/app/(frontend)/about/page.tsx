@@ -3,7 +3,6 @@ import { AboutPage } from '@/components/site-pages/AboutPage'
 import { buildPageMetadata } from '@/lib/pageMetadata'
 import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
 import { getPageBySlug } from '@/lib/queries'
-import { PERSONAL_SITE } from '@/lib/sites'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('about')
@@ -19,5 +18,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600
 
 export default function Page() {
-  return <AboutPage site={PERSONAL_SITE} />
+  return <AboutPage />
 }

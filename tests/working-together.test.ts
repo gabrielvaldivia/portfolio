@@ -43,25 +43,25 @@ before(async () => {
 
 after(async () => { await client.close() })
 
-test('the migration preserves current prices, copy, steps, and ordered example projects', async () => {
+test('the migration preserves current copy, steps, and ordered example projects', async () => {
   const content = await readWorkingTogether(payload)
   assert.equal(content.title, 'Working together')
-  assert.equal(content.engagements[0].price, '$10,000')
-  assert.equal(content.engagements[1].price, '$5,000')
+  assert.deepEqual(content.engagements.map(model => model.name), ['Design Partner', 'Designer in Residence'])
+  // The page leaves out pricing, though its columns stay in the database.
+  assert.doesNotMatch(JSON.stringify(content), /\$\d|billed/i)
   assert.deepEqual(content.engagements.map(model => model.steps.length), [3, 3])
   assert.deepEqual(content.engagements.map(model => model.examples.map(project => project.slug)), [
     ['dex', 'workmate', 'twinsi'], ['sensible', 'supper', 'ora'],
   ])
 })
 
-test('CMS saves change page content and example order, and trigger page revalidation', async () => {
+test('CMS saves change section content and example order, and trigger page revalidation', async () => {
   await payload.updateGlobal({ ...options, data: {
     title: 'Let’s work together',
     introduction: 'A new introduction.',
-    contactHeading: 'Tell me about your project.',
     designerInResidence: {
-      name: 'Embedded designer', price: '$6,000', cadence: '/ month', availability: 'Fully booked',
-      summary: 'Updated card summary.', description: 'Updated full description.', terms: 'Updated terms.',
+      name: 'Embedded designer', availability: 'Fully booked',
+      summary: 'Updated card summary.', description: 'Updated full description.',
       steps: [{ text: 'First revised step.' }, { text: 'Second revised step.' }],
       examples: [6, 4],
     },
@@ -69,16 +69,12 @@ test('CMS saves change page content and example order, and trigger page revalida
   const content = await readWorkingTogether(payload)
   assert.equal(content.title, 'Let’s work together')
   assert.equal(content.introduction, 'A new introduction.')
-  assert.equal(content.contactHeading, 'Tell me about your project.')
   const model = content.engagements[1]
   assert.equal(model.slug, 'designer-in-residence', 'editing the name must preserve existing section links')
   assert.equal(model.name, 'Embedded designer')
-  assert.equal(model.price, '$6,000')
-  assert.equal(model.cadence, '/ month')
   assert.equal(model.availability, 'Fully booked')
   assert.equal(model.summary, 'Updated card summary.')
   assert.equal(model.description, 'Updated full description.')
-  assert.equal(model.terms, 'Updated terms.')
   assert.deepEqual(model.steps, ['First revised step.', 'Second revised step.'])
   assert.deepEqual(model.examples.map(project => project.slug), ['ora', 'sensible'])
   assert.equal(refreshes, 1)
@@ -95,7 +91,7 @@ test('re-running the seed migration leaves saved edits and cleared examples inta
   assert.equal((await client.query<{ count: number }>('SELECT count(*)::int AS count FROM working_together')).rows[0].count, 1)
 })
 
-test('anonymous clients cannot read gated content or update the global', async () => {
+test('anonymous clients cannot read or update the global', async () => {
   await assert.rejects(payload.findGlobal({ slug: 'working-together', overrideAccess: false }))
   await assert.rejects(payload.updateGlobal({ slug: 'working-together', overrideAccess: false, data: { title: 'Unauthorized' } }))
   await assert.rejects(payload.updateGlobal({ ...options, user: { id: 1, collection: 'payload-mcp-api-keys' }, data: { title: 'Unauthorized' } }))

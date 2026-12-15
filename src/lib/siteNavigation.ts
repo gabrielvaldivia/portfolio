@@ -70,31 +70,3 @@ export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items
     .flatMap((item) => (item.url === notesNavigationItem.url ? [studioSiteNavigationItem, item, ...personalListNavigationItems] : [item]))
   return [...pages, creditsNavigationItem]
 }
-
-export const workingTogetherNavigationItem = {
-  label: 'Working together',
-  url: '/working-together',
-} as const satisfies SiteNavigationItem
-
-/** The CMS pages valdivia.works lists in its menu; Playground stays linked from About. */
-const STUDIO_MENU_PATHS = new Set(['/', '/about', '/work', '/clients'])
-
-export const studioFallbackNavigationItems: SiteNavigationItem[] = [
-  { label: 'Home', url: '/' },
-  { label: 'About', url: '/about' },
-  { label: 'Work', url: '/work' },
-  { label: 'Clients', url: '/clients' },
-]
-
-/**
- * valdivia.works keeps the CMS order and titles of its sections, then Working
- * together. Without any of those pages in the CMS it falls back to defaults.
- */
-export function orderStudioNavigationItems<T extends SiteNavigationItem>(items: readonly T[]) {
-  const studioItems: SiteNavigationItem[] = items.filter((item) => STUDIO_MENU_PATHS.has(item.url))
-  const orderedItems = studioItems.length ? studioItems : [...studioFallbackNavigationItems]
-  if (!orderedItems.some((item) => item.url === workingTogetherNavigationItem.url)) {
-    orderedItems.push(workingTogetherNavigationItem)
-  }
-  return orderedItems
-}

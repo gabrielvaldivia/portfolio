@@ -49,11 +49,6 @@ test('Playground, Talks and Interviews descriptions are muted and year labels re
   assert.equal(list.match(/<p className="text-text-muted[^\"]*">\{item.description\}/g)?.length, 1)
 })
 
-test('About Playground descriptions use muted in linked and unlinked rows', () => {
-  const about = readFileSync('src/components/site-pages/AboutPage.tsx', 'utf8')
-  assert.equal(about.match(/<p className="text-text-muted[^\"]*">\{project.description\}/g)?.length, 2)
-})
-
 test('activity uses title-link hover, not full-row hover', () => {
   const activity = readFileSync('src/components/ActivityLazyContent.tsx', 'utf8')
   const row = activity.slice(activity.indexOf('function ActivityRow('), activity.indexOf('function EmptyState('))

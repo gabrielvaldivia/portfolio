@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getSiteSettings } from '@/lib/queries'
 import { SITE_ORIGIN, SITE_TAGLINE, STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
-import { STUDIO_SITE } from '@/lib/sites'
+import { PERSONAL_SITE, STUDIO_SITE } from '@/lib/sites'
 import { getStudioSettings } from '@/lib/studioContent'
 
 /** Site-wide metadata shared by every root layout. */
@@ -36,7 +36,19 @@ export async function generateSiteMetadata(): Promise<Metadata> {
   }
 }
 
-/** valdivia.works: its own name, description and address, with gabrielvaldivia.com's icons. */
+/**
+ * The Valdivia Works logo, in public/. The SVG follows the color scheme; the PNGs are
+ * for browsers that don't take one, and for home screens, which round it themselves.
+ */
+const STUDIO_ICONS: Metadata['icons'] = {
+  icon: [
+    { url: '/valdivia-works-icon-32.png', type: 'image/png', sizes: '32x32' },
+    { url: '/valdivia-works-icon.svg', type: 'image/svg+xml' },
+  ],
+  apple: { url: '/valdivia-works-touch-icon.png', sizes: '180x180' },
+}
+
+/** valdivia.works: its own name, description, address and icons. */
 export async function generateStudioSiteMetadata(): Promise<Metadata> {
   const [settings, studio] = await Promise.all([getSiteSettings() as Promise<any>, getStudioSettings()])
   const title = studio?.siteTitle || STUDIO_SITE.name
@@ -47,13 +59,10 @@ export async function generateStudioSiteMetadata(): Promise<Metadata> {
     title,
     description,
     metadataBase: new URL(STUDIO_SITE.origin),
-    authors: [{ name: 'Gabriel Valdivia', url: '/about' }],
+    authors: [{ name: 'Gabriel Valdivia', url: `${PERSONAL_SITE.origin}/about` }],
     creator: 'Gabriel Valdivia',
     publisher: STUDIO_SITE.name,
-    icons: {
-      icon: settings?.favicon?.url || undefined,
-      apple: settings?.appleTouchIcon?.url || undefined,
-    },
+    icons: STUDIO_ICONS,
     openGraph: {
       title,
       siteName: title,

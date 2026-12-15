@@ -42,7 +42,7 @@ export default async function SideProjectPage({ params }: { params: Promise<{ sl
   return (
     <>
 
-      <article>
+      <article data-project-page>
         <Container>
           <div className="pb-20">
             <h1 className="text-[34px] tablet:hidden">{project.title}</h1>

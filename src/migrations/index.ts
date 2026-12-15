@@ -37,6 +37,9 @@ import * as migration_20261215_230000_personal_intro_and_about from './20261215_
 import * as migration_20261215_235000_home_talks from './20261215_235000_home_talks';
 import * as migration_20261215_240000_shorten_personal_intro from './20261215_240000_shorten_personal_intro';
 import * as migration_20261216_000000_shorten_copy from './20261216_000000_shorten_copy';
+import * as migration_20261216_010000_studio_home_copy_and_order from './20261216_010000_studio_home_copy_and_order';
+import * as migration_20261216_020000_working_together_copy from './20261216_020000_working_together_copy';
+import * as migration_20261216_030000_studio_approach_third_person from './20261216_030000_studio_approach_third_person';
 
 export const migrations = [
   {
@@ -233,5 +236,20 @@ export const migrations = [
     up: migration_20261216_000000_shorten_copy.up,
     down: migration_20261216_000000_shorten_copy.down,
     name: '20261216_000000_shorten_copy',
+  },
+  {
+    up: migration_20261216_010000_studio_home_copy_and_order.up,
+    down: migration_20261216_010000_studio_home_copy_and_order.down,
+    name: '20261216_010000_studio_home_copy_and_order',
+  },
+  {
+    up: migration_20261216_020000_working_together_copy.up,
+    down: migration_20261216_020000_working_together_copy.down,
+    name: '20261216_020000_working_together_copy',
+  },
+  {
+    up: migration_20261216_030000_studio_approach_third_person.up,
+    down: migration_20261216_030000_studio_approach_third_person.down,
+    name: '20261216_030000_studio_approach_third_person',
   },
 ];

@@ -10,7 +10,6 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: SitemapEntry['change
   { path: '/', changeFrequency: 'weekly', priority: 1 },
   { path: '/work', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/working-together', changeFrequency: 'monthly', priority: 0.9 },
-  { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/clients', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/playground', changeFrequency: 'weekly', priority: 0.6 },
 ]

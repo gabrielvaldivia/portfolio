@@ -20,10 +20,10 @@ const seoGroup = (): Field => ({
 })
 
 /**
- * valdivia.works has its own Home and About, edited apart from the
- * gabrielvaldivia.com pages. Work, Clients, Playground and Working together are
- * shared and edited in their usual places. Short table prefixes keep Postgres
- * names for nested blocks under 63 characters.
+ * valdivia.works has its own Home, edited apart from the gabrielvaldivia.com
+ * pages. Work, Clients, Playground and Working together are shared and edited in
+ * their usual places. Short table prefixes keep Postgres names for nested blocks
+ * under 63 characters.
  */
 export const ValdiviaWorksHome: GlobalConfig = {
   slug: 'valdivia-works-home',
@@ -44,12 +44,16 @@ export const ValdiviaWorksHome: GlobalConfig = {
   ],
 }
 
+/**
+ * valdivia.works no longer has an About page and the admin sidebar leaves this
+ * out. The content stays: the gabrielvaldivia.com chat still reads its bio.
+ */
 export const ValdiviaWorksAbout: GlobalConfig = {
   slug: 'valdivia-works-about',
   dbName: 'studio_about',
   label: 'Valdivia Works About',
   admin: {
-    description: 'The valdivia.works About page. Leave it empty to show the gabrielvaldivia.com About sections.',
+    description: 'Not shown on valdivia.works, whose About page was removed. The gabrielvaldivia.com chat still reads the bio.',
   },
   fields: [
     {

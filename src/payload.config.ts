@@ -150,11 +150,11 @@ const mcpGlobals = {
   },
   'valdivia-works-home': {
     enabled: true,
-    description: 'Home page sections and SEO for valdivia.works: the hero carousel, Approach, Work and contact form. Its Contact links also fill both sites\' footers when gabrielvaldivia.com Home has none.',
+    description: 'Home page sections and SEO for valdivia.works: the hero carousel, Info, Approach, contact form and Work. Its Contact links also fill both sites\' footers when gabrielvaldivia.com Home has none.',
   },
   'valdivia-works-about': {
     enabled: true,
-    description: 'About page sections and SEO for valdivia.works. While empty, it shows the gabrielvaldivia.com About sections.',
+    description: 'Content of the removed valdivia.works About page. No page shows it; the gabrielvaldivia.com chat still reads its bio.',
   },
   'valdivia-works': {
     enabled: true,

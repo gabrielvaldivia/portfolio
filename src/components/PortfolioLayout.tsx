@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import { NavMenu } from '@/components/NavMenu'
+import { ProjectClose } from '@/components/ProjectClose'
 import { SiteHeader, SiteHeaderFallback } from '@/components/SiteHeader'
+import { StudioLogo } from '@/components/StudioLogo'
 import { Footer } from '@/components/Footer'
 import { AgentationToolbar } from '@/components/AgentationToolbar'
 import { OverlayManager } from '@/components/OverlayManager'
@@ -17,7 +19,7 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
   const [settings, footerLinks, navigationPages, menuLists] = await Promise.all([
     getSiteSettings(),
     getFooterSocialLinks(),
-    getNavigationPages(),
+    studio ? undefined : getNavigationPages(),
     studio ? undefined : getMenuLists(),
   ])
 
@@ -33,11 +35,13 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
     .filter((link: any) => link !== emailLink)
     .slice(0, 4)
 
+  const header = { name: site.name, logo: studio ? <StudioLogo className="size-8 shrink-0" /> : undefined }
+
   const content = (
     <>
       <OverlayManager overlays={(s?.overlays as any[]) || []} />
-      <NavMenu pages={navigationPages} lists={menuLists} site={site.key} />
-      <Suspense fallback={<SiteHeaderFallback name={site.name} />}><SiteHeader name={site.name} /></Suspense>
+      {studio ? <ProjectClose /> : <NavMenu pages={navigationPages} lists={menuLists} />}
+      <Suspense fallback={<SiteHeaderFallback {...header} />}><SiteHeader {...header} /></Suspense>
       <PageTransition>{children}</PageTransition>
       <Footer email={footerEmail} showLinks={!studio} socialLinks={footerSocialLinks} />
       <AgentationToolbar />
