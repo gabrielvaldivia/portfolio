@@ -1,6 +1,11 @@
 {
-  "throughCommit": "096316215a9705d6c488d26d85f2b0da9da54b6c",
+  "throughCommit": "7c08bf26734a896c6e33aab4eb770d9f4ac6c823",
   "commits": [
+    {
+      "hash": "7c08bf26734a896c6e33aab4eb770d9f4ac6c823",
+      "date": "2026-12-15",
+      "subject": "Darken the bio in light mode to 70% black"
+    },
     {
       "hash": "096316215a9705d6c488d26d85f2b0da9da54b6c",
       "date": "2026-12-15",
