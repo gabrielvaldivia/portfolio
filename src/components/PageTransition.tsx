@@ -1,10 +1,10 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { useVisiblePathname } from '@/lib/useVisiblePathname'
 import { useEffect, useState } from 'react'
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = useVisiblePathname()
   const isChat = pathname.startsWith('/chat')
   const transitionKey = isChat ? 'chat' : pathname
   const [route, setRoute] = useState({ key: transitionKey, animate: false })

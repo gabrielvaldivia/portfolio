@@ -11,6 +11,7 @@ import {
   hasEngagementAccess,
   isValidEngagementEmail,
   normalizeEngagementEmail,
+  siteForHost,
 } from '@/lib/engagementAccess'
 import { assertSameOrigin, readJSONBody, requestErrorResponse } from '@/lib/httpRequest'
 
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       if (rateLimit.allowed) {
         stage = 'save-email'
         const payload = await getPayload()
-        await queueEngagementNotification(payload.db.drizzle, engagementNotification(email))
+        await queueEngagementNotification(payload.db.drizzle, engagementNotification(email, new Date(), siteForHost(request.headers.get('host'))))
         invalidateBackgroundWork()
       }
     }

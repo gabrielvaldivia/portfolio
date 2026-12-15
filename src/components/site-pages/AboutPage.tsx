@@ -5,10 +5,9 @@ import { AboutContinuity, AboutSharedElement } from '@/components/AboutContinuit
 import { Container } from '@/components/Container'
 import { FitText } from '@/components/FitText'
 import { PayloadImage } from '@/components/PayloadImage'
-import { buildPageMetadata } from '@/lib/pageMetadata'
-import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
 import { getPageBySlug, getSideProjects } from '@/lib/queries'
-import type { Metadata } from 'next'
+import { getStudioAboutPages } from '@/lib/studioContent'
+import type { Site } from '@/lib/sites'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { HoverArrow, HoverChevron } from '@/components/Icons'
@@ -68,37 +67,34 @@ function AboutSection({
   )
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPageBySlug('about')
-
-  return withSiteSocialDefaults(buildPageMetadata(page, {
-    fallbackTitle: 'About',
-    fallbackDescription: 'Gabriel Valdivia is a fractional Head of Design for early-stage startups, with experience at Meta, Google, CNN, and Patreon.',
-    canonicalPath: '/about',
-    markdownPath: '/about.md',
-  }))
+async function getAboutPages(site: Site) {
+  if (site.key === 'studio') return getStudioAboutPages()
+  const [aboutPage, homePage] = await Promise.all([getPageBySlug('about'), getPageBySlug('home')])
+  return { aboutPage, homePage }
 }
 
-export const revalidate = 3600
-
-export default async function AboutPage() {
-  const [localPage, sideProjectsResult, homePage] = await Promise.all([
-    getPageBySlug('about'),
+/** The About page of either site. valdivia.works reads its own sections from the Valdivia Works global. */
+export async function AboutPage({ site }: { site: Site }) {
+  const [{ aboutPage: localPage, homePage }, sideProjectsResult] = await Promise.all([
+    getAboutPages(site),
     getSideProjects(),
-    getPageBySlug('home'),
   ])
-  const publicPreview = process.env.NODE_ENV === 'development' && !localPage
+  const missingLocally = site.key === 'studio' ? !(localPage?.aboutSections as unknown[] | undefined)?.length : !localPage
+  const publicPreview = process.env.NODE_ENV === 'development' && missingLocally
     ? await getPublicAboutPreview().catch((error) => {
         console.error('Public about preview unavailable.', error)
         return null
       })
     : null
-  const page = localPage || publicPreview?.aboutPage
+  const page = missingLocally && publicPreview?.aboutPage ? publicPreview.aboutPage : localPage
   const sideProjects = (sideProjectsResult.docs.length
     ? sideProjectsResult.docs
     : publicPreview?.sideProjects || []) as any[]
   const aboutSections = (page?.aboutSections as any[]) || []
-  const homeSections = ((homePage || publicPreview?.homePage)?.sections || []) as any[]
+  const homeSource = site.key === 'studio' && publicPreview?.homePage && !(homePage?.sections as unknown[] | undefined)?.length
+    ? publicPreview.homePage
+    : homePage || publicPreview?.homePage
+  const homeSections = (homeSource?.sections || []) as any[]
   const { image: portraitImage, darkImage } = getAboutPortraits(
     homeSections.find((section: any) => section.blockType === 'aboutSection'),
   )
@@ -106,14 +102,14 @@ export default async function AboutPage() {
   const bioHeading = aboutSections.find((section: any) => section.blockType === 'aboutBioSection')?.title
   const structuredData = buildSiteStructuredData([{
     '@type': 'ProfilePage',
-    '@id': absoluteSiteUrl('/about#profile-page'),
-    url: absoluteSiteUrl('/about'),
+    '@id': absoluteSiteUrl('/about#profile-page', site.origin),
+    url: absoluteSiteUrl('/about', site.origin),
     name: 'About',
     ...(typeof bioHeading === 'string' && bioHeading.trim() ? { description: bioHeading.trim() } : {}),
     inLanguage: 'en-US',
-    isPartOf: websiteReference(),
-    mainEntity: personReference(),
-  }])
+    isPartOf: websiteReference(site.origin),
+    mainEntity: personReference(site.origin),
+  }], site.origin, site.name)
 
   const renderMediaList = (items: any[]) => (
     <div className="flex flex-col gap-8">

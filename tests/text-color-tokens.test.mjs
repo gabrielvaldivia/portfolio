@@ -50,7 +50,7 @@ test('Playground descriptions are muted and year labels retain their body color'
 })
 
 test('About Playground descriptions use muted in linked and unlinked rows', () => {
-  const about = readFileSync('src/app/(frontend)/about/page.tsx', 'utf8')
+  const about = readFileSync('src/components/site-pages/AboutPage.tsx', 'utf8')
   assert.equal(about.match(/<p className="text-text-muted[^\"]*">\{project.description\}/g)?.length, 2)
 })
 

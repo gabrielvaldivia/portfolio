@@ -60,4 +60,17 @@ test('allows same-site or absent origins and rejects cross-site requests', () =>
     })),
     (error) => expectRequestError(error, 403),
   )
+  // A second domain served by the same app: the URL names the server, Host the domain.
+  assert.doesNotThrow(() => assertSameOrigin(new Request('https://example.com/api', {
+    headers: { host: 'studio.example', origin: 'https://studio.example' },
+  })))
+  for (const origin of ['https://attacker.example', 'http://studio.example', 'not a url']) {
+    assert.throws(
+      () => assertSameOrigin(new Request('https://example.com/api', {
+        headers: { host: 'studio.example', origin },
+      })),
+      (error) => expectRequestError(error, 403),
+      origin,
+    )
+  }
 })

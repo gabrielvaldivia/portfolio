@@ -18,10 +18,9 @@ import {
   personReference,
   websiteReference,
 } from '@/lib/structuredData'
+import type { Site } from '@/lib/sites'
 
-export const revalidate = 3600
-
-export async function generateStaticParams() {
+export async function projectStaticParams() {
   try {
     const slugs = await getProjectSlugs()
     return slugs.map((slug) => ({ slug }))
@@ -30,8 +29,7 @@ export async function generateStaticParams() {
   }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params
+export async function projectPageMetadata(slug: string): Promise<Metadata> {
   const project = await getProjectBySlug(slug)
   if (!project) return {}
   const canonicalPath = `/work/${encodeURIComponent(slug)}`
@@ -50,8 +48,7 @@ function MetaRow({ label, children, baseline }: { label: string; children: React
   )
 }
 
-export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
+export async function ProjectPage({ site, slug }: { site: Site; slug: string }) {
   const project = await getProjectBySlug(slug)
   if (!project) notFound()
 
@@ -69,16 +66,16 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     : undefined
   const structuredData = buildSiteStructuredData([{
     '@type': 'WebPage',
-    '@id': absoluteSiteUrl(`${canonicalPath}#webpage`),
-    url: absoluteSiteUrl(canonicalPath),
+    '@id': absoluteSiteUrl(`${canonicalPath}#webpage`, site.origin),
+    url: absoluteSiteUrl(canonicalPath, site.origin),
     name: project.title,
     ...(description ? { description } : {}),
     inLanguage: 'en-US',
-    isPartOf: websiteReference(),
-    author: personReference(),
+    isPartOf: websiteReference(site.origin),
+    author: personReference(site.origin),
     mainEntity: {
       '@type': 'CreativeWork',
-      '@id': absoluteSiteUrl(`${canonicalPath}#project`),
+      '@id': absoluteSiteUrl(`${canonicalPath}#project`, site.origin),
       name: project.title,
       ...(description ? { description } : {}),
       ...(projectYear ? { dateCreated: projectYear } : {}),
@@ -86,7 +83,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       ...(services.length ? { keywords: services.map(entityName).filter(Boolean) } : {}),
       ...(contributors.length ? { contributor: contributors } : {}),
     },
-  }])
+  }], site.origin, site.name)
   return (
     <>
       <JsonLd data={structuredData} />

@@ -16,20 +16,17 @@ import { resolveHeroTestimonial } from '@/lib/heroTestimonial'
 import { LikedWorkMarqueeRows } from '@/components/LikedWorkMarqueeRows'
 import { buildLikedWorkMarqueeItems, getInitialLikedWorkRows, splitLikedWorkRows } from '@/lib/likedWorkMarquee'
 import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
-import { buildPageMetadata } from '@/lib/pageMetadata'
-import { withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
-import { SITE_DESCRIPTION, SITE_TAGLINE } from '@/lib/siteMetadata'
+import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
 import { getHomePage, getRepeatedQuestions } from '@/lib/queries'
+import { getStudioHomePage } from '@/lib/studioContent'
+import type { Site } from '@/lib/sites'
 import { getPayload, isPayloadUnavailable } from '@/lib/payload'
 import { getFAQItemsFromSections } from '@/lib/buildContext'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { cn } from '@/lib/cn'
 import Link from 'next/link'
-import type { Metadata } from 'next'
-
-export const revalidate = 3600
 
 const PUBLIC_CMS_API = 'https://www.gabrielvaldivia.com/api'
 const HOME_HERO_TAGLINE = SITE_TAGLINE
@@ -84,21 +81,6 @@ async function getPublicHomepagePreview() {
   ])
 
   return [pageResult, services, [], projectsResult, likedWorkResult] as const
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  const page = (await getHomePage()).docs[0] as { meta?: { title?: string | null; description?: string | null } | null } | undefined
-  const meta = page?.meta
-  // A description that only repeats the title gives search results nothing new to show.
-  const description = meta?.description && meta.description.trim() !== meta.title?.trim()
-    ? meta.description
-    : SITE_DESCRIPTION
-
-  return withSiteSocialDefaults(buildPageMetadata({ ...page, meta: { ...meta, description } }, {
-    fallbackTitle: SITE_TAGLINE.replace(/\.$/, ''),
-    fallbackDescription: SITE_DESCRIPTION,
-    canonicalPath: '/',
-  }))
 }
 
 function normalizeAskedQuestion(question: string) {
@@ -253,8 +235,11 @@ function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | n
   )
 }
 
-export default async function HomePage() {
+/** The Home page of either site. valdivia.works reads its own sections from the Valdivia Works global. */
+export async function HomePage({ site }: { site: Site }) {
+  const studio = site.key === 'studio'
   const payload = await getPayload()
+  // Without a local database, preview with the public content (the studio's Home shows it until it has its own).
   const usePublicPreview = process.env.NODE_ENV === 'development' && isPayloadUnavailable(payload)
   const [pageResult, services, askedQuestions, projectsResult, likedWorkResult] = usePublicPreview
     ? await getPublicHomepagePreview().catch((error) => {
@@ -262,9 +247,10 @@ export default async function HomePage() {
         return [{ docs: [] }, { docs: [] }, [], { docs: [] }, []] as const
       })
     : await Promise.all([
-        getHomePage(),
+        studio ? getStudioHomePage() : getHomePage(),
         payload.find({ collection: 'services', sort: 'order', limit: 20, where: { featured: { equals: true } }, select: { title: true } }),
-        getRepeatedQuestions().catch((error) => {
+        // Asked questions come from the chat, which valdivia.works does not have.
+        studio ? [] : getRepeatedQuestions().catch((error) => {
           console.error('Asked questions unavailable.', error)
           return []
         }),
@@ -282,16 +268,16 @@ export default async function HomePage() {
   // Describe the page with the headline visitors actually see.
   const structuredData = buildSiteStructuredData([{
     '@type': 'WebPage',
-    '@id': absoluteSiteUrl('/#webpage'),
-    url: absoluteSiteUrl('/'),
-    name: 'Gabriel Valdivia',
+    '@id': absoluteSiteUrl('/#webpage', site.origin),
+    url: absoluteSiteUrl('/', site.origin),
+    name: site.name,
     description: (typeof heroHeading === 'string' && heroHeading.trim()
       ? heroHeading
       : HOME_HERO_TAGLINE).replace(/\s+/g, ' ').trim(),
     inLanguage: 'en-US',
-    isPartOf: websiteReference(),
-    mainEntity: personReference(),
-  }])
+    isPartOf: websiteReference(site.origin),
+    mainEntity: personReference(site.origin),
+  }], site.origin, site.name)
   const homepageTestimonials = sections.find((section: any) => (
     section.blockType === 'hScroll' && section.source === 'featuredTestimonials'
   ))?.testimonials || []

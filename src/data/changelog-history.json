@@ -1,6 +1,16 @@
 {
-  "throughCommit": "cf1bee0f94c3843609572fe6da1db92c1920f6d2",
+  "throughCommit": "abd5f4b126a8092b30afd1acce1ca1be2990489e",
   "commits": [
+    {
+      "hash": "abd5f4b126a8092b30afd1acce1ca1be2990489e",
+      "date": "2026-12-14",
+      "subject": "Add view-on-website link to note emails"
+    },
+    {
+      "hash": "89d62a127141c3aeef8a77690c8d4dc42a59c94d",
+      "date": "2026-12-11",
+      "subject": "Move the case study sidebar to 3000px and align leading text with its title"
+    },
     {
       "hash": "cf1bee0f94c3843609572fe6da1db92c1920f6d2",
       "date": "2026-12-11",

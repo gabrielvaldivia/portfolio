@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useVisiblePathname } from '@/lib/useVisiblePathname'
 
-function SiteHeaderFrame({ pinned = false }: { pinned?: boolean }) {
+function SiteHeaderFrame({ name, pinned = false }: { name: string; pinned?: boolean }) {
   return (
     <header className="site-header relative h-[94px] px-5 tablet:h-[114px] tablet:px-10">
       {/* On very wide case studies the name stays put above the fixed sidebar. */}
@@ -12,20 +12,22 @@ function SiteHeaderFrame({ pinned = false }: { pinned?: boolean }) {
           href="/"
           className="inline-flex h-10 items-center text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content"
         >
-          Gabriel Valdivia
+          {name}
         </Link>
       </div>
     </header>
   )
 }
 
-export function SiteHeaderFallback() {
-  return <SiteHeaderFrame />
+const DEFAULT_NAME = 'Gabriel Valdivia'
+
+export function SiteHeaderFallback({ name = DEFAULT_NAME }: { name?: string }) {
+  return <SiteHeaderFrame name={name} />
 }
 
-export function SiteHeader() {
-  const pathname = usePathname()
+export function SiteHeader({ name = DEFAULT_NAME }: { name?: string }) {
+  const pathname = useVisiblePathname()
   if (pathname.startsWith('/chat')) return null
 
-  return <SiteHeaderFrame pinned={/^\/work\/[^/]+\/?$/.test(pathname)} />
+  return <SiteHeaderFrame name={name} pinned={/^\/work\/[^/]+\/?$/.test(pathname)} />
 }

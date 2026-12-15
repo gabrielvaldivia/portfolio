@@ -155,13 +155,13 @@ export function markdownDocument(title: string, sections: Array<string | null | 
 
 export function markdownResponse(
   markdown: string,
-  options: { contentType?: 'text/markdown' | 'text/plain'; htmlPath?: string; maxAge?: number } = {},
+  options: { contentType?: 'text/markdown' | 'text/plain'; htmlPath?: string; maxAge?: number; origin?: string } = {},
 ) {
   const links = [
     options.htmlPath
-      ? `<${absoluteSiteUrl(options.htmlPath)}>; rel="alternate"; type="text/html"`
+      ? `<${absoluteSiteUrl(options.htmlPath, options.origin)}>; rel="alternate"; type="text/html"`
       : null,
-    `<${absoluteSiteUrl('/llms.txt')}>; rel="describedby"`,
+    `<${absoluteSiteUrl('/llms.txt', options.origin)}>; rel="describedby"`,
   ].filter(Boolean).join(', ')
 
   return new Response(markdown, {

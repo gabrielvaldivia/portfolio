@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getSiteSettings } from '@/lib/queries'
-import { SITE_ORIGIN, SITE_TAGLINE } from '@/lib/siteMetadata'
+import { SITE_ORIGIN, SITE_TAGLINE, STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
+import { STUDIO_SITE } from '@/lib/sites'
+import { getStudioContent } from '@/lib/studioContent'
 
 /** Site-wide metadata shared by every root layout. */
 export async function generateSiteMetadata(): Promise<Metadata> {
@@ -30,6 +32,39 @@ export async function generateSiteMetadata(): Promise<Metadata> {
       title,
       description,
       images: settings?.socialImage?.url ? [settings.socialImage.url] : undefined,
+    },
+  }
+}
+
+/** valdivia.works: its own name, description and address, with gabrielvaldivia.com's icons. */
+export async function generateStudioSiteMetadata(): Promise<Metadata> {
+  const [settings, studio] = await Promise.all([getSiteSettings() as Promise<any>, getStudioContent()])
+  const title = studio?.siteTitle || STUDIO_SITE.name
+  const description = studio?.siteDescription || STUDIO_DESCRIPTION
+  const studioImage = studio?.socialImage && typeof studio.socialImage === 'object' ? studio.socialImage.url : undefined
+  const socialImage = studioImage || settings?.socialImage?.url || undefined
+  return {
+    title,
+    description,
+    metadataBase: new URL(STUDIO_SITE.origin),
+    authors: [{ name: 'Gabriel Valdivia', url: '/about' }],
+    creator: 'Gabriel Valdivia',
+    publisher: STUDIO_SITE.name,
+    icons: {
+      icon: settings?.favicon?.url || undefined,
+      apple: settings?.appleTouchIcon?.url || undefined,
+    },
+    openGraph: {
+      title,
+      siteName: title,
+      description,
+      images: socialImage ? [{ url: socialImage }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: socialImage ? [socialImage] : undefined,
     },
   }
 }

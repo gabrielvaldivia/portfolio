@@ -7,8 +7,9 @@ import type { Metadata } from 'next'
 import { JsonLd } from '@/components/JsonLd'
 import { getProjectWorkTags } from '@/lib/workTags'
 import { absoluteSiteUrl, buildSiteStructuredData, websiteReference } from '@/lib/structuredData'
+import type { Site } from '@/lib/sites'
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function workIndexMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('work')
 
   return withSiteSocialDefaults(buildPageMetadata(page, {
@@ -19,27 +20,25 @@ export async function generateMetadata(): Promise<Metadata> {
   }))
 }
 
-export const revalidate = 3600
-
-export default async function WorkPage() {
+export async function WorkIndexPage({ site }: { site: Site }) {
   const { docs: projects } = await getProjects()
   const structuredData = buildSiteStructuredData([{
     '@type': 'CollectionPage',
-    '@id': absoluteSiteUrl('/work#collection-page'),
-    url: absoluteSiteUrl('/work'),
+    '@id': absoluteSiteUrl('/work#collection-page', site.origin),
+    url: absoluteSiteUrl('/work', site.origin),
     name: 'Work',
     inLanguage: 'en-US',
-    isPartOf: websiteReference(),
+    isPartOf: websiteReference(site.origin),
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: projects.flatMap((project: any, index: number) => project.slug ? [{
         '@type': 'ListItem',
         position: index + 1,
         name: project.title,
-        url: absoluteSiteUrl(`/work/${encodeURIComponent(project.slug)}`),
+        url: absoluteSiteUrl(`/work/${encodeURIComponent(project.slug)}`, site.origin),
       }] : []),
     },
-  }])
+  }], site.origin, site.name)
 
   return (
     <>

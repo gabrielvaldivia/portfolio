@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useVisiblePathname } from '@/lib/useVisiblePathname'
 import { SocialIcon } from './Icons'
 import { useScrambleText } from '@/lib/useScrambleText'
 
@@ -16,6 +16,8 @@ const FOOTER_LINKS = [
   { label: 'Credits', href: '/credits' },
 ]
 
+export type FooterLink = { label: string; href: string }
+
 type FooterSocialLink = {
   platform: string
   url: string
@@ -24,13 +26,15 @@ type FooterSocialLink = {
 export function Footer({
   copyright,
   email,
+  links = FOOTER_LINKS,
   socialLinks,
 }: {
   copyright?: string
   email: string
+  links?: FooterLink[]
   socialLinks: FooterSocialLink[]
 }) {
-  const pathname = usePathname()
+  const pathname = useVisiblePathname()
   const year = new Date().getFullYear()
   const original = copyright || `© Copyright ${year}`
   const [flipped, setFlipped] = useState(false)
@@ -99,14 +103,20 @@ export function Footer({
             aria-label="Footer"
             className="order-2 flex items-center gap-4 tablet:order-none tablet:justify-self-end"
           >
-            {FOOTER_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={FOOTER_TEXT_LINK_CLASS}
-              >
-                {link.label}
-              </Link>
+            {links.map((link) => (
+              /^https?:\/\//.test(link.href) ? (
+                <a key={link.href} href={link.href} className={FOOTER_TEXT_LINK_CLASS}>
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={FOOTER_TEXT_LINK_CLASS}
+                >
+                  {link.label}
+                </Link>
+              )
             ))}
           </nav>
         </div>

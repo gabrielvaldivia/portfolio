@@ -30,6 +30,7 @@ import * as migration_20261026_120000_add_kale_module from './20261026_120000_ad
 import * as migration_20261026_150000_add_iphone15_status_bar from './20261026_150000_add_iphone15_status_bar';
 import * as migration_20261026_220000_add_project_tags from './20261026_220000_add_project_tags';
 import * as migration_20261130_180000_add_working_together_global from './20261130_180000_add_working_together_global';
+import * as migration_20261215_120000_add_valdivia_works_global from './20261215_120000_add_valdivia_works_global';
 
 export const migrations = [
   {
@@ -191,5 +192,10 @@ export const migrations = [
     up: migration_20261130_180000_add_working_together_global.up,
     down: migration_20261130_180000_add_working_together_global.down,
     name: '20261130_180000_add_working_together_global',
+  },
+  {
+    up: migration_20261215_120000_add_valdivia_works_global.up,
+    down: migration_20261215_120000_add_valdivia_works_global.down,
+    name: '20261215_120000_add_valdivia_works_global',
   },
 ];

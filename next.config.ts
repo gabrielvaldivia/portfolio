@@ -1,5 +1,6 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
+import { studioRedirects, studioRewrites } from './src/lib/studioRouting'
 
 const mcpResourceMetadataURL = `${(process.env.NEXT_PUBLIC_SERVER_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : 'https://www.gabrielvaldivia.com')).replace(/\/+$/, '')}/.well-known/oauth-protected-resource/api/mcp`
 
@@ -11,6 +12,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // valdivia.works serves its own sections and hands the rest to gabrielvaldivia.com.
+      ...studioRedirects(),
       // Keep older About pages working after portrait filenames change.
       ...[
         '/images/about-portrait-light.jpg',
@@ -38,6 +41,13 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
     ]
+  },
+  async rewrites() {
+    return {
+      beforeFiles: studioRewrites(),
+      afterFiles: [],
+      fallback: [],
+    }
   },
   async headers() {
     return [

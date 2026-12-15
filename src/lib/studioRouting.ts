@@ -1,0 +1,67 @@
+import { PERSONAL_SITE, STUDIO_HOST_PATTERN, STUDIO_ORIGIN, STUDIO_PATH_PREFIX } from './sites'
+
+/** Next.js custom-route shapes, kept local so next.config.ts can import this file. */
+type RouteCondition = { type: 'host'; value: string }
+type Redirect = { source: string; destination: string; permanent: boolean; has?: RouteCondition[]; missing?: RouteCondition[] }
+type Rewrite = { source: string; destination: string; has?: RouteCondition[] }
+
+const onStudio: RouteCondition[] = [{ type: 'host', value: STUDIO_HOST_PATTERN }]
+
+/**
+ * Sections that belong to gabrielvaldivia.com only. On valdivia.works they
+ * send visitors to the same address there.
+ */
+export const PERSONAL_ONLY_PATHS = [
+  '/notes',
+  '/photos',
+  '/photo',
+  '/people',
+  '/timeline',
+  '/chat',
+  '/activity',
+  '/credits',
+  '/design-system',
+  '/changelog',
+  '/admin',
+] as const
+
+/** Paths the studio serves itself; everything else in its menu comes from these. */
+export const STUDIO_PATHS = ['/', '/about', '/work', '/clients', '/playground', '/working-together'] as const
+
+export function isPersonalOnlyPath(pathname: string) {
+  return PERSONAL_ONLY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+}
+
+export function studioRedirects(): Redirect[] {
+  return [
+    ...PERSONAL_ONLY_PATHS.flatMap((path) => [
+      { source: path, destination: `${PERSONAL_SITE.origin}${path}`, permanent: false, has: onStudio },
+      { source: `${path}/:path+`, destination: `${PERSONAL_SITE.origin}${path}/:path+`, permanent: false, has: onStudio },
+    ]),
+    { source: '/pricing', destination: '/working-together', permanent: true, has: onStudio },
+    // The studio's internal paths only make sense on its own domain.
+    { source: STUDIO_PATH_PREFIX, destination: `${STUDIO_ORIGIN}/`, permanent: false, missing: onStudio },
+    { source: `${STUDIO_PATH_PREFIX}/:path+`, destination: `${STUDIO_ORIGIN}/:path+`, permanent: false, missing: onStudio },
+  ]
+}
+
+/**
+ * Serve studio hosts from the /valdivia-works routes. API, admin, framework and
+ * static file requests (anything with a dot) stay shared, except the few text
+ * files each site answers for itself.
+ */
+export function studioRewrites(): Rewrite[] {
+  return [
+    { source: '/', destination: STUDIO_PATH_PREFIX, has: onStudio },
+    ...['/robots.txt', '/sitemap.xml', '/llms.txt'].map((source) => ({
+      source,
+      destination: `${STUDIO_PATH_PREFIX}${source}`,
+      has: onStudio,
+    })),
+    {
+      source: '/:path((?!api(?:/|$)|_next(?:/|$)|admin(?:/|$)|oauth(?:/|$)|valdivia-works(?:/|$))[^.]+)',
+      destination: `${STUDIO_PATH_PREFIX}/:path`,
+      has: onStudio,
+    },
+  ]
+}

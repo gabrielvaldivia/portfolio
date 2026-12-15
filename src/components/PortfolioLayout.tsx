@@ -10,9 +10,15 @@ import { normalizeSocialLink } from '@/lib/socialLinks'
 import { fontVariables } from '@/lib/fonts'
 import { noteReaderScript } from '@/lib/noteReader'
 import { SITE_ORIGIN } from '@/lib/siteMetadata'
+import { PERSONAL_SITE, type Site } from '@/lib/sites'
 
+const STUDIO_FOOTER_LINKS = [
+  { label: 'Working together', href: '/working-together' },
+  { label: 'gabrielvaldivia.com', href: PERSONAL_SITE.origin },
+]
 
-export async function PortfolioLayout({ children }: { children: React.ReactNode }) {
+export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { children: React.ReactNode; site?: Site }) {
+  const studio = site.key === 'studio'
   const [settings, footerLinks, navigationPages] = await Promise.all([
     getSiteSettings(),
     getFooterSocialLinks(),
@@ -34,10 +40,10 @@ export async function PortfolioLayout({ children }: { children: React.ReactNode 
   const content = (
     <>
       <OverlayManager overlays={(s?.overlays as any[]) || []} />
-      <NavMenu pages={navigationPages} />
-      <Suspense fallback={<SiteHeaderFallback />}><SiteHeader /></Suspense>
+      <NavMenu pages={navigationPages} site={site.key} />
+      <Suspense fallback={<SiteHeaderFallback name={site.name} />}><SiteHeader name={site.name} /></Suspense>
       <PageTransition>{children}</PageTransition>
-      <Footer email={footerEmail} socialLinks={footerSocialLinks} />
+      <Footer email={footerEmail} links={studio ? STUDIO_FOOTER_LINKS : undefined} socialLinks={footerSocialLinks} />
       <AgentationToolbar />
     </>
   )
@@ -47,12 +53,14 @@ export async function PortfolioLayout({ children }: { children: React.ReactNode 
       <head>
         <script dangerouslySetInnerHTML={{ __html: noteReaderScript }} />
         <link rel="describedby" href="/llms.txt" />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="Gabriel Valdivia — Notes"
-          href={new URL('/notes/rss.xml', s?.canonicalUrl || SITE_ORIGIN).toString()}
-        />
+        {!studio && (
+          <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="Gabriel Valdivia — Notes"
+            href={new URL('/notes/rss.xml', s?.canonicalUrl || SITE_ORIGIN).toString()}
+          />
+        )}
         {s?.googleAnalyticsId && (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${s.googleAnalyticsId}`} />

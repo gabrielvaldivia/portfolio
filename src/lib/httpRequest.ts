@@ -5,6 +5,24 @@ export class HTTPRequestError extends Error {
   }
 }
 
+/**
+ * Whether a browser's Origin names the site it sent the request to. Behind a
+ * rewrite or a self-hosted server, request.url can name the server instead of
+ * the domain the visitor used (valdivia.works shares this app's API), so the
+ * Host header, which a cross-site page cannot set, is accepted too.
+ */
+function isRequestOrigin(request: Request, origin: string) {
+  const url = new URL(request.url)
+  if (origin === url.origin) return true
+  const host = request.headers.get('host')?.toLowerCase()
+  try {
+    const parsed = new URL(origin)
+    return Boolean(host) && parsed.host === host && parsed.protocol === url.protocol
+  } catch {
+    return false
+  }
+}
+
 export function assertSameOrigin(
   request: Request,
   {
@@ -15,7 +33,7 @@ export function assertSameOrigin(
   const origin = request.headers.get('origin')
   if (
     (requireOrigin && !origin)
-    || (origin && origin !== new URL(request.url).origin)
+    || (origin && !isRequestOrigin(request, origin))
     || request.headers.get('sec-fetch-site') === 'cross-site'
   ) {
     throw new HTTPRequestError(message, 403)

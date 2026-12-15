@@ -3,11 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useVisiblePathname } from '@/lib/useVisiblePathname'
 import { useNoteMenuItems } from '@/components/NoteMenuNotes'
 import { useNoteReader } from '@/components/useNoteReader'
 import { cn } from '@/lib/cn'
-import { orderSiteNavigationItems } from '@/lib/siteNavigation'
+import { orderSiteNavigationItems, orderStudioNavigationItems } from '@/lib/siteNavigation'
+import type { SiteKey } from '@/lib/sites'
 
 type NavMenuPage = {
   label: string
@@ -31,6 +32,13 @@ const expandedDesktopPagePool = [
   { label: 'Notes', url: '/notes' },
 ] as const
 
+const studioExpandedDesktopPagePool = [
+  { label: 'Home', url: '/' },
+  { label: 'About', url: '/about' },
+  { label: 'Work', url: '/work' },
+  { label: 'Clients', url: '/clients' },
+] as const
+
 const expandedDesktopCollapseOffsets = [196, 124, 60] as const
 
 const desktopNavCollapseThreshold = 64
@@ -51,21 +59,24 @@ function isNavPageActive(pathname: string, url: string) {
     || (url !== '/' && pathname.startsWith(`${url}/`))
 }
 
-export function NavMenu({ pages }: { pages?: NavMenuPage[] }) {
+export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; site?: SiteKey }) {
   const [open, setOpen] = useState(false)
   const [expandedNavHidden, setExpandedNavHidden] = useState(false)
-  const pathname = usePathname()
+  const pathname = useVisiblePathname()
   const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot)
   // A cached shared layout can be prerendered under a different route. Keep
   // shortcut text identical in server HTML and the first hydration render,
   // then use the actual browser route without rebuilding the whole page.
   const shortcutPathname = hydrated ? pathname : '/'
   const isChat = pathname.startsWith('/chat')
-  const navPages = orderSiteNavigationItems(pages?.length ? pages : fallbackPages)
+  const navPages = site === 'studio'
+    ? orderStudioNavigationItems(pages || [])
+    : orderSiteNavigationItems(pages?.length ? pages : fallbackPages)
+  const desktopPagePool = site === 'studio' ? studioExpandedDesktopPagePool : expandedDesktopPagePool
   const currentShortcutUrl = shortcutPathname === '/'
     ? '/'
-    : expandedDesktopPagePool.find((page) => isNavPageActive(shortcutPathname, page.url))?.url
-  const desktopPages = expandedDesktopPagePool
+    : desktopPagePool.find((page) => isNavPageActive(shortcutPathname, page.url))?.url
+  const desktopPages = desktopPagePool
     .filter((page) => page.url !== currentShortcutUrl)
     .slice(0, 3)
     .map((page, index) => ({

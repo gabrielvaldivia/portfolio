@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server'
+import nextConfig from '../next.config'
+import { isStudioHost, toVisiblePathname } from '../src/lib/sites'
+
+async function responseFor(url: string) {
+  return unstable_getResponseFromNextConfig({ url, nextConfig })
+}
+
+function rewriteOf(response: Response) {
+  const target = response.headers.get('x-middleware-rewrite')
+  return target ? new URL(target).pathname : null
+}
+
+test('valdivia.works pages render from the studio routes', async () => {
+  for (const host of ['valdivia.works', 'www.valdivia.works']) {
+    assert.equal(rewriteOf(await responseFor(`https://${host}/`)), '/valdivia-works')
+    for (const path of ['/about', '/work', '/work/dex', '/clients', '/playground', '/playground/sky', '/working-together', '/missing-page']) {
+      assert.equal(rewriteOf(await responseFor(`https://${host}${path}`)), `/valdivia-works${path}`, `${host}${path}`)
+    }
+    for (const path of ['/robots.txt', '/sitemap.xml', '/llms.txt']) {
+      assert.equal(rewriteOf(await responseFor(`https://${host}${path}`)), `/valdivia-works${path}`, `${host}${path}`)
+    }
+  }
+  assert.equal(rewriteOf(await responseFor('http://valdivia.localhost:3000/work/dex')), '/valdivia-works/work/dex')
+})
+
+test('valdivia.works shares APIs, framework files and static assets', async () => {
+  for (const path of ['/api/contact', '/api/engagement-models/access', '/_next/static/chunk.js', '/images/about-portrait.jpg', '/favicon.ico', '/work/index.md', '/oauth/authorize', '/.well-known/oauth-authorization-server']) {
+    const response = await responseFor(`https://valdivia.works${path}`)
+    assert.equal(rewriteOf(response), null, path)
+    assert.equal(response.headers.has('location'), false, path)
+  }
+  // A path that only starts like a shared prefix is still a studio page.
+  assert.equal(rewriteOf(await responseFor('https://valdivia.works/apiary')), '/valdivia-works/apiary')
+})
+
+test('valdivia.works sends gabrielvaldivia.com-only sections there', async () => {
+  for (const path of ['/notes', '/notes/hello', '/photos/a-photo', '/people', '/timeline', '/chat', '/activity', '/credits', '/admin', '/admin/collections/pages']) {
+    const response = await responseFor(`https://valdivia.works${path}`)
+    assert.equal(response.status, 307, path)
+    assert.equal(response.headers.get('location'), `https://www.gabrielvaldivia.com${path}`, path)
+  }
+  const pricing = await responseFor('https://valdivia.works/pricing')
+  assert.equal(pricing.headers.get('location'), 'https://valdivia.works/working-together')
+})
+
+test('gabrielvaldivia.com is unaffected and never serves the studio routes', async () => {
+  for (const host of ['gabrielvaldivia.com', 'www.gabrielvaldivia.com', 'localhost:3000', 'valdivia.works.example.com']) {
+    for (const path of ['/', '/about', '/work/dex', '/notes/hello', '/admin']) {
+      const response = await responseFor(`https://${host}${path}`)
+      assert.equal(rewriteOf(response), null, `${host}${path}`)
+      assert.equal(response.headers.has('location'), false, `${host}${path}`)
+    }
+  }
+  const internal = await responseFor('https://www.gabrielvaldivia.com/valdivia-works/about')
+  assert.equal(internal.status, 307)
+  assert.equal(internal.headers.get('location'), 'https://valdivia.works/about')
+})
+
+test('studio hosts and visible paths are recognized exactly', () => {
+  assert.equal(isStudioHost('valdivia.works'), true)
+  assert.equal(isStudioHost('WWW.Valdivia.Works:443'), true)
+  assert.equal(isStudioHost('valdivia.localhost:3000'), true)
+  assert.equal(isStudioHost('valdivia.works.example.com'), false)
+  assert.equal(isStudioHost('www.gabrielvaldivia.com'), false)
+  assert.equal(isStudioHost(null), false)
+  assert.equal(toVisiblePathname('/valdivia-works'), '/')
+  assert.equal(toVisiblePathname('/valdivia-works/work/dex'), '/work/dex')
+  assert.equal(toVisiblePathname('/valdivia-worksx'), '/valdivia-worksx')
+  assert.equal(toVisiblePathname('/work'), '/work')
+})

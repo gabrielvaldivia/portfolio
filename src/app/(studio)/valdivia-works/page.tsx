@@ -1,0 +1,23 @@
+import type { Metadata } from 'next'
+import { HomePage } from '@/components/site-pages/HomePage'
+import { buildPageMetadata } from '@/lib/pageMetadata'
+import { studioMetadata, withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
+import { STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
+import { STUDIO_SITE } from '@/lib/sites'
+import { getStudioContent } from '@/lib/studioContent'
+
+export const revalidate = 3600
+
+export async function generateMetadata(): Promise<Metadata> {
+  const studio = await getStudioContent()
+  return studioMetadata(withSiteSocialDefaults(buildPageMetadata({ meta: studio?.homeMeta }, {
+    fallbackTitle: studio?.siteTitle || STUDIO_SITE.name,
+    fallbackDescription: studio?.siteDescription || STUDIO_DESCRIPTION,
+    appendSiteName: false,
+    canonicalPath: '/',
+  })))
+}
+
+export default function Page() {
+  return <HomePage site={STUDIO_SITE} />
+}

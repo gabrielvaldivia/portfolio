@@ -57,6 +57,24 @@ export async function readWorkingTogether(payload: Pick<Payload, 'findGlobal'>) 
   }
 }
 
-export async function getWorkingTogether() {
-  return readWorkingTogether(await getPayload())
+type SavedWorkingTogether = Awaited<ReturnType<typeof readWorkingTogether>>
+type Engagement = SavedWorkingTogether['engagements'][number]
+
+/** Price and cadence are null while hidden from a visitor without access. */
+export type WorkingTogetherContent = Omit<SavedWorkingTogether, 'engagements'> & {
+  engagements: Array<Omit<Engagement, 'price' | 'cadence'> & { price: string | null; cadence: string | null }>
+}
+
+/** The page without prices, for visitors who have not entered an email. */
+export function withoutPrices(content: WorkingTogetherContent): WorkingTogetherContent {
+  return {
+    ...content,
+    engagements: content.engagements.map((engagement) => ({ ...engagement, price: null, cadence: null })),
+  }
+}
+
+/** Prices stay on the server until the visitor has access; the HTML never carries them. */
+export async function getWorkingTogether({ showPrices = true }: { showPrices?: boolean } = {}): Promise<WorkingTogetherContent> {
+  const content = await readWorkingTogether(await getPayload())
+  return showPrices ? content : withoutPrices(content)
 }

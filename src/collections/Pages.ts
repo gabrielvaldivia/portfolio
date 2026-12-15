@@ -392,6 +392,12 @@ const AboutPlaygroundSectionBlock: Block = {
   ],
 }
 
+/** Home sections valdivia.works can use: the Home page's, without Chat Knowledge. */
+export const homeSectionBlocks: Block[] = [HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, CalloutBlock, SocialLinksBlock]
+
+/** About sections, shared with valdivia.works. */
+export const aboutSectionBlocks: Block[] = [AboutBioSectionBlock, AboutTalksSectionBlock, AboutInterviewsSectionBlock, AboutPatentsSectionBlock, AboutPlaygroundSectionBlock]
+
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: {

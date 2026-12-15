@@ -101,6 +101,15 @@ export function DashboardSidebarNav({ payload, permissions }: ServerProps) {
     })
   }
 
+  if (canReadGlobal(permissions, 'valdivia-works')) {
+    siteItems.push({
+      href: formatAdminURL({ adminRoute, path: '/globals/valdivia-works' }),
+      icon: 'page',
+      id: 'valdivia-works',
+      label: 'Valdivia Works',
+    })
+  }
+
   const readableItems = (collections: CollectionNavItem[]) =>
     collections
       .filter((item) => canReadCollection(permissions, item.slug))

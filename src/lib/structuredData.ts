@@ -21,7 +21,8 @@ export function websiteReference(origin = SITE_ORIGIN) {
   return { '@id': absoluteSiteUrl(WEBSITE_ID_PATH, origin) }
 }
 
-export function buildSiteStructuredData(nodes: JsonLdNode[], origin = SITE_ORIGIN) {
+/** siteName names the WebSite node; the Person is always Gabriel. */
+export function buildSiteStructuredData(nodes: JsonLdNode[], origin = SITE_ORIGIN, siteName = 'Gabriel Valdivia') {
   const normalizedOrigin = normalizeSiteOrigin(origin)
   const personId = absoluteSiteUrl(PERSON_ID_PATH, normalizedOrigin)
   const websiteId = absoluteSiteUrl(WEBSITE_ID_PATH, normalizedOrigin)
@@ -44,7 +45,7 @@ export function buildSiteStructuredData(nodes: JsonLdNode[], origin = SITE_ORIGI
         '@type': 'WebSite',
         '@id': websiteId,
         url: absoluteSiteUrl('/', normalizedOrigin),
-        name: 'Gabriel Valdivia',
+        name: siteName,
         description: SITE_TAGLINE,
         inLanguage: 'en-US',
         creator: { '@id': personId },

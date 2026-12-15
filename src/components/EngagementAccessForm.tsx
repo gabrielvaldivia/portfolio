@@ -3,7 +3,15 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight } from 'lucide-react'
 
-export function EngagementAccessForm() {
+export function EngagementAccessForm({
+  label = 'Enter email address to view',
+  pendingLabel = 'Opening engagement models',
+  submitLabel = 'View engagement models',
+}: {
+  label?: string
+  pendingLabel?: string
+  submitLabel?: string
+}) {
   const [emailValid, setEmailValid] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -33,7 +41,7 @@ export function EngagementAccessForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full max-w-md flex-col gap-3" aria-busy={pending}>
-      <label htmlFor="engagement-email" className="text-body text-text-strong">Enter email address to view</label>
+      <label htmlFor="engagement-email" className="text-body text-text-strong">{label}</label>
       <div className="flex items-center gap-2 rounded-full border border-border-strong bg-background-alt py-1.5 pl-5 pr-1.5 focus-within:border-text-muted">
         <input
           id="engagement-email"
@@ -55,7 +63,7 @@ export function EngagementAccessForm() {
         <button
           type="submit"
           disabled={pending || !emailValid}
-          aria-label={pending ? 'Opening engagement models' : 'View engagement models'}
+          aria-label={pending ? pendingLabel : submitLabel}
           className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-text-strong text-background hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-strong disabled:cursor-default disabled:opacity-30"
         >
           <ArrowRight className="size-5" strokeWidth={1.5} aria-hidden="true" />
