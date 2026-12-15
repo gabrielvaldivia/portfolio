@@ -1,6 +1,11 @@
 {
-  "throughCommit": "da7b5b9fc6525a463e686968b257726df24df711",
+  "throughCommit": "1dbf6944ad89eddbd8ce12e2398dbb32a1fb615d",
   "commits": [
+    {
+      "hash": "1dbf6944ad89eddbd8ce12e2398dbb32a1fb615d",
+      "date": "2026-12-15",
+      "subject": "Make the Valdivia Works phone hero a simple row of portrait cards"
+    },
     {
       "hash": "da7b5b9fc6525a463e686968b257726df24df711",
       "date": "2026-12-15",

@@ -18,6 +18,9 @@ const DEX_HERO_IMAGE: ResponsiveImageMedia = {
   mimeType: 'image/webp',
 }
 
+// On phones Kale turns all the way around. The video is 800px wide and portrait, too small for the wider cards.
+const KALE_PHONE_VIDEO = { src: '/hero/kale-turntable.mp4', poster: '/hero/kale-turntable.webp' }
+
 // Phones crop to the middle. Wider cards shift the screens up and left, keeping the edges covered.
 const heroMediaClassName = 'object-cover tablet:origin-bottom-right tablet:scale-[1.15]'
 
@@ -31,7 +34,7 @@ type Project = {
   testimonial?: ReturnType<typeof resolveHeroTestimonial>
 }
 
-function ProjectVideo({ src }: { src: string }) {
+function ProjectVideo({ src, poster, className }: { src: string; poster?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
   const visible = useInView(ref, { amount: 0.25 })
   const reducedMotion = useReducedMotion()
@@ -43,8 +46,11 @@ function ProjectVideo({ src }: { src: string }) {
     video.defaultMuted = true
     video.muted = true
     video.volume = 0
+    // Nothing downloads while this screen size hides the video.
+    if (!video.getClientRects().length || video.getAttribute('src') === src) return
+    if (poster) video.poster = poster
     video.src = src
-  }, [src])
+  }, [src, poster, visible])
 
   useEffect(() => {
     const video = ref.current
@@ -53,7 +59,7 @@ function ProjectVideo({ src }: { src: string }) {
     else video.pause()
   }, [src, visible, reducedMotion])
 
-  return <video ref={ref} muted playsInline loop disablePictureInPicture disableRemotePlayback preload="metadata" aria-hidden="true" className={`size-full ${heroMediaClassName} tablet:object-[60%_50%]`} />
+  return <video ref={ref} muted playsInline loop disablePictureInPicture disableRemotePlayback preload="metadata" aria-hidden="true" className={cn('size-full', heroMediaClassName, 'tablet:object-[60%_50%]', className)} />
 }
 
 /** The featured projects in a row that scrolls sideways. Each card lays its title and subtitle over the image; wider screens add the pills and a testimonial. */
@@ -174,6 +180,7 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
             const media = project.slug === 'dex' && project.featuredImage?.url?.endsWith('/dex.webp')
               ? DEX_HERO_IMAGE
               : project.featuredImage
+            const phoneVideo = project.slug === 'kale' ? KALE_PHONE_VIDEO : undefined
             const video = media?.mimeType?.startsWith('video/') || /\.(mp4|webm|mov)(\?|$)/i.test(media?.url || '')
             return (
               <Link
@@ -183,10 +190,13 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
                 draggable={false}
                 className="hero-project-strip-card group relative min-w-0 shrink-0 overflow-hidden rounded-xl bg-background-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content tablet:rounded-2xl"
               >
-                <div className="relative aspect-[3/4] overflow-hidden tablet:aspect-[3/2]">
-                  {media?.url ? video ? <ProjectVideo src={media.url} /> : (
-                    <PayloadImage media={media} alt={media.alt || project.title} fill draggable={false} className={`${heroMediaClassName} ${project.slug === 'dex' ? 'tablet:object-[35%_50%]' : 'tablet:object-[60%_50%]'}`} sizes="(min-width: 810px) min(124.2vw, 207vh), calc(190vw - 76px)" priority={index === 0} />
-                  ) : <div className="flex size-full items-center justify-center text-text-muted">{project.title}</div>}
+                <div className="relative aspect-square overflow-hidden tablet:aspect-[3/2]">
+                  {phoneVideo && <ProjectVideo {...phoneVideo} className="tablet:hidden" />}
+                  <div className={phoneVideo ? 'size-full max-tablet:hidden' : 'contents'}>
+                    {media?.url ? video ? <ProjectVideo src={media.url} /> : (
+                      <PayloadImage media={media} alt={media.alt || project.title} fill draggable={false} className={cn(heroMediaClassName, project.slug === 'dex' ? 'tablet:object-[35%_50%]' : 'tablet:object-[60%_50%]')} sizes="(min-width: 810px) min(124.2vw, 207vh), calc(160vw - 64px)" priority={index === 0 && !phoneVideo} />
+                    ) : <div className="flex size-full items-center justify-center text-text-muted">{project.title}</div>}
+                  </div>
                 </div>
                 <div className="hero-project-strip-shade pointer-events-none absolute inset-0" aria-hidden="true" />
                 <div className={cn('pointer-events-none absolute inset-x-5 bottom-5 tablet:inset-x-8 tablet:bottom-8', project.testimonial ? 'tablet:grid tablet:grid-cols-2 tablet:items-end tablet:gap-6 desktop:gap-10' : 'tablet:pr-16')}>

@@ -16,6 +16,8 @@ try {
       hasTouch: mobile,
     })
     const errors = []
+    const kaleVideoRequests = []
+    page.on('request', request => { if (request.url().includes('kale-turntable')) kaleVideoRequests.push(request.url()) })
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 90000 })
     await page.evaluate(() => document.fonts.ready)
@@ -38,7 +40,7 @@ try {
         }
       })
       near(first.x, 20, 'first card starts at the page gutter')
-      assert.ok(Math.abs(first.ratio - 3 / 4) < 0.005, 'portrait image')
+      assert.ok(Math.abs(first.ratio - 1) < 0.005, 'square image')
       assert.ok(first.next < 390, 'the next card shows at the edge')
       assert.ok(first.textInside, 'title and subtitle sit inside the image')
       assert.equal(first.extras, 0, 'phone cards are only an image, title and subtitle')
@@ -68,6 +70,17 @@ try {
       assert.ok(await page.evaluate(() => scrollY) > startY + 100, 'swiping up over a card scrolls the page')
       assert.equal(new URL(page.url()).pathname, '/', 'swiping does not open a project')
       await touch.detach()
+
+      const kale = page.locator('[data-project-card][href="/work/kale"]')
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await kale.evaluate(card => card.parentElement.parentElement.scrollTo({ left: card.offsetLeft - 30, behavior: 'instant' }))
+      await page.waitForFunction(() => document.querySelector('[href="/work/kale"] video')?.currentTime > 0.2)
+      const kaleMedia = await kale.evaluate(card => {
+        const video = card.querySelector('video')
+        return { muted: video.muted, loops: video.loop, width: video.offsetWidth, card: card.offsetWidth, still: card.querySelector('img').offsetWidth }
+      })
+      assert.deepEqual([kaleMedia.muted, kaleMedia.loops, kaleMedia.still], [true, true, 0], 'Kale turns silently in place of its still')
+      near(kaleMedia.width, kaleMedia.card, 'the Kale video fills its card')
       near(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'mobile page does not overflow')
     } else {
       const strip = page.getByRole('region', { name: 'Scroll through featured projects' })
@@ -123,7 +136,8 @@ try {
         }
       }
       assert.equal(new URL(page.url()).pathname, '/', 'drag does not activate a project link')
-
+      assert.ok(await page.locator('[data-project-card][href="/work/kale"] img').isVisible(), 'wide Kale card keeps its still')
+      assert.deepEqual(kaleVideoRequests, [], 'the phone video never downloads on wide screens')
     }
 
     if (!mobile) {

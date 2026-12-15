@@ -1006,10 +1006,10 @@ img {
   display: block;
 }
 
-/* The hero spans the viewport, with shared page gutters and room for the next card. Cards are 3:4 on phones and 3:2 on wider screens, never taller than 90vh. */
+/* The hero spans the viewport, with shared page gutters and room for the next card. Cards are square on phones and 3:2 on wider screens, never taller than 90vh. */
 .hero-project-strip {
   --project-strip-gutter: var(--home-gutter);
-  --project-strip-card-width: min(calc((100vw - var(--home-gutter) * 2) * 0.8), 67.5vh);
+  --project-strip-card-width: min(calc((100vw - var(--home-gutter) * 2) * 0.9), 90vh);
 }
 
 @media (min-width: 810px) {
