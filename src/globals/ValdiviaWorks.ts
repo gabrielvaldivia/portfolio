@@ -1,88 +1,84 @@
 import type { Field, GlobalConfig } from 'payload'
 import { aboutSectionBlocks, homeSectionBlocks } from '../collections/Pages'
 
-function seoGroup(name: string): Field {
-  return {
-    name,
-    type: 'group',
-    label: 'SEO',
-    fields: [
-      { name: 'title', type: 'text' },
-      { name: 'description', type: 'textarea' },
-      {
-        name: 'image',
-        label: 'OG Image',
-        type: 'upload',
-        relationTo: 'media',
-        admin: { description: 'Overrides the default social share image for this page.' },
-      },
-    ],
-  }
-}
+// A fresh object per global: Payload sanitizes field configs in place.
+const seoGroup = (): Field => ({
+  name: 'meta',
+  type: 'group',
+  label: 'SEO',
+  fields: [
+    { name: 'title', type: 'text' },
+    { name: 'description', type: 'textarea' },
+    {
+      name: 'image',
+      label: 'OG Image',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Overrides the default social share image for this page.' },
+    },
+  ],
+})
 
 /**
- * The studio's own pages. Work, Clients, Playground and Working together are
- * shared with gabrielvaldivia.com and edited in their usual places.
+ * valdivia.works has its own Home and About, edited apart from the
+ * gabrielvaldivia.com pages. Work, Clients, Playground and Working together are
+ * shared and edited in their usual places. Short table prefixes keep Postgres
+ * names for nested blocks under 63 characters.
  */
-export const ValdiviaWorks: GlobalConfig = {
-  slug: 'valdivia-works',
-  // A short table prefix keeps Postgres names for nested blocks under 63 characters.
-  dbName: 'studio',
-  label: 'Valdivia Works',
+export const ValdiviaWorksHome: GlobalConfig = {
+  slug: 'valdivia-works-home',
+  dbName: 'studio_home',
+  label: 'Valdivia Works Home',
   admin: {
-    description: 'Home and About for valdivia.works. A page left empty shows the gabrielvaldivia.com version.',
+    description: 'The valdivia.works Home page. Leave it empty to show the gabrielvaldivia.com Home sections.',
   },
   fields: [
     {
-      type: 'tabs',
-      tabs: [
-        {
-          label: 'Home',
-          fields: [
-            {
-              name: 'homeSections',
-              label: 'Home Content',
-              type: 'blocks',
-              blocks: homeSectionBlocks,
-              admin: {
-                initCollapsed: true,
-                description: 'Page sections appear in this order. Leave empty to use the gabrielvaldivia.com Home sections.',
-              },
-            },
-            seoGroup('homeMeta'),
-          ],
-        },
-        {
-          label: 'About',
-          fields: [
-            {
-              name: 'aboutSections',
-              label: 'Content',
-              type: 'blocks',
-              blocks: aboutSectionBlocks,
-              admin: {
-                initCollapsed: true,
-                description: 'Each block is a whole section. Leave empty to use the gabrielvaldivia.com About sections.',
-              },
-            },
-            seoGroup('aboutMeta'),
-          ],
-        },
-        {
-          label: 'Site',
-          fields: [
-            { name: 'siteTitle', type: 'text', label: 'Site title', defaultValue: 'Valdivia Works' },
-            { name: 'siteDescription', type: 'textarea', label: 'Site description' },
-            {
-              name: 'socialImage',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'Default share image',
-              admin: { description: 'Leave empty to use the gabrielvaldivia.com share image.' },
-            },
-          ],
-        },
-      ],
+      name: 'sections',
+      label: 'Home Content',
+      type: 'blocks',
+      blocks: homeSectionBlocks,
+      admin: { initCollapsed: true, description: 'Page sections appear in this order.' },
+    },
+    seoGroup(),
+  ],
+}
+
+export const ValdiviaWorksAbout: GlobalConfig = {
+  slug: 'valdivia-works-about',
+  dbName: 'studio_about',
+  label: 'Valdivia Works About',
+  admin: {
+    description: 'The valdivia.works About page. Leave it empty to show the gabrielvaldivia.com About sections.',
+  },
+  fields: [
+    {
+      name: 'sections',
+      label: 'Content',
+      type: 'blocks',
+      blocks: aboutSectionBlocks,
+      admin: { initCollapsed: true, description: 'Each block is a whole section.' },
+    },
+    seoGroup(),
+  ],
+}
+
+export const ValdiviaWorks: GlobalConfig = {
+  slug: 'valdivia-works',
+  dbName: 'studio',
+  label: 'Valdivia Works Settings',
+  admin: {
+    description: 'The site title, description and share image for valdivia.works.',
+  },
+  fields: [
+    { name: 'siteTitle', type: 'text', label: 'Site title', defaultValue: 'Valdivia Works' },
+    { name: 'siteDescription', type: 'textarea', label: 'Site description' },
+    {
+      name: 'socialImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Default share image',
+      admin: { description: 'Leave empty to use the gabrielvaldivia.com share image.' },
     },
   ],
 }

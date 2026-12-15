@@ -8,7 +8,7 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 
 | On valdivia.works | Source |
 | --- | --- |
-| Home, About | The **Valdivia Works** global in the CMS. Empty sections fall back to the gabrielvaldivia.com Home and About. |
+| Home, About | The `valdivia-works-home` and `valdivia-works-about` globals. While one has no sections, the page shows the gabrielvaldivia.com sections. |
 | Work, Playground | Shared with gabrielvaldivia.com. |
 | Clients | Shared content, listed only here. gabrielvaldivia.com leaves it out of its menu and sitemap, and `/clients` there redirects to valdivia.works. |
 | Working together | The shared global, public with prices on both sites. |
@@ -20,13 +20,13 @@ Shared page bodies live in `src/components/site-pages/` and take a `site` (`src/
 
 ## Launching
 
-1. Deploy, then run `npm run migrate` against production. The `20261215_120000_add_valdivia_works_global` migration adds the `studio*` tables and the global's MCP key permission columns. Until it runs, the studio shows the gabrielvaldivia.com Home and About and logs one line per render, and the global's admin page fails.
+1. Deploy, then run `npm run migrate` against production. `20261215_120000_add_valdivia_works_global` added one combined global; `20261215_200000_split_valdivia_works_global` splits it into Home, About and Settings (`studio_home*`, `studio_about*` and `studio` tables) and adds their MCP key permission columns. The split stops without changing anything if the combined global's Home or About already held content. Until a migration runs, the studio shows the gabrielvaldivia.com Home and About and logs one line per render, and the new admin entries fail.
 2. In Vercel, on this project's Domains, change `valdivia.works` from redirecting to gabrielvaldivia.com to serving the project, and have `www.valdivia.works` redirect to `valdivia.works`.
 3. Optional: set `NEXT_PUBLIC_STUDIO_URL` if the canonical address should be something other than `https://valdivia.works`.
 
 ## Editing
 
-In the admin, **Valdivia Works** (under Site) has Home and About tabs with the same sections as the gabrielvaldivia.com pages, plus SEO fields and a Site tab for the title, description and share image. Saving refreshes both sites.
+The admin sidebar groups entries by site. **gabrielvaldivia.com** links its Home and About pages (documents in Pages) and its own collections. **Valdivia Works** has Home and About (the same sections as the gabrielvaldivia.com pages, plus SEO fields), Clients, Working together, and Settings for the site title, description and share image. **Shared** holds Projects, Playground, Navigation, Services and Media. The sidebar is defined in `src/components/admin/DashboardSidebarNav.tsx`. Saving refreshes both sites.
 
 ## Local preview
 

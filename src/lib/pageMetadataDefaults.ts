@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getSiteSettings } from './queries'
-import { getStudioContent } from './studioContent'
+import { getStudioSettings } from './studioContent'
 import { forStudio } from './studioMetadata'
 
 /**
@@ -53,7 +53,7 @@ export async function studioMetadata(
   const [resolved, settings, studio] = await Promise.all([
     metadata,
     getSiteSettings().catch(() => null) as Promise<{ socialImage?: { url?: string | null } | null } | null>,
-    getStudioContent(),
+    getStudioSettings(),
   ])
   const rebranded = forStudio(resolved, options)
   const studioImage = studio?.socialImage && typeof studio.socialImage === 'object' ? studio.socialImage.url : undefined

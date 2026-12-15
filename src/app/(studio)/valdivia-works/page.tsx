@@ -4,15 +4,15 @@ import { buildPageMetadata } from '@/lib/pageMetadata'
 import { studioMetadata, withSiteSocialDefaults } from '@/lib/pageMetadataDefaults'
 import { STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
 import { STUDIO_SITE } from '@/lib/sites'
-import { getStudioContent } from '@/lib/studioContent'
+import { getStudioHome, getStudioSettings } from '@/lib/studioContent'
 
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const studio = await getStudioContent()
-  return studioMetadata(withSiteSocialDefaults(buildPageMetadata({ meta: studio?.homeMeta }, {
-    fallbackTitle: studio?.siteTitle || STUDIO_SITE.name,
-    fallbackDescription: studio?.siteDescription || STUDIO_DESCRIPTION,
+  const [home, settings] = await Promise.all([getStudioHome(), getStudioSettings()])
+  return studioMetadata(withSiteSocialDefaults(buildPageMetadata({ meta: home?.meta }, {
+    fallbackTitle: settings?.siteTitle || STUDIO_SITE.name,
+    fallbackDescription: settings?.siteDescription || STUDIO_DESCRIPTION,
     appendSiteName: false,
     canonicalPath: '/',
   })))

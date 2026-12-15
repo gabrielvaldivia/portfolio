@@ -10,33 +10,41 @@ export type StudioPageMeta = {
   image?: number | string | MetaImage | null
 }
 
-export type StudioContent = {
-  homeSections?: unknown[] | null
-  homeMeta?: StudioPageMeta | null
-  aboutSections?: unknown[] | null
-  aboutMeta?: StudioPageMeta | null
+/** The valdivia.works Home or About global. */
+export type StudioPageContent = {
+  sections?: unknown[] | null
+  meta?: StudioPageMeta | null
+}
+
+export type StudioSettings = {
   siteTitle?: string | null
   siteDescription?: string | null
   socialImage?: MetaImage | number | null
 }
 
+type StudioGlobalSlug = 'valdivia-works-home' | 'valdivia-works-about' | 'valdivia-works'
+
 /**
- * The Valdivia Works global, or null when it cannot be read (for example on a
+ * A Valdivia Works global, or null when it cannot be read (for example on a
  * database whose migration has not run yet). The studio then shows the
- * gabrielvaldivia.com pages instead of failing.
+ * gabrielvaldivia.com pages and defaults instead of failing.
  */
-export const getStudioContent = cache(async function getStudioContent(): Promise<StudioContent | null> {
+async function readStudioGlobal<T>(slug: StudioGlobalSlug, depth: number): Promise<T | null> {
   try {
     const payload = await getPayload()
-    // Hero slides need depth 3, as on the gabrielvaldivia.com Home page.
-    return await payload.findGlobal({ slug: 'valdivia-works', depth: 3 }) as unknown as StudioContent | null
+    return await payload.findGlobal({ slug, depth }) as unknown as T | null
   } catch (error) {
     // Before the migration runs, every studio page would repeat a long query error.
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error
-    console.error('Valdivia Works content unavailable; showing gabrielvaldivia.com pages:', cause instanceof Error ? cause.message : cause)
+    console.error(`Valdivia Works ${slug} unavailable; using gabrielvaldivia.com content:`, cause instanceof Error ? cause.message : cause)
     return null
   }
-})
+}
+
+// Hero slides need depth 3, as on the gabrielvaldivia.com Home page.
+export const getStudioHome = cache(() => readStudioGlobal<StudioPageContent>('valdivia-works-home', 3))
+export const getStudioAbout = cache(() => readStudioGlobal<StudioPageContent>('valdivia-works-about', 3))
+export const getStudioSettings = cache(() => readStudioGlobal<StudioSettings>('valdivia-works', 1))
 
 function hasItems(value: unknown): value is unknown[] {
   return Array.isArray(value) && value.length > 0
@@ -44,22 +52,22 @@ function hasItems(value: unknown): value is unknown[] {
 
 /** The studio Home: its own sections, or the gabrielvaldivia.com Home ones while it has none. */
 export async function getStudioHomePage() {
-  const [studio, personal] = await Promise.all([getStudioContent(), getHomePage()])
+  const [studio, personal] = await Promise.all([getStudioHome(), getHomePage()])
   const personalPage = personal.docs[0]
-  const sections = hasItems(studio?.homeSections) ? studio.homeSections : personalPage?.sections || []
-  return { docs: [{ ...personalPage, sections, meta: studio?.homeMeta || null }] }
+  const sections = hasItems(studio?.sections) ? studio.sections : personalPage?.sections || []
+  return { docs: [{ ...personalPage, sections, meta: studio?.meta || null }] }
 }
 
 /** The studio About, with the same fallback, plus the Home page its portraits come from. */
 export async function getStudioAboutPages() {
   const [studio, personalAbout, homePage] = await Promise.all([
-    getStudioContent(),
+    getStudioAbout(),
     getPageBySlug('about'),
     getStudioHomePage(),
   ])
-  const aboutSections = hasItems(studio?.aboutSections) ? studio.aboutSections : personalAbout?.aboutSections || []
+  const aboutSections = hasItems(studio?.sections) ? studio.sections : personalAbout?.aboutSections || []
   return {
-    aboutPage: { ...personalAbout, aboutSections, meta: studio?.aboutMeta || null },
+    aboutPage: { ...personalAbout, aboutSections, meta: studio?.meta || null },
     homePage: homePage.docs[0],
   }
 }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getSiteSettings } from '@/lib/queries'
 import { SITE_ORIGIN, SITE_TAGLINE, STUDIO_DESCRIPTION } from '@/lib/siteMetadata'
 import { STUDIO_SITE } from '@/lib/sites'
-import { getStudioContent } from '@/lib/studioContent'
+import { getStudioSettings } from '@/lib/studioContent'
 
 /** Site-wide metadata shared by every root layout. */
 export async function generateSiteMetadata(): Promise<Metadata> {
@@ -38,7 +38,7 @@ export async function generateSiteMetadata(): Promise<Metadata> {
 
 /** valdivia.works: its own name, description and address, with gabrielvaldivia.com's icons. */
 export async function generateStudioSiteMetadata(): Promise<Metadata> {
-  const [settings, studio] = await Promise.all([getSiteSettings() as Promise<any>, getStudioContent()])
+  const [settings, studio] = await Promise.all([getSiteSettings() as Promise<any>, getStudioSettings()])
   const title = studio?.siteTitle || STUDIO_SITE.name
   const description = studio?.siteDescription || STUDIO_DESCRIPTION
   const studioImage = studio?.socialImage && typeof studio.socialImage === 'object' ? studio.socialImage.url : undefined

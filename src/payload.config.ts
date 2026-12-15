@@ -23,7 +23,7 @@ import { NoteSubscribers } from './collections/NoteSubscribers'
 import { SiteSettings } from './globals/SiteSettings'
 import { Timeline } from './globals/Timeline'
 import { WorkingTogether } from './globals/WorkingTogether'
-import { ValdiviaWorks } from './globals/ValdiviaWorks'
+import { ValdiviaWorks, ValdiviaWorksAbout, ValdiviaWorksHome } from './globals/ValdiviaWorks'
 import { getPayloadSecret } from './lib/payloadSecret'
 import { withContentRevalidation, withGlobalRevalidation } from './lib/contentRevalidation'
 import { withCmsUserAccess, withGlobalCmsUserAccess } from './lib/cmsAccess'
@@ -148,9 +148,17 @@ const mcpGlobals = {
     enabled: true,
     description: 'Timeline chapter titles and narrative content.',
   },
+  'valdivia-works-home': {
+    enabled: true,
+    description: 'Home page sections and SEO for valdivia.works. While empty, it shows the gabrielvaldivia.com Home sections.',
+  },
+  'valdivia-works-about': {
+    enabled: true,
+    description: 'About page sections and SEO for valdivia.works. While empty, it shows the gabrielvaldivia.com About sections.',
+  },
   'valdivia-works': {
     enabled: true,
-    description: 'Home and About sections, SEO, and site title for valdivia.works. Empty sections fall back to the gabrielvaldivia.com pages.',
+    description: 'Site title, description, and default share image for valdivia.works.',
   },
 } satisfies MCPPluginConfig['globals']
 
@@ -180,7 +188,7 @@ export default buildConfig({
     },
   },
   collections: [Pages, Notes, NoteSubscribers, Projects, SideProjects, Clients, People, Services, Conversations, Photos, Users, Media].map((collection) => withContentRevalidation(withCmsUserAccess(collection))),
-  globals: [SiteSettings, Timeline, WorkingTogether, ValdiviaWorks].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
+  globals: [SiteSettings, Timeline, WorkingTogether, ValdiviaWorksHome, ValdiviaWorksAbout, ValdiviaWorks].map((global) => withGlobalRevalidation(withGlobalCmsUserAccess(global))),
   editor: lexicalEditor(),
   secret: getPayloadSecret(),
   cors: {

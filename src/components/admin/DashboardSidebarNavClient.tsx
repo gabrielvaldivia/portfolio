@@ -107,10 +107,26 @@ function isHrefActive(pathname: string, href?: string, match: DashboardSidebarNa
   )
 }
 
-function isItemActive(pathname: string, item: DashboardSidebarNavItem): boolean {
+function flattenItems(items: DashboardSidebarNavItem[]): DashboardSidebarNavItem[] {
+  return items.flatMap((item) => [item, ...flattenItems(item.children ?? [])])
+}
+
+/**
+ * The link for the current page. When several contain it (the pages list and a
+ * page in it), the most specific one wins so only one row is highlighted.
+ */
+function currentHrefFor(pathname: string, sections: DashboardSidebarNavSection[]) {
+  return sections
+    .flatMap((section) => flattenItems(section.items))
+    .filter((item) => isHrefActive(pathname, item.href, item.match))
+    .map((item) => item.href as string)
+    .sort((a, b) => b.length - a.length)[0]
+}
+
+function isItemActive(currentHref: string | undefined, item: DashboardSidebarNavItem): boolean {
   return (
-    isHrefActive(pathname, item.href, item.match) ||
-    item.children?.some((child) => isItemActive(pathname, child)) ||
+    (item.href !== undefined && item.href === currentHref) ||
+    item.children?.some((child) => isItemActive(currentHref, child)) ||
     false
   )
 }
@@ -163,6 +179,7 @@ function SidebarRow({
 
 export function DashboardSidebarNavClient({ sections }: DashboardSidebarNavClientProps) {
   const pathname = usePathname()
+  const currentHref = currentHrefFor(pathname, sections)
   const { navOpen, navRef, setNavOpen } = useNav()
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null)
 
@@ -278,8 +295,8 @@ export function DashboardSidebarNavClient({ sections }: DashboardSidebarNavClien
             {section.items.map((item) => {
               const children = item.children ?? []
               const hasChildren = children.length > 0
-              const parentCurrent = isHrefActive(pathname, item.href, item.match)
-              const parentActive = isItemActive(pathname, item) && !hasChildren
+              const parentCurrent = item.href !== undefined && item.href === currentHref
+              const parentActive = isItemActive(currentHref, item) && !hasChildren
               const groupContent = (
                 <>
                   <SidebarRow
@@ -292,11 +309,11 @@ export function DashboardSidebarNavClient({ sections }: DashboardSidebarNavClien
                   {hasChildren ? (
                     <div className="custom-sidebar-nav__children" id={`custom-sidebar-nav-children-${item.id}`}>
                       {children.map((child) => {
-                        const childCurrent = isHrefActive(pathname, child.href, child.match)
+                        const childCurrent = child.href !== undefined && child.href === currentHref
 
                         return (
                           <SidebarRow
-                            active={isItemActive(pathname, child)}
+                            active={isItemActive(currentHref, child)}
                             current={childCurrent}
                             item={child}
                             key={child.id}
