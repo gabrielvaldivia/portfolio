@@ -1,6 +1,21 @@
 {
-  "throughCommit": "3356c050c54fbc53c996ef180aedb669d2587736",
+  "throughCommit": "d012d64a8fea45a77a7cccda0ecb6abfca4140cb",
   "commits": [
+    {
+      "hash": "d012d64a8fea45a77a7cccda0ecb6abfca4140cb",
+      "date": "2026-12-15",
+      "subject": "Tighten the gabrielvaldivia.com Home intro and lists"
+    },
+    {
+      "hash": "9c7916b16fb662f504a0138a4f9712670707f152",
+      "date": "2026-12-15",
+      "subject": "Run pending migrations automatically on production deploys"
+    },
+    {
+      "hash": "20493dd9a04b4ab77c8b1514d558c18360a2ad52",
+      "date": "2026-12-15",
+      "subject": "Rewrite the gabrielvaldivia.com intro and About bio in the third person"
+    },
     {
       "hash": "3356c050c54fbc53c996ef180aedb669d2587736",
       "date": "2026-12-15",
