@@ -28,7 +28,7 @@ test('the studio menu keeps CMS order and titles for its sections, then Working 
   }
 })
 
-test('the gabrielvaldivia.com menu leaves out Clients, which lives on valdivia.works', () => {
+test('the gabrielvaldivia.com menu leaves out Clients, which lives on valdivia.works, and About, linked from Home', () => {
   const items = orderPersonalNavigationItems([
     { label: 'Home', url: '/' },
     { label: 'About', url: '/about' },
@@ -36,7 +36,7 @@ test('the gabrielvaldivia.com menu leaves out Clients, which lives on valdivia.w
     { label: 'Clients', url: '/clients' },
     { label: 'People', url: '/people' },
   ])
-  assert.deepEqual(items.map((item) => item.url), ['/', '/about', '/work', '/notes', '/photos', '/people'])
+  assert.deepEqual(items.map((item) => item.url), ['/', '/work', '/notes', '/photos', '/people'])
 })
 
 test('shared page metadata carries the studio name on valdivia.works', () => {

@@ -46,9 +46,9 @@ export function orderSiteNavigationItems<T extends SiteNavigationItem>(items: re
   return orderedItems
 }
 
-/** gabrielvaldivia.com's menu: the shared order, without valdivia.works-only sections. */
+/** gabrielvaldivia.com's menu: the shared order, without valdivia.works-only sections or About, which the Home intro links to. */
 export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]) {
-  return orderSiteNavigationItems(items).filter((item) => !isStudioOnlyPath(item.url))
+  return orderSiteNavigationItems(items).filter((item) => item.url !== '/about' && !isStudioOnlyPath(item.url))
 }
 
 export const workingTogetherNavigationItem = {

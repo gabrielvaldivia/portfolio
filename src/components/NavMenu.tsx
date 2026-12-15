@@ -17,7 +17,6 @@ type NavMenuPage = {
 
 const fallbackPages: NavMenuPage[] = [
   { label: 'Home', url: '/' },
-  { label: 'About', url: '/about' },
   { label: 'Work', url: '/work' },
   { label: 'Notes', url: '/notes' },
   { label: 'Photos', url: '/photos' },
@@ -26,7 +25,6 @@ const fallbackPages: NavMenuPage[] = [
 
 const expandedDesktopPagePool = [
   { label: 'Home', url: '/' },
-  { label: 'About', url: '/about' },
   { label: 'Work', url: '/work' },
   { label: 'Notes', url: '/notes' },
 ] as const
@@ -78,9 +76,10 @@ export function NavMenu({ pages, site = 'personal' }: { pages?: NavMenuPage[]; s
   const desktopPages = desktopPagePool
     .filter((page) => page.url !== currentShortcutUrl)
     .slice(0, 3)
-    .map((page, index) => ({
+    // Offsets count from the menu button, so a shorter row takes the last ones.
+    .map((page, index, shown) => ({
       ...page,
-      collapseOffset: expandedDesktopCollapseOffsets[index],
+      collapseOffset: expandedDesktopCollapseOffsets[index + expandedDesktopCollapseOffsets.length - shown.length],
     }))
   const readingBook = useNoteReader().layout === 'book' && /^\/notes\/[^/]+\/?$/.test(pathname)
   const expandedControlsHidden = expandedNavHidden || readingBook || open

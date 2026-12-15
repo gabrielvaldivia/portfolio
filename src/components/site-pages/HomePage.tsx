@@ -260,6 +260,9 @@ function HomeIntro({ text, siteName, links }: { text: unknown; siteName: string;
         <div className="home-grid">
           <div className="home-intro tablet:col-span-6 desktop:col-span-5">
             <RichText data={text} />
+            <div className="mt-4 tablet:mt-6">
+              <SeeAllLink href="/about">Read more</SeeAllLink>
+            </div>
             {links.length > 0 && (
               <ul className="mt-6 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 tablet:mt-8">
                 {links.map((link) => (
