@@ -100,26 +100,15 @@ const HeroBlock: Block = {
           hasMany: true,
           label: 'Pills',
           admin: {
-            description: 'Only these pills appear below the description. Select suggestions, or type a label and press Enter. Click a pill to rename it; drag to reorder. Leave empty to hide all pills.',
+            description: 'Only these pills appear below the description, except on phones. Select suggestions, or type a label and press Enter. Click a pill to rename it; drag to reorder. Leave empty to hide all pills.',
             placeholder: 'Add a pill',
             components: {
               Field: './components/admin/HeroSlidePillsField#HeroSlidePillsField',
             },
           },
         },
-        {
-          name: 'gradientColor',
-          type: 'text',
-          label: 'Mobile gradient color',
-          validate: (value: unknown) => (
-            !value || (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value))
-              ? true
-              : 'Use a six-digit hex color, such as #29170e.'
-          ),
-          admin: {
-            description: 'Optional. Used behind the mobile caption; otherwise it is sampled from the image.',
-          },
-        },
+        // Nothing shows this now; the column stays in the database.
+        { name: 'gradientColor', type: 'text', admin: { hidden: true } },
         {
           name: 'testimonialQuote',
           type: 'textarea',

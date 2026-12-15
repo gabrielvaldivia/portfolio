@@ -19,7 +19,7 @@ export function HomeInfoSection({ section, approach, clients }: {
   const { image, darkImage } = getAboutPortraits(section)
 
   return (
-    <section id="info" aria-labelledby="home-info-heading" className="hero-followup-snap-point scroll-mt-8">
+    <section id="info" aria-labelledby="home-info-heading" className="scroll-mt-8">
       <div className="home-page-content home-page-gutters mx-auto">
         <h2 id="home-info-heading">Info</h2>
         <div className="home-info-grid home-grid mt-12 items-start tablet:mt-16 desktop:mt-20">

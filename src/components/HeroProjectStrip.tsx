@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 import { PayloadImage } from '@/components/PayloadImage'
 import { HeroProjectPills } from '@/components/HeroProjectPills'
 import { Testimonial } from '@/components/Testimonial'
+import { cn } from '@/lib/cn'
 import type { resolveHeroTestimonial } from '@/lib/heroTestimonial'
 import type { ResponsiveImageMedia } from '@/lib/responsiveImage'
 
@@ -17,8 +18,8 @@ const DEX_HERO_IMAGE: ResponsiveImageMedia = {
   mimeType: 'image/webp',
 }
 
-// Keep media edges covered while shifting the screens up and left.
-const heroMediaClassName = 'origin-bottom-right scale-[1.15] object-cover'
+// Phones crop to the middle. Wider cards shift the screens up and left, keeping the edges covered.
+const heroMediaClassName = 'object-cover tablet:origin-bottom-right tablet:scale-[1.15]'
 
 type Project = {
   id: string
@@ -38,19 +39,28 @@ function ProjectVideo({ src }: { src: string }) {
   useEffect(() => {
     const video = ref.current
     if (!video) return
+    // Mute before attaching the source, so mobile Safari never claims the device's audio.
     video.defaultMuted = true
     video.muted = true
     video.volume = 0
+    video.src = src
+  }, [src])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
     if (visible && !reducedMotion) void video.play().catch(() => {})
     else video.pause()
-  }, [visible, reducedMotion])
+  }, [src, visible, reducedMotion])
 
-  return <video ref={ref} src={src} muted playsInline loop preload="metadata" aria-hidden="true" className={`size-full ${heroMediaClassName} object-[60%_50%]`} />
+  return <video ref={ref} muted playsInline loop disablePictureInPicture disableRemotePlayback preload="metadata" aria-hidden="true" className={`size-full ${heroMediaClassName} tablet:object-[60%_50%]`} />
 }
 
+/** The featured projects in a row that scrolls sideways. Each card lays its title and subtitle over the image; wider screens add the pills and a testimonial. */
 export function HeroProjectStrip({ projects }: { projects: Project[] }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [displayProjects, setDisplayProjects] = useState(projects)
+  const [shuffledProjects, setShuffledProjects] = useState<Project[] | null>(null)
+  const displayProjects = shuffledProjects ?? projects
   const reducedMotion = useReducedMotion()
   const drag = useRef<{ x: number; left: number; active: boolean } | null>(null)
   const suppressClick = useRef(false)
@@ -70,7 +80,7 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
       const randomIndex = Math.floor(Math.random() * (index + 1))
       ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
     }
-    setDisplayProjects(shuffled)
+    setShuffledProjects(shuffled)
   }, [projects])
 
   const getSnapPoints = (track: HTMLDivElement) => {
@@ -158,7 +168,8 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
         }}
         onDragStart={event => event.preventDefault()}
       >
-        <div className="hero-project-strip-track flex items-start select-none">
+        {/* Phones wait for the shuffle, so the first card never changes in view. */}
+        <div className={cn('hero-project-strip-track flex items-start select-none', !shuffledProjects && 'max-tablet:invisible')}>
           {displayProjects.map((project, index) => {
             const media = project.slug === 'dex' && project.featuredImage?.url?.endsWith('/dex.webp')
               ? DEX_HERO_IMAGE
@@ -170,27 +181,27 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
                 href={`/work/${project.slug}`}
                 data-project-card
                 draggable={false}
-                className="hero-project-strip-card group min-w-0 shrink-0 relative overflow-hidden rounded-xl bg-background-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content tablet:rounded-2xl"
+                className="hero-project-strip-card group relative min-w-0 shrink-0 overflow-hidden rounded-xl bg-background-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content tablet:rounded-2xl"
               >
-                <div className="relative aspect-[3/2] overflow-hidden">
+                <div className="relative aspect-[3/4] overflow-hidden tablet:aspect-[3/2]">
                   {media?.url ? video ? <ProjectVideo src={media.url} /> : (
-                    <PayloadImage media={media} alt={media.alt || project.title} fill draggable={false} className={`${heroMediaClassName} ${project.slug === 'dex' ? 'object-[35%_50%]' : 'object-[60%_50%]'}`} sizes="(min-width: 810px) min(124.2vw, 207vh), 100vw" priority={index === 0} />
+                    <PayloadImage media={media} alt={media.alt || project.title} fill draggable={false} className={`${heroMediaClassName} ${project.slug === 'dex' ? 'tablet:object-[35%_50%]' : 'tablet:object-[60%_50%]'}`} sizes="(min-width: 810px) min(124.2vw, 207vh), calc(190vw - 76px)" priority={index === 0} />
                   ) : <div className="flex size-full items-center justify-center text-text-muted">{project.title}</div>}
                 </div>
                 <div className="hero-project-strip-shade pointer-events-none absolute inset-0" aria-hidden="true" />
-                <div className={`pointer-events-none absolute inset-x-5 bottom-5 tablet:inset-x-8 tablet:bottom-8 ${project.testimonial ? 'grid grid-cols-2 items-end gap-6 desktop:gap-10' : 'pr-12 tablet:pr-16'}`}>
+                <div className={cn('pointer-events-none absolute inset-x-5 bottom-5 tablet:inset-x-8 tablet:bottom-8', project.testimonial ? 'tablet:grid tablet:grid-cols-2 tablet:items-end tablet:gap-6 desktop:gap-10' : 'tablet:pr-16')}>
                   <div className="min-w-0">
                     <h2 className="hero-project-title text-balance text-text-on-media-strong">{project.title}</h2>
-                    {project.subtitle && <p className="mt-2 max-w-2xl text-pretty text-text-on-media-body">{project.subtitle}</p>}
+                    {project.subtitle && <p className="mt-1 max-w-2xl text-pretty text-text-on-media-body tablet:mt-2">{project.subtitle}</p>}
                     <HeroProjectPills pills={project.pills} />
                   </div>
                   {project.testimonial ? (
-                    <div className="w-full max-w-[480px] justify-self-end">
+                    <div className="hidden w-full max-w-[480px] justify-self-end tablet:block">
                       <Testimonial quote={project.testimonial.quote} name={project.testimonial.name} variant="hero" />
                     </div>
                   ) : null}
                 </div>
-                <span aria-hidden="true" className="pointer-events-none absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-white text-text-on-light opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 tablet:right-8 tablet:top-8 tablet:size-12">
+                <span aria-hidden="true" className="pointer-events-none absolute right-8 top-8 hidden size-12 items-center justify-center rounded-full bg-white text-text-on-light opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 tablet:flex">
                   <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-7-7 7 7-7 7" /></svg>
                 </span>
               </Link>

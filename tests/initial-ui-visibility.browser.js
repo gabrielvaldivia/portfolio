@@ -1,17 +1,13 @@
 // Register with agent-browser --init-script before opening the homepage.
 // Observe the first frames, not just the settled state after hydration.
 (() => {
-  const report = { cursor: [], menu: [], complete: false }
+  const report = { menu: [], complete: false }
   window.__initialUIVisibility = report
   window.__assertInitialUIHidden = () => {
     if (!report.complete) throw new Error('Initial-frame recording is still running')
-    for (const name of ['cursor', 'menu']) {
-      if (!report[name].length) throw new Error(`${name} never mounted`)
-      if (report[name].some(({ opacity }) => opacity !== 0)) {
-        throw new Error(`${name} flashed before any interaction`)
-      }
-    }
-    return { passed: 2, cursorSamples: report.cursor.length, menuSamples: report.menu.length }
+    if (!report.menu.length) throw new Error('menu never mounted')
+    if (report.menu.some(({ opacity }) => opacity !== 0)) throw new Error('menu flashed before any interaction')
+    return { passed: 1, menuSamples: report.menu.length }
   }
   const firstSeen = new Map()
   let frame = 0
@@ -20,7 +16,6 @@
 
   function sample() {
     for (const [name, selector] of [
-      ['cursor', '.hero-case-study-cursor'],
       ['menu', 'nav.tablet\\:block button.rounded-full'],
     ]) {
       const element = document.querySelector(selector)

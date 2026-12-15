@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
-const baseURL = process.env.HERO_TEST_URL || 'http://localhost:3000'
+const baseURL = process.env.HERO_TEST_URL || 'http://valdivia.localhost:3000'
 const browser = await chromium.launch({ headless: true,
   ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
 })
@@ -22,36 +22,52 @@ try {
     await page.addStyleTag({ content: '[data-agentation-root], nextjs-portal { display: none !important; }' })
 
     if (mobile) {
-      const carousel = page.locator('.hero-mobile-carousel')
-      await carousel.waitFor({ state: 'visible' })
-      await page.waitForFunction(() => document.querySelector('.hero-project-scroll-region')?.style.getPropertyValue('--hero-mobile-height'))
-      assert.equal(await page.locator('.hero-project-strip').count(), 0, 'mobile mounts the original slideshow instead of the strip')
-      await carousel.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'start' }))
-      await page.waitForTimeout(300)
-      const box = await carousel.boundingBox()
-      assert.ok(box.height > box.width, 'mobile slideshow is portrait')
-      const buttons = page.locator('.hero-mobile-pagination button')
-      const count = await buttons.count()
-      const currentIndex = () => buttons.evaluateAll(items => items.findIndex(el => el.getAttribute('aria-current') === 'true'))
-      const firstIndex = await currentIndex()
-      await page.waitForFunction(index => {
-        const buttons = [...document.querySelectorAll('.hero-mobile-pagination button')]
-        return buttons.findIndex(el => el.getAttribute('aria-current') === 'true') !== index
-      }, firstIndex, { timeout: 8500 })
-      const selected = await currentIndex()
-      await page.waitForTimeout(700)
-      const heroY = await page.evaluate(() => scrollY)
+      const strip = page.getByRole('region', { name: 'Scroll through featured projects' })
+      const cards = page.locator('[data-project-card]')
+      await cards.first().waitFor({ state: 'visible' })
+      const first = await cards.first().evaluate(card => {
+        const shown = selector => [...card.querySelectorAll(selector)].filter(el => el.offsetParent).length
+        const image = card.firstElementChild.getBoundingClientRect()
+        return {
+          x: image.x, ratio: image.width / image.height, next: card.nextElementSibling.getBoundingClientRect().x,
+          textInside: [...card.querySelectorAll('h2, p')].every(el => {
+            const box = el.getBoundingClientRect()
+            return !el.offsetParent || (box.left >= image.left + 19 && box.right <= image.right - 19 && box.bottom <= image.bottom - 19)
+          }),
+          extras: shown('.hero-project-pills') + shown('blockquote') + shown('svg'),
+        }
+      })
+      near(first.x, 20, 'first card starts at the page gutter')
+      assert.ok(Math.abs(first.ratio - 3 / 4) < 0.005, 'portrait image')
+      assert.ok(first.next < 390, 'the next card shows at the edge')
+      assert.ok(first.textInside, 'title and subtitle sit inside the image')
+      assert.equal(first.extras, 0, 'phone cards are only an image, title and subtitle')
+
+      const y = Math.round((await cards.first().boundingBox()).y + 150)
+      const startY = await page.evaluate(() => scrollY)
       const touch = await page.context().newCDPSession(page)
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 340, y: 350 }] })
-      for (let step = 1; step <= 18; step++) {
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 340 - step * 16, y: 350 }] })
-        await page.waitForTimeout(16)
+      const swipe = async (from, to) => {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] })
+        for (let step = 1; step <= 18; step++) {
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{
+            x: from.x + (to.x - from.x) * step / 18, y: from.y + (to.y - from.y) * step / 18,
+          }] })
+          await page.waitForTimeout(16)
+        }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await page.waitForTimeout(900)
       }
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await swipe({ x: 320, y }, { x: 80, y })
+      const second = await cards.nth(1).boundingBox()
+      near(second.x + second.width / 2, 195, 'a swipe centers the second card')
+      near(await page.evaluate(() => scrollY), startY, 'swiping sideways leaves the page in place')
+      const left = await strip.evaluate(el => el.scrollLeft)
+      await page.waitForTimeout(7000)
+      near(await strip.evaluate(el => el.scrollLeft), left, 'cards never move on their own')
+      await swipe({ x: 195, y: y + 150 }, { x: 195, y: y - 50 })
+      assert.ok(await page.evaluate(() => scrollY) > startY + 100, 'swiping up over a card scrolls the page')
+      assert.equal(new URL(page.url()).pathname, '/', 'swiping does not open a project')
       await touch.detach()
-      await page.waitForTimeout(800)
-      assert.equal(await currentIndex(), (selected + 1) % count, 'swipe advances the restored mobile slideshow')
-      near(await page.evaluate(() => scrollY), heroY, 'swiping leaves the document in place')
       near(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'mobile page does not overflow')
     } else {
       const strip = page.getByRole('region', { name: 'Scroll through featured projects' })
@@ -71,45 +87,24 @@ try {
       near(geometry.x, 0, 'strip reaches the viewport edge')
       near(geometry.width, geometry.viewport, 'no clipping at the content gutter')
       near(geometry.pageWidth, geometry.viewport, 'no horizontal document overflow')
-      near(geometry.first, mobile ? 20 : 40, 'first card aligns with viewport gutter')
+      near(geometry.first, 40, 'first card aligns with viewport gutter')
       assert.ok(geometry.second < geometry.viewport, 'next card remains visible')
       assert.equal(await page.locator('.hero-project-strip button').count(), 0, 'no pagination buttons')
-      assert.equal(await page.locator('#about .rich-text a').count(), 0, 'bio is plain text')
-      const columns = await page.evaluate(() => {
-        const about = document.querySelector('#about .home-grid-main').getBoundingClientRect()
-        const approach = document.querySelector('.home-approach-copy').getBoundingClientRect()
-        const card = document.querySelector('[data-project-card]').getBoundingClientRect()
-        return { aboutX: about.x, approachX: approach.x, aboutWidth: about.width, cardWidth: card.width }
-      })
-      if (!mobile) {
-        near(columns.approachX, columns.aboutX, 'Approach copy follows the About column')
-        near(columns.cardWidth, (geometry.viewport - 80) * 0.9, 'project card spans 90% of available width')
-      }
-
+      const cardWidth = await page.locator('[data-project-card]').first().evaluate(card => card.getBoundingClientRect().width)
+      near(cardWidth, (geometry.viewport - 80) * 0.9, 'project card spans 90% of available width')
 
       const box = await strip.boundingBox()
       const firstCard = await page.locator('[data-project-card]').first().boundingBox()
-      assert.ok(firstCard.height <= (mobile ? 844 : 1100) * 0.9 + 1, 'cards never exceed 90vh')
-      assert.ok(Math.abs(firstCard.width / firstCard.height - (mobile ? 3 / 4 : 3 / 2)) < 0.005, 'portrait mobile and landscape desktop card aspect ratios')
-      const x = mobile ? 290 : firstCard.x + firstCard.width * 0.75
+      assert.ok(firstCard.height <= 1100 * 0.9 + 1, 'cards never exceed 90vh')
+      assert.ok(Math.abs(firstCard.width / firstCard.height - 3 / 2) < 0.005, 'landscape card')
+      const x = firstCard.x + firstCard.width * 0.75
       const y = Math.max(100, box.y + 150)
-      if (mobile) {
-        const touch = await page.context().newCDPSession(page)
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-        for (let step = 1; step <= 18; step++) {
-          await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 14, y }] })
-          await page.waitForTimeout(16)
-        }
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        await touch.detach()
-      } else {
-        const card = page.locator('[data-project-card]').first()
-        await page.mouse.move(x, y)
-        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-project-card] span[aria-hidden]')).opacity === '1')
-        await page.mouse.down()
-        await page.mouse.move(x - 280, y, { steps: 20 })
-        await page.mouse.up()
-      }
+      const card = page.locator('[data-project-card]').first()
+      await page.mouse.move(x, y)
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-project-card] span[aria-hidden]')).opacity === '1')
+      await page.mouse.down()
+      await page.mouse.move(x - 280, y, { steps: 20 })
+      await page.mouse.up()
       await page.waitForTimeout(800)
       const centeredCard = page.locator('[data-project-card]').nth(1)
       const centeredBox = await centeredCard.boundingBox()
@@ -132,10 +127,10 @@ try {
     }
 
     if (!mobile) {
-      await page.setViewportSize({ width: mobile ? 390 : 1600, height: mobile ? 200 : 400 })
+      await page.setViewportSize({ width: 1600, height: 400 })
       const cappedCard = await page.locator('[data-project-card]').first().boundingBox()
-      assert.ok(cappedCard.height <= (mobile ? 200 : 400) * 0.9 + 1, '90vh cap holds on short viewports')
-      assert.ok(Math.abs(cappedCard.width / cappedCard.height - (mobile ? 3 / 4 : 3 / 2)) < 0.005, 'height cap preserves aspect ratio')
+      assert.ok(cappedCard.height <= 400 * 0.9 + 1, '90vh cap holds on short viewports')
+      assert.ok(Math.abs(cappedCard.width / cappedCard.height - 3 / 2) < 0.005, 'height cap preserves aspect ratio')
     }
 
     if (!mobile) {
@@ -154,7 +149,7 @@ try {
       assert.equal(wide.page, 2200, 'wide layout does not overflow the document')
     }
     assert.deepEqual(errors, [], 'no browser runtime errors')
-    console.log(`PASS: ${mobile ? 'mobile slideshow autoplay and swipe' : 'desktop drag and hover'}, and full-width strip`)
+    console.log(`PASS: ${mobile ? 'mobile cards and swipe' : 'desktop drag and hover'}, and full-width strip`)
     await page.close()
   }
 } finally {

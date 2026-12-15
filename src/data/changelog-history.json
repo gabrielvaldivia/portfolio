@@ -1,6 +1,11 @@
 {
-  "throughCommit": "2b1ab5f42f57cd5243f38cdf65163731a158c41d",
+  "throughCommit": "da7b5b9fc6525a463e686968b257726df24df711",
   "commits": [
+    {
+      "hash": "da7b5b9fc6525a463e686968b257726df24df711",
+      "date": "2026-12-15",
+      "subject": "Match the admin to what both sites show"
+    },
     {
       "hash": "2b1ab5f42f57cd5243f38cdf65163731a158c41d",
       "date": "2026-12-15",

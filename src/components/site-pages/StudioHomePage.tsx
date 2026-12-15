@@ -10,7 +10,7 @@ import { listClientLogos } from '@/lib/clientLogos'
 import { slimResponsiveImage } from '@/lib/responsiveImage'
 import { HomeContact } from '@/components/HomeContact'
 import { HomeHeroHeading } from '@/components/HomeHeroHeading'
-import { HomeHeroProjects } from '@/components/HomeHeroProjects'
+import { HeroProjectStrip } from '@/components/HeroProjectStrip'
 import { normalizeHeroPills } from '@/lib/heroProjectPills'
 import { resolveHeroTestimonial } from '@/lib/heroTestimonial'
 import { LikedWorkMarqueeRows } from '@/components/LikedWorkMarqueeRows'
@@ -104,7 +104,6 @@ function buildHeroProjects(projects: any[], testimonials: any[]) {
       slug: project.slug,
       subtitle: project.subtitle || undefined,
       pills: normalizeHeroPills(project.heroPills),
-      gradientColor: typeof project.heroGradientColor === 'string' ? project.heroGradientColor : undefined,
       featuredImage: typeof project.featuredImage === 'object'
         ? slimResponsiveImage(project.featuredImage)
         : undefined,
@@ -141,9 +140,6 @@ function resolveHeroProjects(slides: any[], projects: any[]) {
         ? slide.description.trim()
         : project.subtitle,
       featuredImage: image,
-      heroGradientColor: typeof slide.gradientColor === 'string' && slide.gradientColor.trim()
-        ? slide.gradientColor.trim()
-        : undefined,
       heroTestimonialQuote: slide.testimonialQuote,
       heroTestimonialName: slide.testimonialName,
       heroPills: slide.pills,
@@ -172,7 +168,7 @@ function HomeHeroTagline({ heading = HOME_HERO_TAGLINE }: { heading?: string | n
   const lines = (heading?.trim() || HOME_HERO_TAGLINE).split(/\r?\n/)
 
   return (
-    <div className="hero-intro-snap-point home-hero-tagline home-page-gutters home-grid tablet:pt-20 desktop:pt-24">
+    <div className="home-hero-tagline home-page-gutters home-grid tablet:pt-20 desktop:pt-24">
       <HomeHeroHeading lines={lines} className="tablet:col-span-6" />
     </div>
   )
@@ -256,7 +252,7 @@ export async function StudioHomePage() {
             <HomeHeroTagline heading={block.heading} />
             {heroProjects.length ? (
               <div className="mt-10 min-w-0 tablet:mt-20 desktop:mt-24">
-                <HomeHeroProjects
+                <HeroProjectStrip
                   projects={buildHeroProjects(heroProjects, homepageTestimonials)}
                 />
               </div>
@@ -276,7 +272,7 @@ export async function StudioHomePage() {
 
         if (heroStrip) {
           return (
-            <HomeHeroProjects
+            <HeroProjectStrip
               key={block.id || i}
               projects={buildHeroProjects(items, homepageTestimonials)}
             />
