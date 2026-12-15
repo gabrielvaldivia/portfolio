@@ -6,22 +6,12 @@ export type HomeListItem = {
   title: string
   href: string | null
   description?: string | null
-  meta?: string | null
 }
-
-const noteDateFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
 
 type NoteListEntry = {
   id: string | number
   title: string
   slug: string
-  publishedAt?: string | null
-  createdAt?: string | null
 }
 
 type PlaygroundEntry = {
@@ -32,19 +22,12 @@ type PlaygroundEntry = {
   year?: string | number | null
 }
 
-function formatNoteDate(value?: string | null) {
-  if (!value) return null
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : noteDateFormatter.format(date)
-}
-
 /** Notes arrive newest first, as on the Notes page. */
 export function latestNoteItems(notes: NoteListEntry[], limit = HOME_LIST_LIMIT): HomeListItem[] {
   return notes.slice(0, limit).map((note) => ({
     id: String(note.id),
     title: note.title,
     href: `/notes/${note.slug}`,
-    meta: formatNoteDate(note.publishedAt || note.createdAt),
   }))
 }
 
@@ -66,11 +49,10 @@ export function latestPlaygroundItems(projects: PlaygroundEntry[], limit = HOME_
       return a.index - b.index
     })
     .slice(0, limit)
-    .map(({ project, year }) => ({
+    .map(({ project }) => ({
       id: String(project.id),
       title: project.title,
       href: project.slug ? `/playground/${project.slug}` : null,
       description: project.description || null,
-      meta: year,
     }))
 }

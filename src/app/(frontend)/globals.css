@@ -1214,8 +1214,8 @@ html:has([data-about-intro]) {
 .home-intro .rich-text {
   color: var(--color-text-strong);
   font-family: var(--font-heading);
-  font-size: 28px;
-  line-height: 1.25;
+  font-size: 34px;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
@@ -1225,14 +1225,14 @@ html:has([data-about-intro]) {
 
 @media (min-width: 810px) {
   .home-intro .rich-text {
-    font-size: 36px;
+    font-size: 48px;
   }
 }
 
 @media (min-width: 1280px) {
   .home-intro .rich-text {
-    font-size: 48px;
-    line-height: 1.2;
+    font-size: 64px;
+    line-height: 1.1;
   }
 }
 

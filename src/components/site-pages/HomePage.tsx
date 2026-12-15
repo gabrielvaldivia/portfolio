@@ -258,7 +258,7 @@ function HomeIntro({ text, siteName, links }: { text: unknown; siteName: string;
       <HomeContainer>
         <h1 id="home-intro-heading" className="sr-only">{siteName}</h1>
         <div className="home-grid">
-          <div className="home-intro tablet:col-span-5 desktop:col-span-4">
+          <div className="home-intro tablet:col-span-6 desktop:col-span-5">
             <RichText data={text} />
             {links.length > 0 && (
               <ul className="mt-6 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 tablet:mt-8">
@@ -286,39 +286,33 @@ function HomeLatestList({ id, title, href, items }: { id: string; title: string;
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-8">
       <HomeContainer>
-        <div className="home-grid home-work-heading items-baseline">
-          <h2 id={`${id}-heading`} className="home-grid-sidebar text-balance">{title}</h2>
-          <SeeAllLink href={href}>View all</SeeAllLink>
-        </div>
-        <ul className="mt-8 list-none p-0 tablet:mt-10 desktop:mt-12">
+        <h2 id={`${id}-heading`} className="text-balance">{title}</h2>
+        <ul className="mt-6 list-none p-0 tablet:mt-8">
           {items.map((item) => {
             const body = (
               <>
-                <div className="min-w-0 tablet:col-span-4 tablet:col-start-3 tablet:row-start-1">
-                  <h3 className="heading-4 text-pretty">
-                    {item.title}
-                    {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
-                  </h3>
-                  {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
-                </div>
-                {item.meta && (
-                  <p className="text-body text-text-subtle tabular-nums tablet:col-span-2 tablet:col-start-1 tablet:row-start-1">{item.meta}</p>
-                )}
+                <h3 className="heading-4 text-pretty">
+                  {item.title}
+                  {item.href && <HoverChevron className="ml-2 translate-y-0.5 align-baseline" />}
+                </h3>
+                {item.description && <p className="mt-1 text-body text-text-muted text-pretty">{item.description}</p>}
               </>
             )
-            const rowClass = 'flex flex-col gap-1 py-5 tablet:grid tablet:grid-cols-6 tablet:items-baseline tablet:gap-x-10 tablet:gap-y-0 tablet:py-6'
 
             return (
-              <li key={item.id} className="border-t border-border-strong">
+              <li key={item.id}>
                 {item.href ? (
-                  <Link href={item.href} className={cn('group transition-opacity tablet:hover:opacity-60', rowClass)}>{body}</Link>
+                  <Link href={item.href} className="group block py-3 transition-opacity tablet:hover:opacity-60">{body}</Link>
                 ) : (
-                  <div className={rowClass}>{body}</div>
+                  <div className="py-3">{body}</div>
                 )}
               </li>
             )
           })}
         </ul>
+        <div className="mt-4">
+          <SeeAllLink href={href}>View all</SeeAllLink>
+        </div>
       </HomeContainer>
     </section>
   )
@@ -382,7 +376,7 @@ export async function HomePage({ site }: { site: Site }) {
   const introText = lexicalToPlainText(introBlock?.text)
   // The intro lists the footer's contact links, as the old contact form did.
   const introLinks = introBlock
-    ? socialTextLinks(await getFooterSocialLinks().catch(() => []))
+    ? socialTextLinks(await getFooterSocialLinks().catch(() => [])).filter((link) => link.label !== 'Substack')
     : []
   const heroHeading = introText || sections.find((section: any) => section.blockType === 'hero')?.heading
   // Describe the page with the headline visitors actually see.
