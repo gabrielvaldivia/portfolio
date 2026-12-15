@@ -42,6 +42,7 @@ import * as migration_20261216_010000_studio_home_copy_and_order from './2026121
 import * as migration_20261216_020000_working_together_copy from './20261216_020000_working_together_copy';
 import * as migration_20261216_030000_studio_approach_third_person from './20261216_030000_studio_approach_third_person';
 import * as migration_20261216_040000_restore_talks_and_interviews from './20261216_040000_restore_talks_and_interviews';
+import * as migration_20261216_050000_add_tokyo_design_forum from './20261216_050000_add_tokyo_design_forum';
 
 export const migrations = [
   {
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261216_040000_restore_talks_and_interviews.up,
     down: migration_20261216_040000_restore_talks_and_interviews.down,
     name: '20261216_040000_restore_talks_and_interviews',
+  },
+  {
+    up: migration_20261216_050000_add_tokyo_design_forum.up,
+    down: migration_20261216_050000_add_tokyo_design_forum.down,
+    name: '20261216_050000_add_tokyo_design_forum',
   },
 ];

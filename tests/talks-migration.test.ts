@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { addEntries, removeEntries, type Section } from '../src/migrations/20261216_040000_restore_talks_and_interviews'
+import { addTalk, removeTalk } from '../src/migrations/20261216_050000_add_tokyo_design_forum'
 
 const before: Section[] = [
   { id: 'bio', blockType: 'aboutBioSection' },
@@ -24,4 +25,12 @@ test('the talks migration adds the missing entries newest first, keeps the rest,
   assert.deepEqual(after[2].interviews?.[0], before[2].interviews?.[0])
   assert.deepEqual(addEntries(after), after)
   assert.deepEqual(removeEntries(after), before)
+})
+
+test('the Tokyo Design Forum migration adds one talk first, only once, and can be undone', () => {
+  const after = addTalk(before)
+  assert.deepEqual(after[1].talks?.map((talk) => `${talk.year} ${talk.event}`), ['2026 Tokyo Design Forum', '2025 Config', '2017 JAM Conf'])
+  assert.deepEqual([after[0], after[2]], [before[0], before[2]])
+  assert.deepEqual(addTalk(after), after)
+  assert.deepEqual(removeTalk(after), before)
 })

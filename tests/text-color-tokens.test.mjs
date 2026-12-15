@@ -45,7 +45,7 @@ test('footer text, icons, and copyright share the muted role', () => {
 
 test('Talks and Interviews years and places are muted', () => {
   const list = readFileSync('src/components/EventList.tsx', 'utf8')
-  assert.match(list, /text-text-muted[^"]*">\{item.year\}/)
+  assert.match(list, /text-text-muted[^"]*">\{year\}/)
   assert.match(list, /text-text-muted[^"]*">\{item.location\}/)
 })
 
