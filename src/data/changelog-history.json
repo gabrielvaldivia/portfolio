@@ -1,6 +1,11 @@
 {
-  "throughCommit": "f37dabc0cf8b082b6f61c95258817c289d9f4351",
+  "throughCommit": "3cff26afcbb78fef0e38c6b67d05ac9b695a09a2",
   "commits": [
+    {
+      "hash": "3cff26afcbb78fef0e38c6b67d05ac9b695a09a2",
+      "date": "2026-12-15",
+      "subject": "Add Tokyo Design Forum, group talks by year, and set Home's phone headline"
+    },
     {
       "hash": "f37dabc0cf8b082b6f61c95258817c289d9f4351",
       "date": "2026-12-15",

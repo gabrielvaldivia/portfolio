@@ -2,6 +2,7 @@ import { ReadingColumn } from '@/components/ReadingColumn'
 import { RichText } from '@/components/RichText'
 import type { getAboutPagePortraits } from '@/lib/aboutBio'
 import { cn } from '@/lib/cn'
+import { withoutOrphans, withSmartPunctuation } from '@/lib/smartPunctuation'
 import type { contactLinks } from '@/lib/socialLinks'
 
 type Portraits = ReturnType<typeof getAboutPagePortraits>
@@ -48,7 +49,7 @@ export function PersonalIntro({ siteName, text, bio, links = [], portraits, home
         <h1 id="intro-heading" className="sr-only">{siteName}</h1>
         <Avatar {...portraits} />
         <div className="personal-intro-text mt-6 tablet:mt-8"><RichText data={text} /></div>
-        {Boolean(bio) && <div className="longform-body pt-6 text-pretty tablet:pt-8"><RichText data={bio} /></div>}
+        {Boolean(bio) && <div className="longform-body pt-6 tablet:pt-8"><RichText data={withoutOrphans(withSmartPunctuation(bio))} /></div>}
         {links.length > 0 && (
           // Set like the footer's text links
           <nav aria-label="Contact" className="flex flex-wrap gap-x-5 gap-y-2 pt-8 tablet:pt-10">

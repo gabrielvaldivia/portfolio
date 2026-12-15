@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getNoteHighlightText, makeHighlightAnchor, resolveHighlightAnchor } from '../src/lib/noteHighlightAnchors'
-import { smartDashes, smartQuotes, withSmartPunctuation } from '../src/lib/smartPunctuation'
+import { smartDashes, smartQuotes, withoutOrphans, withSmartPunctuation } from '../src/lib/smartPunctuation'
 
 const text = (value: string, format = 0) => ({ type: 'text', text: value, format })
 const body = (...children: unknown[]) => ({ root: { type: 'root', children: [{ type: 'paragraph', children }] } })
@@ -45,4 +45,15 @@ test('highlights saved with straight punctuation still resolve', () => {
   // Repeated passages still need matching context.
   assert.equal(resolve(`Don't stop.`, raw.lastIndexOf(`Don't stop.`))?.start, rendered.lastIndexOf('Don’t stop.'))
   assert.equal(resolve(`Don't stop.`)?.start, rendered.indexOf('Don’t stop.'))
+})
+
+test('joins the last two words of each paragraph, even across links and trailing spaces', () => {
+  const link = { type: 'link', children: [text('the ground')] }
+  const source = body(text('Startups getting off '), link, text('.  '))
+  const before = structuredClone(source)
+  const [first, linked, last] = withoutOrphans(source).root.children[0].children as { text?: string; children?: { text: string }[] }[]
+  assert.deepEqual([first.text, linked.children?.[0].text, last.text], ['Startups getting off ', 'the\u00a0ground', '.  '])
+  assert.deepEqual(source, before)
+  assert.deepEqual(withoutOrphans(body(text('what he '), text('learned'))), body(text('what he\u00a0'), text('learned')))
+  assert.deepEqual(withoutOrphans(body(text('Sigh'))), body(text('Sigh')))
 })
