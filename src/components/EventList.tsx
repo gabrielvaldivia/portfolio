@@ -3,7 +3,7 @@ import { groupByYear, type YearListItem } from '@/lib/yearList'
 /** Talks or interviews under their year, which stays in view while its entries scroll, by event or publication. Links open in a new tab. */
 export function EventList({ items }: { items: YearListItem[] }) {
   return (
-    <div className="note-body-list flex flex-col gap-4 tabular-nums">
+    <div className="note-body-list flex flex-col gap-4">
       {groupByYear(items).map(({ year, entries }) => (
         <div key={year} className="flex items-start gap-4">
           <h2 className="sticky top-5 w-14 shrink-0 text-text-muted tablet:w-[100px]">{year}</h2>

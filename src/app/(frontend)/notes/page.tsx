@@ -69,7 +69,7 @@ export default async function NotesPage() {
           <NotesSubscribePanel />
 
           {notes.length > 0 ? (
-            <div className="note-body-list flex min-w-0 flex-col gap-4 tabular-nums tablet:gap-0 tablet:normal-nums">
+            <div className="note-body-list flex min-w-0 flex-col gap-4 tablet:gap-0">
               {sortedYears.map((year) => (
                 <div className="flex gap-4" key={year}>
                   <div className="w-14 shrink-0 tablet:w-[100px]">

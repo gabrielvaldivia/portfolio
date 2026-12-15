@@ -22,7 +22,8 @@ function SiteHeaderFrame({ name = DEFAULT_NAME, logo, pinned = false }: SiteHead
           href="/"
           className={cn(
             'inline-flex h-10 items-center duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content',
-            logo ? 'gap-2.5 tracking-[-0.03em] transition-opacity hover:opacity-60' : 'text-text-muted transition-colors hover:text-text-strong focus-visible:text-text-strong',
+            // Without a logo, the name is the size of the titles in Notes (.note-body-list).
+            logo ? 'gap-2.5 tracking-[-0.03em] transition-opacity hover:opacity-60' : 'text-[1.125rem] tracking-[-0.01em] text-text-muted tablet:text-[1.25rem] transition-colors hover:text-text-strong focus-visible:text-text-strong',
           )}
         >
           {logo}

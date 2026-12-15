@@ -7,7 +7,7 @@ const linkClassName = 'group block transition-opacity tablet:hover:opacity-60'
 /** Titles beside their year. Phones use the layout of Talks and Interviews (EventList); wider screens add a muted description after each title. Links to other sites open in a new tab. */
 export function YearList({ items }: { items: YearListItem[] }) {
   return (
-    <div className="flex flex-col gap-4 tabular-nums tablet:gap-0 tablet:normal-nums">
+    <div className="flex flex-col gap-4 tablet:gap-0">
       {groupByYear(items).map(({ year, entries }) => (
         <div key={year} className="flex gap-4">
           <div className="w-14 shrink-0 tablet:w-[100px]">

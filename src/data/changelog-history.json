@@ -1,6 +1,11 @@
 {
-  "throughCommit": "dc49fe5a7d17c5309e6d7e024cf128269152c8a1",
+  "throughCommit": "2873882d9e3b69a83b18696fa2695f6453bd7656",
   "commits": [
+    {
+      "hash": "2873882d9e3b69a83b18696fa2695f6453bd7656",
+      "date": "2026-12-15",
+      "subject": "Grow the Info photo to fill phone screens and lower the Contact button"
+    },
     {
       "hash": "dc49fe5a7d17c5309e6d7e024cf128269152c8a1",
       "date": "2026-12-15",
