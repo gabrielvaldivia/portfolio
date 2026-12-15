@@ -34,8 +34,8 @@ import * as migration_20261215_120000_add_valdivia_works_global from './20261215
 import * as migration_20261215_200000_split_valdivia_works_global from './20261215_200000_split_valdivia_works_global';
 import * as migration_20261215_220000_simplify_personal_home from './20261215_220000_simplify_personal_home';
 import * as migration_20261215_230000_personal_intro_and_about from './20261215_230000_personal_intro_and_about';
+import * as migration_20261215_235000_home_talks from './20261215_235000_home_talks';
 import * as migration_20261215_240000_shorten_personal_intro from './20261215_240000_shorten_personal_intro';
-import * as migration_20261215_250000_home_talks from './20261215_250000_home_talks';
 
 export const migrations = [
   {
@@ -219,13 +219,13 @@ export const migrations = [
     name: '20261215_230000_personal_intro_and_about',
   },
   {
+    up: migration_20261215_235000_home_talks.up,
+    down: migration_20261215_235000_home_talks.down,
+    name: '20261215_235000_home_talks',
+  },
+  {
     up: migration_20261215_240000_shorten_personal_intro.up,
     down: migration_20261215_240000_shorten_personal_intro.down,
     name: '20261215_240000_shorten_personal_intro',
-  },
-  {
-    up: migration_20261215_250000_home_talks.up,
-    down: migration_20261215_250000_home_talks.down,
-    name: '20261215_250000_home_talks',
   },
 ];

@@ -1,6 +1,6 @@
 import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
-// Adds the Latest Talks & Interviews block to Pages and places it after Playground
+// Runs before 20261215_240000, whose Pages update needs this table. Adds the Latest Talks & Interviews block to Pages and places it after Playground
 // on the gabrielvaldivia.com Home.
 
 type Section = { blockType: string; [key: string]: unknown }
