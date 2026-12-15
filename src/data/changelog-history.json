@@ -1,6 +1,11 @@
 {
-  "throughCommit": "a166f398db50926b51e0bd96b85f3e6fd680c234",
+  "throughCommit": "f4a809f935cfd14e051ff085e92bb31b875ff31e",
   "commits": [
+    {
+      "hash": "f4a809f935cfd14e051ff085e92bb31b875ff31e",
+      "date": "2026-12-15",
+      "subject": "Suggest existing tags in the client Tags field"
+    },
     {
       "hash": "a166f398db50926b51e0bd96b85f3e6fd680c234",
       "date": "2026-12-15",

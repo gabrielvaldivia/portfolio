@@ -1193,6 +1193,13 @@ body:has([data-no-footer]) > footer {
   text-decoration-color: currentColor;
 }
 
+/* In light mode the bio is gray, so its black links are easy to spot. */
+@media (prefers-color-scheme: light) {
+  #intro .longform-body .rich-text {
+    color: var(--color-text-muted);
+  }
+}
+
 /* Valdivia Works is blood orange wherever they link to it. */
 #intro .rich-text a[href^="https://valdivia.works"] {
   color: var(--color-text-studio);
