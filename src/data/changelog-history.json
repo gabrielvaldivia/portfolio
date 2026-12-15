@@ -1,6 +1,11 @@
 {
-  "throughCommit": "3cff26afcbb78fef0e38c6b67d05ac9b695a09a2",
+  "throughCommit": "074c3292393de70398395de6cba3788f29bd8ba2",
   "commits": [
+    {
+      "hash": "074c3292393de70398395de6cba3788f29bd8ba2",
+      "date": "2026-12-15",
+      "subject": "Set Home's bio like a note's body text, without orphans"
+    },
     {
       "hash": "3cff26afcbb78fef0e38c6b67d05ac9b695a09a2",
       "date": "2026-12-15",

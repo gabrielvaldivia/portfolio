@@ -69,18 +69,18 @@ export default async function NotesPage() {
           <NotesSubscribePanel />
 
           {notes.length > 0 ? (
-            <div className="note-body-list min-w-0">
+            <div className="note-body-list flex min-w-0 flex-col gap-4 tabular-nums tablet:gap-0 tablet:normal-nums">
               {sortedYears.map((year) => (
-                <div className="tablet:flex tablet:gap-4" key={year}>
-                  <div className="sticky -top-6 z-10 shrink-0 bg-background pt-12 pb-4 tablet:relative tablet:top-auto tablet:z-auto tablet:w-[100px] tablet:py-0">
-                    <h2 className="notes-list-heading notes-list-year tabular-nums text-text-subtle tablet:sticky tablet:top-5 tablet:py-4 tablet:text-text-body">{year}</h2>
+                <div className="flex gap-4" key={year}>
+                  <div className="w-14 shrink-0 tablet:w-[100px]">
+                    <h2 className="notes-list-heading notes-list-year sticky top-5 text-text-muted tablet:py-4 tablet:text-text-body">{year}</h2>
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-1 flex-col gap-4 tablet:gap-0">
                     {grouped[year].map((note) => {
                       const lastSpace = note.title.lastIndexOf(' ')
 
                       return (
-                        <div className="py-4" key={note.id}>
+                        <div className="tablet:py-4" key={note.id}>
                           <Link
                             className="group inline-block min-w-0 transition-colors tablet:hover:opacity-60"
                             href={`/notes/${note.slug}`}

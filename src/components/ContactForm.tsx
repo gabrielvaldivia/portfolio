@@ -167,20 +167,21 @@ export function ContactForm({ email, draft, onDraftChange }: {
         'grid grid-cols-6 items-baseline gap-x-4 border-b py-4',
         fieldErrors.subject ? 'border-red-500/50' : 'border-border',
       )}>
-        <span className="text-body text-text-muted">Subject</span>
+        {/* Too narrow for this label on phones, where the placeholder says it instead, as for the message. */}
+        <span className="sr-only text-body text-text-muted tablet:not-sr-only">Subject</span>
         <input
           name="subject"
           type="text"
           required
           maxLength={160}
-          placeholder={placeholderFor(fieldErrors.subject, '')}
+          placeholder={placeholderFor(fieldErrors.subject, 'Subject')}
           aria-invalid={Boolean(fieldErrors.subject)}
           aria-describedby={fieldErrors.subject ? `${id}-subject-error` : undefined}
           value={draft.subject}
           onChange={(event) => changeField('subject', event.target.value)}
           className={cn(
-            'col-span-5 w-full bg-transparent text-left text-body text-text-strong outline-none',
-            fieldErrors.subject ? 'placeholder:text-text-error' : 'placeholder:text-text-muted',
+            'col-span-6 w-full bg-transparent text-left text-body text-text-strong outline-none tablet:col-span-5',
+            fieldErrors.subject ? 'placeholder:text-text-error' : 'placeholder:text-text-muted tablet:placeholder:text-transparent',
           )}
         />
         {fieldErrors.subject && (

@@ -49,10 +49,10 @@ test('Talks and Interviews years and places are muted', () => {
   assert.match(list, /text-text-muted[^"]*">\{item.location\}/)
 })
 
-test('Playground descriptions are muted and year labels retain their body color', () => {
+test('Playground years and descriptions match Talks on phones, and wider screens show muted descriptions', () => {
   const list = readFileSync('src/components/YearList.tsx', 'utf8')
-  assert.match(list, /<h2 className="[^\"]*text-text-body[^\"]*">\{year\}/)
-  assert.equal(list.match(/<p className="text-text-muted[^\"]*">\{item.description\}/g)?.length, 1)
+  assert.match(list, /<h2 className="[^"]*text-text-muted[^"]* tablet:text-text-body">\{year\}/)
+  assert.equal(list.match(/<p className="text-text-muted hidden tablet:inline">\{item.description\}/g)?.length, 1)
 })
 
 test('activity uses title-link hover, not full-row hover', () => {
