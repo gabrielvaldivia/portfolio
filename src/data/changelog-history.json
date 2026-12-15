@@ -1,5 +1,5 @@
 {
-  "throughCommit": "cf00a0dd7a58b9eebbe6e37801b976c50bc2bded",
+  "throughCommit": "e92a8a68468dacc0df9f3134b9752448e7a313a1",
   "commits": [
     {
       "hash": "5374a83f38bd7843c7e4c3c5cdac536c7ce1de85",
@@ -70,6 +70,11 @@
       "hash": "8407acc61aa36a120fd3601ac4bb0e5980494919",
       "date": "2026-12-15",
       "subject": "Fix the changelog entry that broke the last deploy"
+    },
+    {
+      "hash": "e92a8a68468dacc0df9f3134b9752448e7a313a1",
+      "date": "2026-12-14",
+      "subject": "Simplify gabrielvaldivia.com around a short bio and a menu of lists"
     },
     {
       "hash": "cf00a0dd7a58b9eebbe6e37801b976c50bc2bded",

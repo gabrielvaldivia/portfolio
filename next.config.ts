@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     globalNotFound: true,
+    // The saved build cache can return an old globals.css after it changes, so a deploy ships
+    // new pages with the previous styles. A full compile takes only seconds.
+    turbopackFileSystemCacheForBuild: false,
   },
   async redirects() {
     return [

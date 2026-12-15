@@ -6,6 +6,8 @@ Production builds first run `npm run migrate:deploy` (`scripts/migrate-on-deploy
 
 Keep starting that script with `node --import tsx`, not `payload run`. Payload's runner sometimes exits with 0 and no output while the config is still loading: `lexical` awaits an import at the top level, and under Payload's loader the modules waiting on it occasionally never resume. Other `payload` commands share that runner, so check that they printed their result. Unlike them, `migrate:deploy` does not read `.env` files; set `DATABASE_URI` and `PAYLOAD_SECRET` yourself to run it locally, with `MIGRATE_ON_BUILD=1`.
 
+Builds run without Turbopack's saved cache (`turbopackFileSystemCacheForBuild: false` in `next.config.ts`). On 2026-12-14 that cache, which Vercel restores between builds, returned the previous `globals.css` and a deploy shipped new pages with old styles. Before turning it back on, change `globals.css`, build twice with the cache kept, and check that the stylesheets in `.next/static` have the change.
+
 The ignored build step skips changes limited to `docs/`, `tests/`, `.github/`, `AGENTS.md`, `README.md`, and `LICENSE`. It compares against `VERCEL_GIT_PREVIOUS_SHA`, the last successful deployment for this project and branch, so a documentation commit cannot hide an earlier undeployed site change.
 
 Source, public assets, scripts, dependencies, configuration, and unknown paths always build. Missing metadata, unavailable or unrelated Git history, and redeploying the same commit also build. If Git history is too shallow to verify the comparison, the safeguard allows the build.
