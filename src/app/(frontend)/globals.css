@@ -1221,19 +1221,14 @@ body:has([data-personal-home]) > :is(.site-header, footer) {
   display: none;
 }
 
-/* Notes, Playground and the pages under them; their layouts add the marker. */
+/* Credits opens without the site name, keeping its space above the first line. */
+body:has([data-no-site-name]) > .site-header {
+  visibility: hidden;
+}
+
+/* Credits, Talks, Interviews, and Notes, Playground and the pages under them, whose layouts add the marker. */
 body:has([data-no-footer]) > footer {
   display: none;
-}
-
-/* Talks and Interviews can be shorter than the window; the footer still sits at its bottom edge. */
-body:has(.page-title) {
-  min-height: 100dvh;
-}
-
-body:has(.page-title) > footer {
-  position: sticky;
-  top: 100dvh;
 }
 
 /* Titles of gabrielvaldivia.com's Notes, Playground, Talks and Interviews, the size of a note's own title (--note-title-size). */

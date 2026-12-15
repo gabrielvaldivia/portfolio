@@ -59,12 +59,16 @@ const personalListNavigationItems: SiteNavigationItem[] = [
   { label: 'Talks', url: '/talks' },
 ]
 
-/** gabrielvaldivia.com's menu: the shared order with valdivia.works before Notes and its lists after, without unlisted pages or valdivia.works-only sections. */
+/** Always last in gabrielvaldivia.com's menu. */
+const creditsNavigationItem: SiteNavigationItem = { label: 'Credits', url: '/credits' }
+
+/** gabrielvaldivia.com's menu: the shared order with valdivia.works before Notes, its lists after and Credits last, without unlisted pages or valdivia.works-only sections. */
 export function orderPersonalNavigationItems<T extends SiteNavigationItem>(items: readonly T[]): SiteNavigationItem[] {
-  const lists = new Set(personalListNavigationItems.map((item) => item.url))
-  return orderSiteNavigationItems(items)
-    .filter((item) => !PERSONAL_UNLISTED_PATHS.has(item.url) && !lists.has(item.url) && !isStudioOnlyPath(item.url))
+  const placed = new Set([...personalListNavigationItems, creditsNavigationItem].map((item) => item.url))
+  const pages = orderSiteNavigationItems(items)
+    .filter((item) => !PERSONAL_UNLISTED_PATHS.has(item.url) && !placed.has(item.url) && !isStudioOnlyPath(item.url))
     .flatMap((item) => (item.url === notesNavigationItem.url ? [studioSiteNavigationItem, item, ...personalListNavigationItems] : [item]))
+  return [...pages, creditsNavigationItem]
 }
 
 export const workingTogetherNavigationItem = {

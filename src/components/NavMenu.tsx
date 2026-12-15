@@ -374,11 +374,12 @@ function MorphMenu({
           className="relative overflow-hidden transition-[width,height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0"
           style={size ? { width: size.width, height: size.height } : undefined}
         >
+          {/* With a title, the last page's text sits as far from the bottom as from the left */}
           <div
             data-menu-view={PAGES_VIEW}
             aria-hidden={view !== PAGES_VIEW}
             inert={view === PAGES_VIEW ? undefined : true}
-            className={cn('flex flex-col pb-2 pl-4', title ? 'min-w-[264px] pr-[16.5px]' : 'min-w-[200px] pt-[4px] pr-12', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
+            className={cn('flex flex-col pl-4', title ? 'min-w-[264px] pr-[16.5px] pb-5' : 'min-w-[200px] pt-[4px] pr-12 pb-2', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
           >
             {title && (
               // Starts where the dots do, level with the X

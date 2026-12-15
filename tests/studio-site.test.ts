@@ -29,7 +29,7 @@ test('the studio menu keeps CMS order and titles for its sections, then Working 
 })
 
 test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and leaves out About, Photos, People and Clients', () => {
-  const menu = ['/', 'https://valdivia.works', '/notes', '/playground', '/interviews', '/talks']
+  const menu = ['/', 'https://valdivia.works', '/notes', '/playground', '/interviews', '/talks', '/credits']
   const pages = [
     { label: 'Home', url: '/' },
     { label: 'About', url: '/about' },
@@ -41,8 +41,8 @@ test('the gabrielvaldivia.com menu links to valdivia.works in place of Work, and
   assert.deepEqual(orderPersonalNavigationItems(pages).map((item) => item.url), menu)
   // The layout passes pages already in the shared order, with Notes and Photos added.
   assert.deepEqual(orderPersonalNavigationItems(orderSiteNavigationItems(pages)).map((item) => item.url), menu)
-  // A page published later still joins the menu.
-  assert.deepEqual(orderPersonalNavigationItems([...pages, { label: 'Press', url: '/press' }]).map((item) => item.url), [...menu, '/press'])
+  // A page published later still joins the menu, before Credits.
+  assert.deepEqual(orderPersonalNavigationItems([...pages, { label: 'Press', url: '/press' }]).map((item) => item.url), [...menu.slice(0, -1), '/press', '/credits'])
 })
 
 test('shared page metadata carries the studio name on valdivia.works', () => {

@@ -537,7 +537,7 @@ function CreditName({ credit }: { credit: Credit }) {
 export default function CreditsPage() {
   return (
     <>
-      <main className="px-5 pt-16 pb-32 tablet:px-10 tablet:pt-24 tablet:pb-48">
+      <main data-no-site-name data-no-footer className="px-5 pt-16 pb-32 tablet:px-10 tablet:pt-24 tablet:pb-48">
         <div className="mx-auto flex max-w-3xl flex-col gap-32 tablet:gap-48">
           <div className="flex w-full justify-center px-5 tablet:px-10">
             <h5 className="w-full max-w-xl text-center !font-semibold text-text-body">
