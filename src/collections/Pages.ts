@@ -315,6 +315,14 @@ const LatestPlaygroundBlock: Block = {
   ],
 }
 
+const LatestTalksBlock: Block = {
+  slug: 'latestTalks',
+  labels: { singular: 'Latest Talks & Interviews', plural: 'Latest Talks & Interviews' },
+  fields: [
+    { name: 'title', type: 'text', defaultValue: 'Talks & interviews', admin: { description: 'Shows the three most recent talks and interviews from the About page and a View all link.' } },
+  ],
+}
+
 const SocialLinksBlock: Block = {
   slug: 'socialLinks',
   labels: { singular: 'Contact', plural: 'Contact Sections' },
@@ -506,7 +514,7 @@ export const Pages: CollectionConfig = {
         initCollapsed: true,
         description: 'Page sections appear in this order. Chat Knowledge supplies the separate Chat page.',
       },
-      blocks: [IntroBlock, LatestNotesBlock, LatestPlaygroundBlock, HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
+      blocks: [IntroBlock, LatestNotesBlock, LatestPlaygroundBlock, LatestTalksBlock, HeroBlock, HScrollBlock, AboutBlock, PillGridBlock, NumberedGridBlock, MarqueeBlock, AccordionBlock, CalloutBlock, SocialLinksBlock],
     },
 
     // ── About fields ──

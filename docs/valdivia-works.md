@@ -17,7 +17,7 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 
 On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so the studio pages are never served under the personal domain. The valdivia.works footer has no text links.
 
-gabrielvaldivia.com's Home is a short Intro, written in the third person and followed by the footer's contact links as text, then the three newest Notes and the first three Playground projects, each with a View all link (the Intro, Latest Notes and Latest Playground blocks, which only the Pages collection offers). Its Chat Knowledge block stays there for the chat. Two things that used to come from that Home now come from elsewhere:
+gabrielvaldivia.com's Home is a short Intro, written in the third person and followed by the footer's contact links as text, then the three newest Notes, the first three Playground projects and the three most recent talks and interviews from the About page, each with a View all link (the Intro, Latest Notes, Latest Playground and Latest Talks & Interviews blocks, which only the Pages collection offers). Its Chat Knowledge block stays there for the chat. Two things that used to come from that Home now come from elsewhere:
 
 - The footer's email and social links come from the gabrielvaldivia.com Home's Contact section when it has one, and otherwise from the Valdivia Works Home's (`getFooterSocialLinks`). Both sites share them.
 - The About page portraits are set on its Bio block. A Home About section's portraits are used only when the Bio has none.

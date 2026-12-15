@@ -19,7 +19,7 @@ import { ApproachTimelineItem } from '@/components/ApproachTimelineItem'
 import { SITE_TAGLINE } from '@/lib/siteMetadata'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteSiteUrl, buildSiteStructuredData, personReference, websiteReference } from '@/lib/structuredData'
-import { getFooterSocialLinks, getHomePage, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
+import { getFooterSocialLinks, getHomePage, getPageBySlug, getPublishedNoteList, getRepeatedQuestions, getSideProjects } from '@/lib/queries'
 import { getStudioHomePage } from '@/lib/studioContent'
 import type { Site } from '@/lib/sites'
 import { getPayload, isPayloadUnavailable } from '@/lib/payload'
@@ -27,7 +27,7 @@ import { getFAQItemsFromSections } from '@/lib/buildContext'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { cn } from '@/lib/cn'
 import { lexicalToPlainText } from '@/lib/agentMarkdown'
-import { latestNoteItems, latestPlaygroundItems, type HomeListItem } from '@/lib/homeLists'
+import { latestNoteItems, latestPlaygroundItems, latestTalkItems, type HomeListItem } from '@/lib/homeLists'
 import { HoverChevron } from '@/components/Icons'
 import Link from 'next/link'
 
@@ -358,7 +358,7 @@ export async function HomePage({ site }: { site: Site }) {
   const page = pageResult.docs[0] || null
   const sections = (page?.sections || []) as any[]
   // gabrielvaldivia.com lists its newest Notes and Playground projects.
-  const [latestNotes, latestPlayground] = await Promise.all([
+  const [latestNotes, latestPlayground, latestTalks] = await Promise.all([
     sections.some((section: any) => section.blockType === 'latestNotes')
       ? getPublishedNoteList().then(({ docs }) => latestNoteItems(docs)).catch((error) => {
           console.error('Latest notes unavailable.', error)
@@ -368,6 +368,12 @@ export async function HomePage({ site }: { site: Site }) {
     sections.some((section: any) => section.blockType === 'latestPlayground')
       ? getSideProjects().then(({ docs }) => latestPlaygroundItems(docs as any[])).catch((error) => {
           console.error('Latest playground unavailable.', error)
+          return []
+        })
+      : [],
+    sections.some((section: any) => section.blockType === 'latestTalks')
+      ? getPageBySlug('about').then((about) => latestTalkItems(((about as any)?.aboutSections || []) as any[])).catch((error) => {
+          console.error('Latest talks unavailable.', error)
           return []
         })
       : [],
@@ -437,6 +443,10 @@ export async function HomePage({ site }: { site: Site }) {
       case 'latestPlayground':
         if (!latestPlayground.length) return null
         return <HomeLatestList key={block.id || i} id="playground" title={block.title || 'Playground'} href="/playground" items={latestPlayground} />
+
+      case 'latestTalks':
+        if (!latestTalks.length) return null
+        return <HomeLatestList key={block.id || i} id="talks" title={block.title || 'Talks & interviews'} href="/about#talks" items={latestTalks} />
 
       case 'hero': {
         const heroProjects = resolveHeroProjects(block.slides || [], projectsResult.docs as any[])

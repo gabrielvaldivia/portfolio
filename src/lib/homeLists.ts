@@ -56,3 +56,38 @@ export function latestPlaygroundItems(projects: PlaygroundEntry[], limit = HOME_
       description: project.description || null,
     }))
 }
+
+type AboutMediaEntry = {
+  id?: string | null
+  title?: string | null
+  event?: string | null
+  year?: string | number | null
+  url?: string | null
+}
+
+/** The most recent talks and interviews on the About page: newest year first, talks before interviews within a year. */
+export function latestTalkItems(aboutSections: { blockType?: string; talks?: AboutMediaEntry[] | null; interviews?: AboutMediaEntry[] | null }[], limit = HOME_LIST_LIMIT): HomeListItem[] {
+  const entries = aboutSections.flatMap((section) => (
+    section.blockType === 'aboutTalksSection' ? section.talks || []
+      : section.blockType === 'aboutInterviewsSection' ? section.interviews || []
+        : []
+  ))
+  return entries
+    .filter((entry) => entry.title)
+    .map((entry, index) => ({ entry, index, year: entry.year == null ? '' : String(entry.year).trim() }))
+    .sort((a, b) => {
+      if (a.year !== b.year) {
+        if (!a.year) return 1
+        if (!b.year) return -1
+        return b.year.localeCompare(a.year)
+      }
+      return a.index - b.index
+    })
+    .slice(0, limit)
+    .map(({ entry, index }) => ({
+      id: entry.id || `talk-${index}`,
+      title: entry.title as string,
+      href: entry.url || null,
+      description: entry.event || null,
+    }))
+}

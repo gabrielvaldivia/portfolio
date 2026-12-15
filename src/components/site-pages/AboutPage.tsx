@@ -39,12 +39,14 @@ async function getPublicAboutPreview() {
 }
 
 function AboutSection({
+  id,
   title,
   children,
   alignBaseline = true,
   aside,
   className,
 }: {
+  id?: string
   title: string
   children: ReactNode
   alignBaseline?: boolean
@@ -52,8 +54,8 @@ function AboutSection({
   className?: string
 }) {
   return (
-    <div className={cn(
-      'grid grid-cols-1 gap-6 tablet:grid-cols-6 tablet:gap-10',
+    <div id={id} className={cn(
+      'grid grid-cols-1 gap-6 scroll-mt-8 tablet:grid-cols-6 tablet:gap-10',
       alignBaseline ? 'tablet:items-baseline' : 'tablet:items-start',
       className,
     )}>
@@ -223,7 +225,7 @@ export async function AboutPage({ site }: { site: Site }) {
         const talks = (section.talks || []) as any[]
         if (talks.length === 0) return null
         return (
-          <AboutSection title={section.title || 'Talks'} alignBaseline={false}>
+          <AboutSection id="talks" title={section.title || 'Talks'} alignBaseline={false}>
             {renderMediaList(talks)}
           </AboutSection>
         )

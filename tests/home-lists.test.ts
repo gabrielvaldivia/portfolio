@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getAboutPagePortraits } from '../src/lib/aboutBio'
-import { latestNoteItems, latestPlaygroundItems } from '../src/lib/homeLists'
+import { latestNoteItems, latestPlaygroundItems, latestTalkItems } from '../src/lib/homeLists'
 import { socialTextLinks } from '../src/lib/socialLinks'
 
 test('Home lists the three newest notes', () => {
@@ -63,5 +63,25 @@ test('Home intro lists the contact links as text', () => {
     { label: 'X', href: 'https://x.com/example', external: true },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/example', external: true },
     { label: 'Threads', href: 'https://www.threads.com/@gabrielvaldivia', external: true },
+  ])
+})
+
+test('Home lists the most recent talks and interviews from the About page', () => {
+  const aboutSections = [
+    { blockType: 'aboutBioSection' },
+    { blockType: 'aboutTalksSection', talks: [
+      { id: 't1', title: 'Designing At The Speed of Startups', event: 'Config', year: '2025', url: 'https://example.com/config' },
+      { id: 't2', title: 'Private By Default', event: 'Front Conference', year: '2021' },
+    ] },
+    { blockType: 'aboutInterviewsSection', interviews: [
+      { id: 'i1', title: 'Dive Club', event: 'Dive Club', year: '2025' },
+      { id: 'i2', title: 'Undated', event: 'Somewhere' },
+    ] },
+  ]
+
+  assert.deepEqual(latestTalkItems(aboutSections), [
+    { id: 't1', title: 'Designing At The Speed of Startups', href: 'https://example.com/config', description: 'Config' },
+    { id: 'i1', title: 'Dive Club', href: null, description: 'Dive Club' },
+    { id: 't2', title: 'Private By Default', href: null, description: 'Front Conference' },
   ])
 })
