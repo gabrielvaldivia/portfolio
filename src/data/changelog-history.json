@@ -1,6 +1,11 @@
 {
-  "throughCommit": "0b4dc7f85706231265534d3fd2f87511f0be3af8",
+  "throughCommit": "e990b6ef9ce32f43902b31d9d9ee79a686f8f1f0",
   "commits": [
+    {
+      "hash": "e990b6ef9ce32f43902b31d9d9ee79a686f8f1f0",
+      "date": "2026-12-16",
+      "subject": "Regroup the admin sidebar and open Valdivia Works in a new tab"
+    },
     {
       "hash": "0b4dc7f85706231265534d3fd2f87511f0be3af8",
       "date": "2026-12-15",

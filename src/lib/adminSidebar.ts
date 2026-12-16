@@ -58,16 +58,7 @@ const sections: { id: string; label: string; entries: Entry[] }[] = [
       { icon: 'sideProjects', label: 'Playground', collection: 'side-projects' },
       { icon: 'interviews', label: 'Interviews', page: 'interviews' },
       { icon: 'talks', label: 'Talks', page: 'talks' },
-      { icon: 'photos', label: 'Photos', collection: 'photos' },
       { icon: 'timeline', label: 'Timeline', global: 'timeline' },
-      {
-        icon: 'chat',
-        label: 'Chat',
-        tabs: [
-          { label: 'Conversations', collection: 'conversations' },
-          { label: 'Settings', page: 'chat' },
-        ],
-      },
     ],
   },
   {
@@ -87,7 +78,16 @@ const sections: { id: string; label: string; entries: Entry[] }[] = [
     entries: [
       { icon: 'people', label: 'People', collection: 'people' },
       { icon: 'services', label: 'Services', collection: 'services' },
+      { icon: 'photos', label: 'Photos', collection: 'photos' },
       { icon: 'media', label: 'Media', collection: 'media' },
+      {
+        icon: 'chat',
+        label: 'Chat',
+        tabs: [
+          { label: 'Conversations', collection: 'conversations' },
+          { label: 'Settings', page: 'chat' },
+        ],
+      },
     ],
   },
 ]

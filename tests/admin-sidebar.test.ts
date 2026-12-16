@@ -15,9 +15,9 @@ const tabLabels = (pathname: string) => getActiveSidebarItem(pathname, sidebar)?
 test('the sidebar groups the admin by site', () => {
   assert.deepEqual(sidebar.map(({ label, items }) => [label, items.map((item) => item.label)]), [
     [undefined, ['Recent']],
-    ['Personal', ['Home', 'Notes', 'Playground', 'Interviews', 'Talks', 'Photos', 'Timeline', 'Chat']],
+    ['Personal', ['Home', 'Notes', 'Playground', 'Interviews', 'Talks', 'Timeline']],
     ['Valdivia Works', ['Home', 'Work', 'Clients', 'Working together', 'Settings']],
-    ['Shared', ['People', 'Services', 'Media']],
+    ['Shared', ['People', 'Services', 'Photos', 'Media', 'Chat']],
   ])
   const ids = sidebar.flatMap((section) => section.items.map((item) => item.id))
   assert.equal(new Set(ids).size, ids.length)
@@ -29,7 +29,7 @@ test('Notes and Chat each open tabs, and stay highlighted in every tab', () => {
     assert.deepEqual(tabLabels(path), ['Notes', 'Subscribers'])
   }
   for (const path of ['/admin/collections/conversations', '/admin/collections/pages/9']) {
-    assert.equal(getActiveSidebarItem(path, sidebar)?.id, 'personal-chat')
+    assert.equal(getActiveSidebarItem(path, sidebar)?.id, 'shared-chat')
     assert.deepEqual(tabLabels(path), ['Conversations', 'Settings'])
   }
 })
@@ -38,7 +38,7 @@ test('a document keeps its own title but highlights its row', () => {
   assert.deepEqual(getActiveSidebarItem('/admin/collections/note-subscribers/4', sidebar), {
     id: 'personal-notes', href: '/admin/collections/note-subscribers', tabs: undefined,
   })
-  assert.equal(getActiveSidebarItem('/admin/collections/conversations/12', sidebar)?.id, 'personal-chat')
+  assert.equal(getActiveSidebarItem('/admin/collections/conversations/12', sidebar)?.id, 'shared-chat')
   assert.equal(getActiveSidebarItem('/admin/collections/conversations/12', sidebar)?.tabs, undefined)
 })
 
