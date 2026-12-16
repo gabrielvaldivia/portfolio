@@ -262,6 +262,8 @@ function MorphMenu({
             {pages.map((page, index) => {
               const isActive = isNavPageActive(pathname, page.url)
               const shown = open && view === PAGES_VIEW
+              // valdivia.works, the one page on another site
+              const external = !page.url.startsWith('/')
               const opensList = lists.some((list) => list.url === page.url && list.items.length > 0)
               const rowProps = {
                 tabIndex: shown ? undefined : -1,
@@ -293,14 +295,15 @@ function MorphMenu({
                   key={page.url}
                   href={page.url}
                   prefetch={true}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener' : undefined}
                   onClick={() => setOpen(false)}
                   onNavigate={(event) => onNavigate(event, page.url)}
                   aria-current={isActive ? 'page' : undefined}
                   {...rowProps}
                 >
                   {label}
-                  {/* The arrow marks the link to the other site */}
-                  {!page.url.startsWith('/') && <span className={iconSlot}><ArrowUpRight {...menuArrow} /></span>}
+                  {external && <span className={iconSlot}><ArrowUpRight {...menuArrow} /></span>}
                 </Link>
               )
             })}

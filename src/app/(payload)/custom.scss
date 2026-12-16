@@ -489,6 +489,59 @@ body:has(.template-default .app-header):not(:has(.collection-edit--notes))::befo
   line-height: var(--cms-control-line-height);
 }
 
+.app-header__step-nav-wrapper:has(.admin-header-tabs) {
+  // Lines the first tab's text up with the titles of other pages.
+  margin-left: -8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.step-nav:has(.admin-header-tabs),
+.step-nav .step-nav__last:has(> .admin-header-tabs),
+.step-nav .admin-header-tabs {
+  flex: 0 0 auto;
+  max-width: none;
+  overflow: visible;
+}
+
+.step-nav .admin-header-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-nav a.admin-header-tabs__tab:not(.step-nav__home) {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-inline: 8px;
+  font-size: var(--cms-control-font-size);
+  line-height: var(--cms-control-line-height);
+}
+
+.step-nav a.admin-header-tabs__tab[aria-current="page"] {
+  color: var(--cms-text-primary);
+}
+
+// Phones have room for both tabs only beside the page's own button, and scroll if there is less.
+@media (max-width: 768px) {
+  body:has(.admin-header-tabs):has(:is(.collection-list, .collection-edit)) .app-header__controls-wrapper {
+    padding-right: 108px;
+  }
+
+  .app-header__step-nav-wrapper:has(.admin-header-tabs) {
+    margin-left: -6px;
+  }
+
+  .step-nav .admin-header-tabs {
+    gap: 0;
+  }
+
+  .step-nav a.admin-header-tabs__tab:not(.step-nav__home) {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
+
 body:has(.collection-list) .app-header__step-nav .step-nav__home,
 body:has(.collection-list) .app-header__step-nav > span:not(.step-nav__last),
 body:has(.collection-list) .app-header__step-nav > a:not(.step-nav__home),
@@ -4232,59 +4285,6 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   text-wrap: balance;
 }
 
-.nav .custom-sidebar-nav__group {
-  display: grid;
-  width: 100%;
-  box-sizing: border-box;
-  gap: 2px;
-  min-width: 0;
-}
-
-.nav .custom-sidebar-nav__group:first-child {
-  margin-top: 4px;
-}
-
-.nav details.custom-sidebar-nav__group {
-  margin: 0;
-}
-
-.nav .custom-sidebar-nav__group > summary {
-  list-style: none;
-}
-
-.nav .custom-sidebar-nav__group > summary::marker {
-  content: "";
-}
-
-.nav .custom-sidebar-nav__group > summary::-webkit-details-marker {
-  display: none;
-}
-
-.nav .custom-sidebar-nav__children {
-  position: relative;
-  display: grid;
-  width: 100%;
-  box-sizing: border-box;
-  gap: 1px;
-  min-width: 0;
-  margin-top: 1px;
-  padding-left: 20px;
-}
-
-.nav .custom-sidebar-nav__group:not([open]) > .custom-sidebar-nav__children {
-  display: none;
-}
-
-.nav .custom-sidebar-nav__children::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 10px;
-  width: 1px;
-  background: var(--cms-border-tertiary);
-}
-
 .nav .custom-sidebar-nav__item {
   display: grid !important;
   appearance: none;
@@ -4300,11 +4300,11 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   border: 0;
   border-radius: var(--cms-nav-row-radius);
   background: transparent;
-  color: var(--cms-text-tertiary);
+  color: var(--cms-text-secondary);
   cursor: pointer;
   font-family: inherit;
   font-size: var(--cms-control-font-size) !important;
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--cms-control-line-height) !important;
   text-align: left;
   text-decoration: none;
@@ -4313,25 +4313,8 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
     color 100ms cubic-bezier(0, 0.2, 0.2, 1);
 }
 
-.nav .custom-sidebar-nav__item--parent {
-  color: var(--cms-text-secondary);
-  font-weight: 600;
-}
-
-.nav .custom-sidebar-nav__item--with-children {
-  grid-template-columns: var(--cms-icon-size) minmax(0, 1fr) var(--cms-icon-size);
-}
-
-.nav .custom-sidebar-nav__item--child {
-  min-height: 28px;
-  grid-template-columns: var(--cms-icon-size) minmax(0, 1fr);
-  gap: 7px;
-  padding-right: 7px;
-  padding-left: 6px;
-  color: var(--cms-text-tertiary);
-  font-size: var(--cms-control-small-font-size) !important;
-  font-weight: 500;
-  line-height: var(--cms-control-small-line-height) !important;
+.nav .custom-sidebar-nav__item:first-child {
+  margin-top: 4px;
 }
 
 .nav .custom-sidebar-nav__item:hover,
@@ -4347,39 +4330,12 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   color: var(--cms-text-primary) !important;
 }
 
-.nav .custom-sidebar-nav__chevron {
-  display: block;
-  width: var(--cms-icon-size);
-  height: var(--cms-icon-size);
-  justify-self: end;
-  opacity: 0;
-  background: currentColor;
-  -webkit-mask: var(--cms-icon-chevron-up) center / var(--cms-icon-size) var(--cms-icon-size) no-repeat;
-  mask: var(--cms-icon-chevron-up) center / var(--cms-icon-size) var(--cms-icon-size) no-repeat;
-  transition: opacity 100ms cubic-bezier(0, 0.2, 0.2, 1);
-}
-
-.nav .custom-sidebar-nav__item--with-children:hover .custom-sidebar-nav__chevron,
-.nav .custom-sidebar-nav__item--with-children:focus-visible .custom-sidebar-nav__chevron {
-  opacity: 0.72;
-}
-
-.nav .custom-sidebar-nav__group:not([open]) > .custom-sidebar-nav__item--with-children .custom-sidebar-nav__chevron {
-  -webkit-mask-image: var(--cms-icon-chevron-down);
-  mask-image: var(--cms-icon-chevron-down);
-}
-
 .nav .custom-sidebar-nav__icon {
   display: grid;
   width: var(--cms-icon-size);
   height: var(--cms-icon-size);
   place-items: center;
   color: currentColor;
-}
-
-.nav .custom-sidebar-nav__item--child .custom-sidebar-nav__icon {
-  width: var(--cms-icon-size);
-  height: var(--cms-icon-size);
 }
 
 .nav .custom-sidebar-nav__label {
@@ -4865,18 +4821,13 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
 
   .nav-group__toggle:hover,
   .nav a:not(.custom-sidebar-account):not(.nav__log-out):hover:not([aria-current="page"]):not([aria-current="true"]):not(.active):not(.nav__link--active):not(.collection-type--active),
-  .nav .custom-sidebar-nav__item--child:hover:not(.custom-sidebar-nav__item--active):not([aria-current="page"]),
   .custom-sidebar-account:hover {
     color: var(--cms-text-tertiary);
   }
 
-  .nav .custom-sidebar-nav__item--parent:hover:not(.custom-sidebar-nav__item--active):not([aria-current="page"]),
+  .nav .custom-sidebar-nav__item:hover:not(.custom-sidebar-nav__item--active):not([aria-current="page"]),
   .nav .custom-sidebar-account-menu__item:hover {
     color: var(--cms-text-secondary);
-  }
-
-  .nav .custom-sidebar-nav__item--with-children:hover .custom-sidebar-nav__chevron {
-    opacity: 0;
   }
 
   .nav__mobile-close:hover .hamburger {

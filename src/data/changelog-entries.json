@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-16",
+  "title": "Valdivia Works opens in a new tab",
+  "changes": [
+   "The Valdivia Works link in gabrielvaldivia.com's menu now opens in a new tab, so your place on the site is kept. Behind the scenes, the admin sidebar is simpler: Notes sits with Subscribers, Chat with Conversations, and each site's pages are grouped together."
+  ]
+ },
+ {
   "date": "2026-12-15",
   "title": "Valdivia Works launches",
   "changes": [

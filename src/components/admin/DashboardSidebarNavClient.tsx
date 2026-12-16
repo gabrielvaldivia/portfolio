@@ -3,7 +3,6 @@
 import {
   BriefcaseBusinessIcon,
   BrowserIcon,
-  BubbleChatIcon,
   BubbleChatQuestionIcon,
   Camera01Icon,
   Clock01Icon,
@@ -12,77 +11,29 @@ import {
   IdentityCardIcon,
   Image03Icon,
   Layers01Icon,
-  LayoutGridIcon,
-  Mail01Icon,
-  Menu02Icon,
   Mic01Icon,
   Presentation01Icon,
   Setting06Icon,
   TimelineListIcon,
-  User03Icon,
   UserMultiple02Icon,
 } from '@hugeicons/core-free-icons'
-import { Link, useNav } from '@payloadcms/ui'
+import { Link, useNav, useStepNav } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import type { IconSvgElement } from '@hugeicons/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+
+import { getActiveSidebarItem, type AdminSidebarIcon, type AdminSidebarItem, type AdminSidebarSection, type AdminSidebarTab } from '@/lib/adminSidebar'
 
 import { AdminHugeIcon } from './Hugeicons'
 
-export type DashboardSidebarIconKey =
-  | 'admin'
-  | 'chat'
-  | 'clients'
-  | 'collections'
-  | 'conversations'
-  | 'interviews'
-  | 'media'
-  | 'notes'
-  | 'page'
-  | 'pages'
-  | 'people'
-  | 'photos'
-  | 'projects'
-  | 'recent'
-  | 'services'
-  | 'settings'
-  | 'sideProjects'
-  | 'subscribers'
-  | 'talks'
-  | 'timeline'
-  | 'users'
-
-export type DashboardSidebarNavItem = {
-  children?: DashboardSidebarNavItem[]
-  href?: string
-  icon: DashboardSidebarIconKey
-  id: string
-  label: string
-  match?: 'exact' | 'section'
-}
-
-export type DashboardSidebarNavSection = {
-  id: string
-  label?: string
-  items: DashboardSidebarNavItem[]
-}
-
-type DashboardSidebarNavClientProps = {
-  sections: DashboardSidebarNavSection[]
-}
-
-const icons: Record<DashboardSidebarIconKey, IconSvgElement> = {
-  admin: Setting06Icon,
+const icons: Record<AdminSidebarIcon, IconSvgElement> = {
   chat: BubbleChatQuestionIcon,
   clients: IdentityCardIcon,
-  collections: LayoutGridIcon,
-  conversations: BubbleChatIcon,
   interviews: Mic01Icon,
   media: Image03Icon,
   notes: File02Icon,
   page: BrowserIcon,
-  pages: Menu02Icon,
   people: UserMultiple02Icon,
   photos: Camera01Icon,
   projects: BriefcaseBusinessIcon,
@@ -90,10 +41,8 @@ const icons: Record<DashboardSidebarIconKey, IconSvgElement> = {
   services: CustomerService01Icon,
   settings: Setting06Icon,
   sideProjects: Layers01Icon,
-  subscribers: Mail01Icon,
   talks: Presentation01Icon,
   timeline: TimelineListIcon,
-  users: User03Icon,
 }
 
 const mobileNavMediaQuery = '(max-width: 768px)'
@@ -101,96 +50,54 @@ const swipeCloseDistance = 72
 const swipeDirectionRatio = 1.2
 const swipeIntentDistance = 8
 
-function isHrefActive(pathname: string, href?: string, match: DashboardSidebarNavItem['match'] = 'section') {
-  if (!href) return false
-  const normalizedHref = href.endsWith('/') && href !== '/' ? href.slice(0, -1) : href
-  const normalizedPathname = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname
-
-  if (match === 'exact') {
-    return normalizedPathname === normalizedHref
-  }
-
+function SidebarRow({ activeHref, item }: { activeHref?: string; item: AdminSidebarItem }) {
   return (
-    normalizedPathname === normalizedHref ||
-    (normalizedPathname.startsWith(normalizedHref) && normalizedPathname[normalizedHref.length] === '/')
-  )
-}
-
-function flattenItems(items: DashboardSidebarNavItem[]): DashboardSidebarNavItem[] {
-  return items.flatMap((item) => [item, ...flattenItems(item.children ?? [])])
-}
-
-/**
- * The link for the current page. When several contain it (the pages list and a
- * page in it), the most specific one wins so only one row is highlighted.
- */
-function currentHrefFor(pathname: string, sections: DashboardSidebarNavSection[]) {
-  return sections
-    .flatMap((section) => flattenItems(section.items))
-    .filter((item) => isHrefActive(pathname, item.href, item.match))
-    .map((item) => item.href as string)
-    .sort((a, b) => b.length - a.length)[0]
-}
-
-function isItemActive(currentHref: string | undefined, item: DashboardSidebarNavItem): boolean {
-  return (
-    (item.href !== undefined && item.href === currentHref) ||
-    item.children?.some((child) => isItemActive(currentHref, child)) ||
-    false
-  )
-}
-
-function SidebarRow({
-  active,
-  current,
-  hasChildren,
-  item,
-  level,
-}: {
-  active: boolean
-  current?: boolean
-  hasChildren?: boolean
-  item: DashboardSidebarNavItem
-  level: 'child' | 'parent'
-}) {
-  const content = (
-    <>
+    <Link
+      aria-current={activeHref === item.href ? 'page' : undefined}
+      className={`custom-sidebar-nav__item${activeHref ? ' custom-sidebar-nav__item--active' : ''}`}
+      href={item.href}
+      prefetch={false}
+    >
       <span className="custom-sidebar-nav__icon" aria-hidden="true">
         <AdminHugeIcon icon={icons[item.icon]} />
       </span>
       <span className="custom-sidebar-nav__label">{item.label}</span>
-      {hasChildren ? <span className="custom-sidebar-nav__chevron" aria-hidden="true" /> : null}
-    </>
-  )
-  const className = [
-    'custom-sidebar-nav__item',
-    `custom-sidebar-nav__item--${level}`,
-    hasChildren && 'custom-sidebar-nav__item--with-children',
-    active && 'custom-sidebar-nav__item--active',
-  ]
-    .filter(Boolean)
-    .join(' ')
-
-  if (hasChildren) {
-    return <summary className={className}>{content}</summary>
-  }
-
-  if (!item.href) {
-    return <div className={className}>{content}</div>
-  }
-
-  return (
-    <Link aria-current={current ? 'page' : undefined} className={className} href={item.href} prefetch={false}>
-      {content}
     </Link>
   )
 }
 
-export function DashboardSidebarNavClient({ sections }: DashboardSidebarNavClientProps) {
+/** Shows a row's tabs in the header, in place of the title the page sets there. */
+function useHeaderTabs(tabs: AdminSidebarTab[] | undefined, activeHref: string | undefined) {
+  const { setStepNav, stepNav } = useStepNav()
+  const label = useMemo(() => tabs && (
+    <span className="admin-header-tabs">
+      {tabs.map((tab) => (
+        <Link
+          aria-current={tab.href === activeHref ? 'page' : undefined}
+          className="admin-header-tabs__tab"
+          href={tab.href}
+          key={tab.href}
+          prefetch={false}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </span>
+  ), [activeHref, tabs])
+
+  // Each page sets its title after it mounts, so this runs again whenever the header changes.
+  useLayoutEffect(() => {
+    if (label && stepNav[0]?.label !== label) setStepNav([{ label }])
+  }, [label, setStepNav, stepNav])
+}
+
+export function DashboardSidebarNavClient({ sections }: { sections: AdminSidebarSection[] }) {
   const pathname = usePathname()
-  const currentHref = currentHrefFor(pathname, sections)
+  const active = getActiveSidebarItem(pathname, sections)
   const { navOpen, navRef, setNavOpen } = useNav()
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null)
+
+  useHeaderTabs(active?.tabs, active?.href)
 
   useEffect(() => {
     setOverlayRoot(document.body)
@@ -301,58 +208,9 @@ export function DashboardSidebarNavClient({ sections }: DashboardSidebarNavClien
                 {section.label}
               </h3>
             ) : null}
-            {section.items.map((item) => {
-              const children = item.children ?? []
-              const hasChildren = children.length > 0
-              const parentCurrent = item.href !== undefined && item.href === currentHref
-              const parentActive = isItemActive(currentHref, item) && !hasChildren
-              const groupContent = (
-                <>
-                  <SidebarRow
-                    active={parentActive}
-                    current={parentCurrent}
-                    hasChildren={hasChildren}
-                    item={item}
-                    level="parent"
-                  />
-                  {hasChildren ? (
-                    <div className="custom-sidebar-nav__children" id={`custom-sidebar-nav-children-${item.id}`}>
-                      {children.map((child) => {
-                        const childCurrent = child.href !== undefined && child.href === currentHref
-
-                        return (
-                          <SidebarRow
-                            active={isItemActive(currentHref, child)}
-                            current={childCurrent}
-                            item={child}
-                            key={child.id}
-                            level="child"
-                          />
-                        )
-                      })}
-                    </div>
-                  ) : null}
-                </>
-              )
-
-              if (hasChildren) {
-                return (
-                  <details
-                    className="custom-sidebar-nav__group custom-sidebar-nav__group--collapsible"
-                    key={item.id}
-                    open
-                  >
-                    {groupContent}
-                  </details>
-                )
-              }
-
-              return (
-                <section className="custom-sidebar-nav__group" key={item.id}>
-                  {groupContent}
-                </section>
-              )
-            })}
+            {section.items.map((item) => (
+              <SidebarRow activeHref={item.id === active?.id ? active.href : undefined} item={item} key={item.id} />
+            ))}
           </section>
         ))}
       </nav>

@@ -1,6 +1,11 @@
 {
-  "throughCommit": "47d7ae0a16f91ef013c07c0ee850d38669e0bcc7",
+  "throughCommit": "0b4dc7f85706231265534d3fd2f87511f0be3af8",
   "commits": [
+    {
+      "hash": "0b4dc7f85706231265534d3fd2f87511f0be3af8",
+      "date": "2026-12-15",
+      "subject": "Let the Timeline name scroll on phones and center the menu titles"
+    },
     {
       "hash": "47d7ae0a16f91ef013c07c0ee850d38669e0bcc7",
       "date": "2026-12-15",

@@ -41,7 +41,7 @@ Page bodies live in `src/components/site-pages/`. Shared ones take a `site` (`sr
 
 The front end decides what the admin offers: each editor has the fields its page shows, in the page's order.
 
-The admin sidebar groups entries by site (`src/components/admin/DashboardSidebarNav.tsx`). **gabrielvaldivia.com** links its pages and what visitors send. **Valdivia Works** has Home (the hero, Info, Approach, Contact and Work section blocks, plus SEO fields), Clients, Working together, and Settings for the site title, description and share image. **Shared** holds Work, Playground, Navigation, Services and Media. Saving refreshes both sites.
+The admin sidebar groups entries by site (`src/lib/adminSidebar.ts`). **Personal** links gabrielvaldivia.com's pages and what visitors send. Two of its rows open tabs in the header: Notes has Notes and Subscribers, and Chat has Conversations and Settings (the Chat page). **Valdivia Works** has Home (the hero, Info, Approach, Contact and Work section blocks, plus SEO fields), Work, Clients, Working together, and Settings for the site title, description and share image. **Shared** holds People, Services and Media. Work and Playground each have one row, but both sites show them. Saving refreshes both sites.
 
 Pages (`src/collections/Pages.ts`) shows fields by the page's slug:
 
@@ -54,7 +54,7 @@ Pages (`src/collections/Pages.ts`) shows fields by the page's slug:
 | Work, Playground, Clients, People | SEO, and a heading where the page has one. The lists are collections. |
 | Any other slug | A custom page: content blocks, status and menu position. It joins the menu before Credits. |
 
-The slugs of built-in pages (`src/lib/builtInPages.ts`) can't be changed, since the site finds the pages by them. Navigation lists the menu visitors see, from the site's own code (`getAdminNavigation`), then the pages outside it and valdivia.works's pages. Each opens where it is edited.
+The slugs of built-in pages (`src/lib/builtInPages.ts`) can't be changed, since the site finds the pages by them. Navigation (`/admin/collections/pages`, not in the sidebar) lists the menu visitors see, from the site's own code (`getAdminNavigation`), then the pages outside it and valdivia.works's pages. Each opens where it is edited.
 
 ## Local preview
 

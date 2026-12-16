@@ -42,15 +42,14 @@ export function AdminCreateHeaderProvider({ children }: { children?: ReactNode }
 
     const singularLabel = getTranslation(collectionConfig.labels.singular, i18n)
     const title = `New ${typeof singularLabel === 'string' ? singularLabel : collectionSlug}`
-    const listURL =
-      stepNav[0]?.url ||
-      formatAdminURL({
-        adminRoute,
-        path: `/collections/${collectionSlug}`,
-      })
+    const listURL = formatAdminURL({
+      adminRoute,
+      path: `/collections/${collectionSlug}`,
+    })
     const nextNav: StepNavItem[] = [
       {
-        label: stepNav[0]?.label || collectionConfig.labels.plural,
+        // Not the current header's label, which can still be the last page's tabs.
+        label: collectionConfig.labels.plural,
         url: listURL,
       },
       {
