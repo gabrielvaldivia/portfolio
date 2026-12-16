@@ -12,10 +12,13 @@ function avatarUrl(image: Portraits['image']) {
   return image.sizes?.small?.url || image.url
 }
 
-/** The portrait, cropped from the waist-up photo to the face. */
+/**
+ * The portrait, cropped from the waist-up photo to the face. Its 0.5px stroke is one
+ * physical pixel on retina screens; on the rest, browsers round it up to one.
+ */
 function Avatar({ image, darkImage }: Portraits) {
   return (
-    <div className="relative size-16 overflow-hidden rounded-full after:absolute after:inset-0 after:rounded-full after:border after:border-border tablet:size-20">
+    <div className="relative size-16 overflow-hidden rounded-full after:absolute after:inset-0 after:rounded-full after:border-[0.5px] after:border-border tablet:size-20">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcSet={avatarUrl(darkImage)} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
