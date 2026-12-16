@@ -91,6 +91,10 @@
   overflow: hidden;
 }
 
+.siteName {
+  display: none;
+}
+
 .story {
   position: absolute;
   top: 26px;
@@ -773,8 +777,9 @@
     overflow: visible;
   }
 
+  /* Starts at the top of the screen, so the text scrolls up behind the menu button. */
   .stage {
-    inset: 0;
+    inset: calc(-1 * var(--mobile-experience-offset)) 0 0;
     -webkit-mask-image: linear-gradient(
       to bottom,
       rgb(0 0 0) 0,
@@ -791,51 +796,6 @@
     mask-image: linear-gradient(
       to bottom,
       rgb(0 0 0) 0,
-      rgb(0 0 0) calc(100% - 104px),
-      rgb(0 0 0 / 0.98) calc(100% - 92px),
-      rgb(0 0 0 / 0.92) calc(100% - 80px),
-      rgb(0 0 0 / 0.78) calc(100% - 68px),
-      rgb(0 0 0 / 0.56) calc(100% - 56px),
-      rgb(0 0 0 / 0.32) calc(100% - 44px),
-      rgb(0 0 0 / 0.14) calc(100% - 32px),
-      rgb(0 0 0 / 0.04) calc(100% - 20px),
-      transparent 100%
-    );
-  }
-
-  .stage[data-scrolled='true'] {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      rgb(0 0 0 / 0.04) 20px,
-      rgb(0 0 0 / 0.14) 32px,
-      rgb(0 0 0 / 0.32) 44px,
-      rgb(0 0 0 / 0.56) 56px,
-      rgb(0 0 0 / 0.78) 68px,
-      rgb(0 0 0 / 0.92) 80px,
-      rgb(0 0 0 / 0.98) 92px,
-      rgb(0 0 0) 104px,
-      rgb(0 0 0) calc(100% - 104px),
-      rgb(0 0 0 / 0.98) calc(100% - 92px),
-      rgb(0 0 0 / 0.92) calc(100% - 80px),
-      rgb(0 0 0 / 0.78) calc(100% - 68px),
-      rgb(0 0 0 / 0.56) calc(100% - 56px),
-      rgb(0 0 0 / 0.32) calc(100% - 44px),
-      rgb(0 0 0 / 0.14) calc(100% - 32px),
-      rgb(0 0 0 / 0.04) calc(100% - 20px),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      rgb(0 0 0 / 0.04) 20px,
-      rgb(0 0 0 / 0.14) 32px,
-      rgb(0 0 0 / 0.32) 44px,
-      rgb(0 0 0 / 0.56) 56px,
-      rgb(0 0 0 / 0.78) 68px,
-      rgb(0 0 0 / 0.92) 80px,
-      rgb(0 0 0 / 0.98) 92px,
-      rgb(0 0 0) 104px,
       rgb(0 0 0) calc(100% - 104px),
       rgb(0 0 0 / 0.98) calc(100% - 92px),
       rgb(0 0 0 / 0.92) calc(100% - 80px),
@@ -965,7 +925,7 @@
     right: auto;
     bottom: auto;
     left: auto;
-    min-height: calc(100% + 100px);
+    min-height: calc(100% - var(--mobile-experience-offset) + 100px);
     padding: 0 0 164px;
   }
 
@@ -977,6 +937,12 @@
 
   .stage::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Lines the name up with other pages, whose header has no margin. */
+  .siteName {
+    display: block;
+    margin-left: -16px;
   }
 
   .metaGrid,

@@ -1129,6 +1129,13 @@ body:has([data-no-site-name]) > .site-header {
   visibility: hidden;
 }
 
+/* On phones Timeline has its own copy of the name, which scrolls with the text. */
+@media (max-width: 809px) {
+  body:has([data-scrolling-site-name]) > .site-header {
+    visibility: hidden;
+  }
+}
+
 /* Credits, Talks, Interviews, and Notes, Playground and the pages under them, whose layouts add the marker. */
 body:has([data-no-footer]) > footer {
   display: none;

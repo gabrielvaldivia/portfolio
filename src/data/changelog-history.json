@@ -1,6 +1,11 @@
 {
-  "throughCommit": "7c08bf26734a896c6e33aab4eb770d9f4ac6c823",
+  "throughCommit": "47d7ae0a16f91ef013c07c0ee850d38669e0bcc7",
   "commits": [
+    {
+      "hash": "47d7ae0a16f91ef013c07c0ee850d38669e0bcc7",
+      "date": "2026-12-15",
+      "subject": "Keep the timeline scrubber at the bottom on phones"
+    },
     {
       "hash": "7c08bf26734a896c6e33aab4eb770d9f4ac6c823",
       "date": "2026-12-15",

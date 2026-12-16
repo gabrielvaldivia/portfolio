@@ -206,8 +206,8 @@ function MorphMenu({
                 <div
           className={cn(
             'w-4 h-3 relative flex flex-col justify-center items-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0',
-            // Open: nudge the X so its top and right insets match and it centers on
-            // the first item's lowercase letters. Fade the whole icon (not each line) so the crossing
+            // Open: nudge the X so its top and right insets match. The titles and back
+            // chevron center on it. Fade the whole icon (not each line) so the crossing
             // stays even, landing on the same tone as deselected items (40%).
             open && '-translate-x-[4.5px] translate-y-[4.75px] opacity-40 group-hover:opacity-100 group-focus-visible:opacity-100',
           )}
@@ -251,7 +251,7 @@ function MorphMenu({
             <div className="mb-2 flex h-10 items-center">
               <span
                 className={cn(
-                  'translate-y-[3px] whitespace-nowrap text-text-strong transition-opacity duration-200',
+                  'translate-y-[4.75px] whitespace-nowrap text-text-strong transition-opacity duration-200',
                   menuText,
                   open && view === PAGES_VIEW ? 'opacity-100 delay-75' : 'opacity-0',
                 )}
@@ -346,7 +346,7 @@ function MorphMenu({
                   </button>
                   <span
                     className={cn(
-                      'translate-y-[3px] text-text-strong transition-opacity duration-200',
+                      'translate-y-[4.75px] text-text-strong transition-opacity duration-200',
                       menuText,
                       shown ? 'opacity-100 delay-75' : 'opacity-0',
                     )}

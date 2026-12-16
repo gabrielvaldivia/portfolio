@@ -11,6 +11,7 @@ import type { TimelineChapter } from '../data/timelineContent'
 import { LOCATION_CONTEXT } from '../data/timelineWorldContext'
 import { HoverArrow } from './Icons'
 import { RichText } from './RichText'
+import { SiteHeaderFrame } from './SiteHeader'
 import type { GlobeLocation } from './TimelineCursorGlobe'
 import { Calendar } from './ui/Calendar'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/Popover'
@@ -1818,11 +1819,17 @@ export function TimelineExperience({
       <div
         ref={stageRef}
         className={styles.stage}
-        aria-live="polite"
-        aria-atomic="true"
         onScroll={handleChapterScroll}
       >
-        <article ref={storyRef} className={styles.story} onScroll={handleChapterScroll}>
+        {/* On phones the name scrolls away with the text, in place of the layout's; see globals.css. */}
+        <div data-scrolling-site-name className={styles.siteName}><SiteHeaderFrame /></div>
+        <article
+          ref={storyRef}
+          className={styles.story}
+          aria-live="polite"
+          aria-atomic="true"
+          onScroll={handleChapterScroll}
+        >
           <div
             ref={chapterScrollRef}
             className={styles.chapterHeader}

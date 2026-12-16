@@ -13,7 +13,8 @@ type SiteHeaderProps = {
 
 const DEFAULT_NAME = 'Gabriel Valdivia'
 
-function SiteHeaderFrame({ name = DEFAULT_NAME, logo, pinned = false }: SiteHeaderProps & { pinned?: boolean }) {
+/** The name on its own, for pages that place it themselves. */
+export function SiteHeaderFrame({ name = DEFAULT_NAME, logo, pinned = false }: SiteHeaderProps & { pinned?: boolean }) {
   return (
     <header className="site-header relative h-[94px] px-5 tablet:h-[114px] tablet:px-10">
       {/* On very wide case studies the name stays put above the fixed sidebar. */}
