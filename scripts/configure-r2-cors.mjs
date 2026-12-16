@@ -37,7 +37,16 @@ const toOrigin = (value) => {
   return origin
 }
 
+// Applying a policy replaces the bucket's whole list, so the live sites are always on it, whatever
+// the local env says. Without its origin here, a site can't draw the 3D Kale tablet's screens.
+const SITE_ORIGINS = [
+  'https://www.gabrielvaldivia.com',
+  'https://gabrielvaldivia.com',
+  'https://valdivia.works',
+]
+
 const originCandidates = [
+  ...SITE_ORIGINS,
   ...splitList(env('R2_CORS_ORIGINS')),
   env('NEXT_PUBLIC_SERVER_URL'),
   env('PAYLOAD_PUBLIC_SERVER_URL'),
