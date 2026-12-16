@@ -96,6 +96,8 @@ export function NavMenu({ pages, lists = [] }: { pages?: NavMenuPage[]; lists?: 
   )
 }
 
+// Every view is as wide, so the panel only changes height between them
+const menuWidth = 'w-[min(288px,calc(100vw-32px))]'
 // A step below the page's body text, which the tighter menu would otherwise look larger than
 const menuText = 'text-[16px] leading-[1.4] tablet:text-[18px]'
 // Chevrons are drawn as tall as the open X (two 16px lines crossed at 45°), with its 1.5px
@@ -245,7 +247,7 @@ function MorphMenu({
             data-menu-view={PAGES_VIEW}
             aria-hidden={view !== PAGES_VIEW}
             inert={view === PAGES_VIEW ? undefined : true}
-            className={cn('flex min-w-[264px] flex-col pr-[16.5px] pb-[18px] pl-4', (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
+            className={cn('flex flex-col pr-[16.5px] pb-[18px] pl-4', menuWidth, (size || view !== PAGES_VIEW) && 'absolute top-0 left-0')}
           >
             {/* Starts where the dots do, level with the X */}
             <div className="mb-2 flex h-10 items-center">
@@ -329,7 +331,7 @@ function MorphMenu({
                 data-menu-view={list.url}
                 aria-hidden={!current}
                 inert={current ? undefined : true}
-                className="absolute top-0 left-0 flex w-[min(288px,calc(100vw-32px))] flex-col"
+                className={cn('absolute top-0 left-0 flex flex-col', menuWidth)}
               >
                 {/* The title starts where the entries do, level with the chevron */}
                 <div className="relative mb-2 flex h-10 items-center pl-9">
@@ -357,8 +359,9 @@ function MorphMenu({
                     {list.title}
                   </span>
                 </div>
-                {/* The bottom padding scrolls with the entries, so a long list runs to the panel's edge */}
-                <div data-menu-items className="menu-list-fade max-h-[min(28rem,calc(100dvh-8rem))] overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-[18px]">
+                {/* The bottom padding scrolls with the entries, so a long list runs to the panel's edge. The
+                    fade shows there is more; a scrollbar would show over the other views too. */}
+                <div data-menu-items className="menu-list-fade scrollbar-hide max-h-[min(28rem,calc(100dvh-8rem))] overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-[18px]">
                   {items.map((item, index) => {
                     const isActive = hydrated && pathname === item.url
                     const external = !item.url.startsWith('/')
