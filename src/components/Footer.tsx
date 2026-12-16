@@ -24,13 +24,13 @@ type FooterSocialLink = {
 export function Footer({
   copyright,
   email,
-  showLinks = true,
+  links = FOOTER_LINKS,
   socialLinks,
 }: {
   copyright?: string
   email: string
-  /** valdivia.works shows no text links; the personal site lists Activity, Chat and Credits. */
-  showLinks?: boolean
+  /** The personal site lists Activity, Chat and Credits; valdivia.works passes its own. */
+  links?: { label: string; href: string }[]
   socialLinks: FooterSocialLink[]
 }) {
   const pathname = useVisiblePathname()
@@ -98,22 +98,20 @@ export function Footer({
             ))}
           </div>
 
-          {showLinks && (
-            <nav
-              aria-label="Footer"
-              className="order-2 flex items-center gap-4 tablet:order-none tablet:justify-self-end"
-            >
-              {FOOTER_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={FOOTER_TEXT_LINK_CLASS}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          )}
+          <nav
+            aria-label="Footer"
+            className="order-2 flex items-center gap-4 tablet:order-none tablet:justify-self-end"
+          >
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={FOOTER_TEXT_LINK_CLASS}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

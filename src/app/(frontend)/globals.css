@@ -1115,12 +1115,12 @@ body:has([data-personal-home]) > :is(.site-header, footer) {
   display: none;
 }
 
-/* Only project pages on valdivia.works have a close button. */
-.project-close {
+/* Only project pages and Activity on valdivia.works have a close button. */
+.page-close {
   display: none;
 }
 
-body:has([data-project-page]) .project-close {
+body:has(:is([data-project-page], [data-closable-page])) .page-close {
   display: block;
 }
 

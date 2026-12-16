@@ -1,6 +1,11 @@
 {
-  "throughCommit": "54bbb86ce6137afabb45fc0f079ac7db1d92eecf",
+  "throughCommit": "95c9da98cbf774cd5b35d20155030990f1d87f46",
   "commits": [
+    {
+      "hash": "95c9da98cbf774cd5b35d20155030990f1d87f46",
+      "date": "2026-12-16",
+      "subject": "Turn off a published note's button until it has changes, and call it Save changes"
+    },
     {
       "hash": "54bbb86ce6137afabb45fc0f079ac7db1d92eecf",
       "date": "2026-12-16",

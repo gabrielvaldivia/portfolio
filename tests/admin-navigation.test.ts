@@ -38,7 +38,7 @@ test('the admin lists the menu visitors see, then the other pages, each where it
 
   assert.deepEqual(unlisted.items.map((item) => item.label), ['About', 'Work', 'Photos', 'People', 'Timeline', 'Chat', 'Activity', 'Books'])
   assert.equal(unlisted.items.at(-1)?.note, 'Draft')
-  assert.deepEqual(studio.items.map((item) => item.label), ['Home', 'Work', 'Clients', 'Playground', 'Working together'])
+  assert.deepEqual(studio.items.map((item) => item.label), ['Home', 'Work', 'Clients', 'Playground', 'Working together', 'Activity'])
 })
 
 test('each page shows only the fields it uses', () => {

@@ -32,7 +32,7 @@ function isNavPageActive(pathname: string, url: string) {
     || (url !== '/' && pathname.startsWith(`${url}/`))
 }
 
-/** gabrielvaldivia.com's menu. valdivia.works has none, only ProjectClose on project pages. */
+/** gabrielvaldivia.com's menu. valdivia.works has none, only PageClose on project pages and Activity. */
 export function NavMenu({ pages, lists = [] }: { pages?: NavMenuPage[]; lists?: MenuList[] }) {
   const [open, setOpen] = useState(false)
   const pathname = useVisiblePathname()

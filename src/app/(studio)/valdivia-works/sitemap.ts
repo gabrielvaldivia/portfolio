@@ -12,6 +12,7 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: SitemapEntry['change
   { path: '/working-together', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/clients', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/playground', changeFrequency: 'weekly', priority: 0.6 },
+  { path: '/activity', changeFrequency: 'daily', priority: 0.4 },
 ]
 
 function lastModified(value: unknown) {

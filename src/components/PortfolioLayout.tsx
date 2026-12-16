@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { NavMenu } from '@/components/NavMenu'
-import { ProjectClose } from '@/components/ProjectClose'
+import { PageClose } from '@/components/PageClose'
 import { SiteHeader, SiteHeaderFallback } from '@/components/SiteHeader'
 import { StudioLogo } from '@/components/StudioLogo'
 import { Footer } from '@/components/Footer'
@@ -13,6 +13,8 @@ import { fontVariables } from '@/lib/fonts'
 import { noteReaderScript } from '@/lib/noteReader'
 import { SITE_ORIGIN } from '@/lib/siteMetadata'
 import { PERSONAL_SITE, type Site } from '@/lib/sites'
+
+const STUDIO_FOOTER_LINKS = [{ label: 'Activity', href: '/activity' }]
 
 export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { children: React.ReactNode; site?: Site }) {
   const studio = site.key === 'studio'
@@ -40,10 +42,10 @@ export async function PortfolioLayout({ children, site = PERSONAL_SITE }: { chil
   const content = (
     <>
       <OverlayManager overlays={(s?.overlays as any[]) || []} />
-      {studio ? <ProjectClose /> : <NavMenu pages={navigationPages} lists={menuLists} />}
+      {studio ? <PageClose /> : <NavMenu pages={navigationPages} lists={menuLists} />}
       <Suspense fallback={<SiteHeaderFallback {...header} />}><SiteHeader {...header} /></Suspense>
       <PageTransition>{children}</PageTransition>
-      <Footer email={footerEmail} showLinks={!studio} socialLinks={footerSocialLinks} />
+      <Footer email={footerEmail} links={studio ? STUDIO_FOOTER_LINKS : undefined} socialLinks={footerSocialLinks} />
       <AgentationToolbar />
     </>
   )

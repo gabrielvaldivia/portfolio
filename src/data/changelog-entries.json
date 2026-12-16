@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-16",
-  "title": "A steadier menu",
+  "title": "Activity on Valdivia Works",
   "changes": [
-   "gabrielvaldivia.com's menu keeps one width between lists, with no scrollbar in the way, and its Valdivia Works link opens in a new tab. In the admin, the sidebar groups related pages, and published notes have a Save changes button that is on only when something changed."
+   "valdivia.works has an Activity page, linked at the bottom right, that closes back to where you were. gabrielvaldivia.com's menu keeps one width, and its Valdivia Works link opens in a new tab. In the admin, the sidebar groups related pages and notes have a Save changes button."
   ]
  },
  {

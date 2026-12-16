@@ -9,6 +9,8 @@ import { HighlighterFilledIcon } from '@/components/Icons'
 import { PayloadImage } from '@/components/PayloadImage'
 import { cn } from '@/lib/cn'
 import { formatActivityTime } from '@/lib/activityTime'
+import type { Site } from '@/lib/sites'
+import { hrefOnSite } from '@/lib/studioRouting'
 import type {
   ModuleLikeActivityCursor,
   ModuleLikeActivityItem,
@@ -631,10 +633,12 @@ function ActivityItems({
   initialCursor,
   initialItems,
   initialNow,
+  site,
 }: {
   initialCursor: ModuleLikeActivityCursor | null
   initialItems: ModuleLikeActivityItem[]
   initialNow: string
+  site: Site
 }) {
   const [items, setItems] = useState(initialItems)
   const [cursor, setCursor] = useState(initialCursor)
@@ -643,7 +647,10 @@ function ActivityItems({
   const loadingRef = useRef(false)
   const now = useMemo(() => new Date(initialNow), [initialNow])
   const nowMs = now.getTime()
-  const groups = useMemo(() => groupActivityItems(mergeConsecutiveActivityItems(items), now), [items, now])
+  const groups = useMemo(() => {
+    const linkedItems = items.map((item) => ({ ...item, target: { ...item.target, href: hrefOnSite(item.target.href, site) } }))
+    return groupActivityItems(mergeConsecutiveActivityItems(linkedItems), now)
+  }, [items, now, site])
 
   useEffect(() => {
     loadingRef.current = false
@@ -709,10 +716,12 @@ function ActivityItems({
 export function ActivityLazyContent({
   initialActivityPage,
   initialNow,
+  site,
   unavailable = false,
 }: {
   initialActivityPage: ModuleLikeActivityPage
   initialNow: string
+  site: Site
   unavailable?: boolean
 }) {
   if (unavailable) return <EmptyState unavailable />
@@ -722,6 +731,7 @@ export function ActivityLazyContent({
       initialCursor={initialActivityPage.nextCursor}
       initialItems={initialActivityPage.items}
       initialNow={initialNow}
+      site={site}
     />
   )
 }

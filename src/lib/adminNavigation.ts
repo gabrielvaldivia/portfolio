@@ -43,6 +43,7 @@ const STUDIO_PAGES = [
   { label: 'Clients', path: '/clients' },
   { label: 'Playground', path: '/playground' },
   { label: 'Working together', path: '/working-together' },
+  { label: 'Activity', path: '/activity' },
 ]
 
 /** The pages of both sites, as the admin's Navigation lists them. */

@@ -66,7 +66,7 @@ test('activity uses title-link hover, not full-row hover', () => {
 })
 
 test('activity no longer renders a Feed view or a view switcher', () => {
-  const page = readFileSync('src/app/(frontend)/activity/page.tsx', 'utf8')
+  const page = readFileSync('src/components/site-pages/ActivityPage.tsx', 'utf8')
   const header = readFileSync('src/components/SiteHeader.tsx', 'utf8')
   const content = readFileSync('src/components/ActivityLazyContent.tsx', 'utf8')
   assert.match(page, /<h1[^>]*>Activity<\/h1>/)
