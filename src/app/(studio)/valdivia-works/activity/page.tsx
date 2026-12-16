@@ -8,12 +8,12 @@ export const revalidate = 0
 export function generateMetadata() {
   return studioMetadata(withSiteSocialDefaults(buildPageMetadata(null, {
     fallbackTitle: 'Activity',
-    fallbackDescription: 'Recent likes, highlights, and chats across the work, notes, and photos of Gabriel Valdivia and Valdivia Works.',
+    fallbackDescription: 'Recent likes on the work of Valdivia Works.',
     canonicalPath: '/activity',
   })))
 }
 
-/** The same Activity as gabrielvaldivia.com, linked from the footer. */
+/** Activity from gabrielvaldivia.com, limited to the work and linked from the footer. */
 export default function Page() {
   return <ActivityPage site={STUDIO_SITE} />
 }

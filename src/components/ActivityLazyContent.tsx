@@ -10,7 +10,6 @@ import { PayloadImage } from '@/components/PayloadImage'
 import { cn } from '@/lib/cn'
 import { formatActivityTime } from '@/lib/activityTime'
 import type { Site } from '@/lib/sites'
-import { hrefOnSite } from '@/lib/studioRouting'
 import type {
   ModuleLikeActivityCursor,
   ModuleLikeActivityItem,
@@ -617,9 +616,10 @@ function LoadMoreControl({
   )
 }
 
-async function fetchActivityPage(cursor: ModuleLikeActivityCursor) {
+async function fetchActivityPage(cursor: ModuleLikeActivityCursor, site: Site) {
   const params = new URLSearchParams({
     view: 'activity',
+    site: site.key,
     limit: String(MODULE_LIKE_ACTIVITY_PAGE_SIZE),
     cursorCreatedAt: cursor.createdAt,
     cursorId: cursor.id,
@@ -647,10 +647,7 @@ function ActivityItems({
   const loadingRef = useRef(false)
   const now = useMemo(() => new Date(initialNow), [initialNow])
   const nowMs = now.getTime()
-  const groups = useMemo(() => {
-    const linkedItems = items.map((item) => ({ ...item, target: { ...item.target, href: hrefOnSite(item.target.href, site) } }))
-    return groupActivityItems(mergeConsecutiveActivityItems(linkedItems), now)
-  }, [items, now, site])
+  const groups = useMemo(() => groupActivityItems(mergeConsecutiveActivityItems(items), now), [items, now])
 
   useEffect(() => {
     loadingRef.current = false
@@ -667,7 +664,7 @@ function ActivityItems({
     setLoading(true)
     setError('')
 
-    void fetchActivityPage(cursor)
+    void fetchActivityPage(cursor, site)
       .then((page) => {
         setItems((currentItems) => {
           const seenIds = new Set(currentItems.map((item) => item.id))
@@ -683,7 +680,7 @@ function ActivityItems({
         loadingRef.current = false
         setLoading(false)
       })
-  }, [cursor])
+  }, [cursor, site])
 
   return (
     <>

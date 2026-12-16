@@ -15,7 +15,7 @@ export async function ActivityPage({ site }: { site: Site }) {
   let unavailable = false
 
   try {
-    activityPage = await getModuleLikeActivityPage()
+    activityPage = await getModuleLikeActivityPage({ site: site.key })
   } catch (error) {
     console.error('Activity data unavailable.', error)
     unavailable = true

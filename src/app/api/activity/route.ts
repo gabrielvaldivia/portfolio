@@ -52,6 +52,7 @@ export async function GET(req: Request) {
       : await getModuleLikeActivityPage({
         cursor: getActivityCursor(url),
         limit: getRequestedLimit(url.searchParams.get('limit'), MODULE_LIKE_ACTIVITY_PAGE_SIZE),
+        site: url.searchParams.get('site') === 'studio' ? 'studio' : 'personal',
       })
 
     // The feed is the same for every visitor, so the CDN can absorb repeat loads.

@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server'
 import nextConfig from '../next.config'
-import { isStudioHost, PERSONAL_SITE, STUDIO_SITE, toVisiblePathname } from '../src/lib/sites'
-import { hrefOnSite } from '../src/lib/studioRouting'
+import { isStudioHost, toVisiblePathname } from '../src/lib/sites'
 
 async function responseFor(url: string) {
   return unstable_getResponseFromNextConfig({ url, nextConfig })
@@ -43,14 +42,6 @@ test('valdivia.works sends gabrielvaldivia.com-only sections there', async () =>
     assert.equal(response.status, 307, path)
     assert.equal(response.headers.get('location'), `https://www.gabrielvaldivia.com${path}`, path)
   }
-})
-
-test('Activity on valdivia.works links straight to the sections that live on gabrielvaldivia.com', () => {
-  for (const path of ['/notes/hello#highlight-1', '/photos/a-photo', '/chat/12']) {
-    assert.equal(hrefOnSite(path, STUDIO_SITE), `https://www.gabrielvaldivia.com${path}`)
-    assert.equal(hrefOnSite(path, PERSONAL_SITE), path)
-  }
-  for (const path of ['/work/dex#module-1', '/playground/sky', '#']) assert.equal(hrefOnSite(path, STUDIO_SITE), path)
 })
 
 test("valdivia.works sends its former About page to Home's Info; gabrielvaldivia.com keeps About", async () => {

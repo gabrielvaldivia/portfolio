@@ -8,7 +8,7 @@ same controls mounted without scroll listeners or duplicated counters. The
 essay retains its 760px reading width; the pill is centered in the full page
 container on desktop as well as mobile.
 
-The chronological `/activity` view includes saved highlights alongside likes and
+The chronological `/activity` view on gabrielvaldivia.com includes saved highlights alongside likes and
 chats. Each distinct passage shows the note title, a quote preview, a reader count
 when more than one reader highlighted it, and the latest highlight date. Entries
 link to the note. Existing highlights are included automatically; removing the

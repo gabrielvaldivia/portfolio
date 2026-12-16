@@ -13,7 +13,7 @@ The Valdivia Works studio site runs from this app, this CMS and this Vercel proj
 | Work, Playground | Shared with gabrielvaldivia.com. |
 | Clients | Shared content, listed only here. gabrielvaldivia.com leaves it out of its menu and sitemap, and `/clients` there redirects to valdivia.works. |
 | Working together | The `working-together` global, without prices. Nothing in the header links to it, so people reach it by its link. `/working-together` on gabrielvaldivia.com redirects here, and so do `/engagement-models` and `/pricing` on both sites. |
-| Activity | The same feed as gabrielvaldivia.com's `/activity`, linked from the footer. Its notes, photos and chats link straight to gabrielvaldivia.com (`hrefOnSite`). |
+| Activity | Likes on the work, linked from the footer. Likes on notes, photos and Playground, note highlights, and chats only show in gabrielvaldivia.com's `/activity` (`src/lib/studioActivity.ts`). |
 | Notes, Photos, People, Timeline, Chat, Credits, Design system, Changelog, Admin | A temporary redirect to the same path on gabrielvaldivia.com. |
 
 On gabrielvaldivia.com, `/valdivia-works/...` redirects to valdivia.works, so the studio pages are never served under the personal domain. The valdivia.works footer has one text link, Activity, at the right.

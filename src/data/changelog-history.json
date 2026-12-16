@@ -1,6 +1,16 @@
 {
-  "throughCommit": "46e9d25ecf4c1e8ce2b0b350bdc64bf4c4c810b4",
+  "throughCommit": "2fa9021bcf3a242b87e4ce667e64420b88bc7524",
   "commits": [
+    {
+      "hash": "2fa9021bcf3a242b87e4ce667e64420b88bc7524",
+      "date": "2026-12-16",
+      "subject": "Match client names to the size of their descriptions, and mute the descriptions"
+    },
+    {
+      "hash": "51bd0225093038ecca05914863a521a5a0740b21",
+      "date": "2026-12-16",
+      "subject": "Draw the portrait's outline as a true hairline"
+    },
     {
       "hash": "46e9d25ecf4c1e8ce2b0b350bdc64bf4c4c810b4",
       "date": "2026-12-16",

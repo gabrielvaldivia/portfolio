@@ -1,4 +1,4 @@
-import { PERSONAL_SITE, STUDIO_HOST_PATTERN, STUDIO_ORIGIN, STUDIO_PATH_PREFIX, type Site } from './sites'
+import { PERSONAL_SITE, STUDIO_HOST_PATTERN, STUDIO_ORIGIN, STUDIO_PATH_PREFIX } from './sites'
 
 /** Next.js custom-route shapes, kept local so next.config.ts can import this file. */
 type RouteCondition = { type: 'host'; value: string }
@@ -45,15 +45,6 @@ export function isPersonalOnlyPath(pathname: string) {
 
 export function isStudioOnlyPath(pathname: string) {
   return matchesSection(STUDIO_ONLY_PATHS, pathname)
-}
-
-/**
- * A link as the given site should show it: on valdivia.works, sections that live
- * on gabrielvaldivia.com are linked there instead of through a redirect, which
- * client-side navigation can't follow to another origin.
- */
-export function hrefOnSite(href: string, site: Site) {
-  return site.key === 'studio' && isPersonalOnlyPath(href) ? `${PERSONAL_SITE.origin}${href}` : href
 }
 
 export function studioRedirects(): Redirect[] {

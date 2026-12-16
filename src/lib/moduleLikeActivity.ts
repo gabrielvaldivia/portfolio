@@ -21,6 +21,8 @@ import {
 } from '@/lib/moduleLikeActivityPagination'
 import { getPhotos, type Photo, type PhotoExif } from '@/lib/photos'
 import { isVideoMedia } from '@/lib/mediaKind'
+import type { SiteKey } from '@/lib/sites'
+import { studioActivityFilter } from '@/lib/studioActivity'
 import { noteHighlightActivityRows, resolveHighlightActivity, type HighlightActivityData, type HighlightActivityLocation } from '@/lib/noteHighlightActivity'
 
 type PortfolioActivityRow = {
@@ -814,10 +816,13 @@ export async function getModuleLikeActivityPage({
   cursor,
   limit = MODULE_LIKE_ACTIVITY_PAGE_SIZE,
   since,
+  site,
 }: {
   cursor?: ModuleLikeActivityCursor | null
   limit?: number | null
   since?: Date | string | null
+  /** The studio's Activity holds only what happens on valdivia.works; otherwise everything. */
+  site?: SiteKey
 } = {}): Promise<ModuleLikeActivityPage> {
   const payload = await getPayload()
   if (isPayloadUnavailable(payload)) throw new Error('Activity data is temporarily unavailable')
@@ -826,13 +831,12 @@ export async function getModuleLikeActivityPage({
   const normalizedCursor = normalizeActivityCursor(cursor)
   const normalizedLimit = normalizePageLimit(limit)
   const normalizedSince = normalizeActivitySince(since)
-  const activityFilter = normalizedCursor && normalizedSince
-    ? sql`WHERE ("activity_at", "activity_id") < (${normalizedCursor.createdAt}, ${normalizedCursor.id}) AND "activity_at" >= ${normalizedSince}`
-    : normalizedCursor
-      ? sql`WHERE ("activity_at", "activity_id") < (${normalizedCursor.createdAt}, ${normalizedCursor.id})`
-      : normalizedSince
-        ? sql`WHERE "activity_at" >= ${normalizedSince}`
-        : sql``
+  const conditions = [
+    ...(normalizedCursor ? [sql`("activity_at", "activity_id") < (${normalizedCursor.createdAt}, ${normalizedCursor.id})`] : []),
+    ...(normalizedSince ? [sql`"activity_at" >= ${normalizedSince}`] : []),
+    ...(site === 'studio' ? [studioActivityFilter] : []),
+  ]
+  const activityFilter = conditions.length ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``
   const rowLimit = normalizedLimit ? normalizedLimit + 1 : null
 
   const result = rowLimit
