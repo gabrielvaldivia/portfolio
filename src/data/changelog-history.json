@@ -1,6 +1,11 @@
 {
-  "throughCommit": "136bf036456b640b6fb495351fcb9046867bdde1",
+  "throughCommit": "079462f941ad9f25e4de336f4dc74253e3085312",
   "commits": [
+    {
+      "hash": "079462f941ad9f25e4de336f4dc74253e3085312",
+      "date": "2026-12-16",
+      "subject": "Pin the admin account row to the bottom when there is room"
+    },
     {
       "hash": "136bf036456b640b6fb495351fcb9046867bdde1",
       "date": "2026-12-16",
