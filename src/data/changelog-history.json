@@ -1,6 +1,11 @@
 {
-  "throughCommit": "e990b6ef9ce32f43902b31d9d9ee79a686f8f1f0",
+  "throughCommit": "da394665e7144e0bf1ea56dcb125df4a0d2f0349",
   "commits": [
+    {
+      "hash": "da394665e7144e0bf1ea56dcb125df4a0d2f0349",
+      "date": "2026-12-16",
+      "subject": "Move Chat and Photos to Shared in the admin sidebar"
+    },
     {
       "hash": "e990b6ef9ce32f43902b31d9d9ee79a686f8f1f0",
       "date": "2026-12-16",

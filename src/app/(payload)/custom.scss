@@ -4141,7 +4141,7 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: calc((var(--cms-header-height) - var(--cms-button-height)) / 2) 0 calc(var(--cms-control-height) + (var(--cms-screen-gutter) * 2)) var(--cms-nav-gutter);
+  padding: calc((var(--cms-header-height) - var(--cms-button-height)) / 2) 0 20px var(--cms-nav-gutter);
 }
 
 .nav__wrap {
@@ -4149,7 +4149,7 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   box-sizing: border-box;
   width: auto;
   max-width: 100%;
-  flex-grow: 1;
+  flex-grow: 0;
   flex-direction: column;
   align-items: flex-start;
   margin-right: 12px;
@@ -4247,7 +4247,6 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   max-width: none;
   align-self: stretch;
   margin-right: 0;
-  padding-bottom: calc(var(--cms-control-height) + var(--cms-screen-gutter));
 }
 
 .nav .custom-sidebar-nav__title {
@@ -4372,11 +4371,10 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
 }
 
 .custom-sidebar-account-menu {
-  position: absolute;
-  right: calc(var(--cms-nav-gutter) + 12px);
-  bottom: 20px;
-  left: var(--cms-nav-gutter);
+  // The last row of the list, so it scrolls with the rest. Also anchors its menu.
+  position: relative;
   z-index: 6;
+  margin: 16px calc(var(--cms-nav-gutter) + 12px) 0 0;
 }
 
 .custom-sidebar-account {
