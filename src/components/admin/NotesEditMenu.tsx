@@ -1,7 +1,9 @@
 'use client'
 
 import { FormSubmit, PopupList, toast, useConfig, useDocumentInfo, useForm, useFormFields, useFormModified } from '@payloadcms/ui'
+import { reduceFieldsToValues } from 'payload/shared'
 import { useCallback, useEffect, useState } from 'react'
+import { hasUnpublishedChanges } from '@/lib/noteChanges'
 
 type NoteEditorView = 'writing' | 'metadata' | 'highlights'
 const views: NoteEditorView[] = ['writing', 'metadata', 'highlights']
@@ -18,13 +20,29 @@ export function NotesPublishButton() {
   const [pickerRequest, setPickerRequest] = useState(0)
   const [completedPublish, setCompletedPublish] = useState<{
     previousData: typeof data
-    hasBeenPublished: boolean
+    wasPublished: boolean
     hadSchedule: boolean
   } | null>(null)
-  const hasBeenPublished = Boolean(hasPublishedDoc || data?.firstPublishedAt)
   const future = Boolean(publishDate && new Date(publishDate).getTime() > Date.now())
   const schedule = typeof data?.scheduledFor === 'string' ? data.scheduledFor : null
   const scheduleChanged = Boolean(schedule && new Date(publishDate || '').getTime() !== new Date(schedule).getTime())
+  // What readers see now. The editor opens on the newest draft, which can be ahead of it.
+  const [publishedNote, setPublishedNote] = useState<typeof data>()
+  // Unknown until the published note loads
+  const edited = useFormFields(([fields]) => (
+    publishedNote ? hasUnpublishedChanges(reduceFieldsToValues(fields, true), publishedNote) : undefined
+  ))
+
+  useEffect(() => {
+    if (!id || !hasPublishedDoc) return
+    const controller = new AbortController()
+    fetch(`${api}/notes/${id}?depth=0&draft=false`, { credentials: 'same-origin', signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : undefined))
+      // A publish that finished first is newer.
+      .then((note) => { if (note?._status === 'published') setPublishedNote((current) => current ?? note) })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [api, hasPublishedDoc, id])
 
   useEffect(() => {
     if (!completedPublish || !data || data === completedPublish.previousData) return
@@ -33,11 +51,12 @@ export function NotesPublishButton() {
     // return form fields that still contain the previous draft status.
     const published = data._status === 'published'
     setHasPublishedDoc(published)
+    setPublishedNote(published ? data : undefined)
     setMostRecentVersionIsAutosaved(false)
     setUnpublishedVersionCount(0)
     setCompletedPublish(null)
     toast.success(published
-      ? (completedPublish.hasBeenPublished ? 'Changes published' : 'Note published')
+      ? (completedPublish.wasPublished ? 'Changes saved' : 'Note published')
       : data.scheduledFor
         ? (completedPublish.hadSchedule ? 'Schedule updated' : 'Note scheduled')
         : 'Note saved')
@@ -78,14 +97,16 @@ export function NotesPublishButton() {
       disableSuccessStatus: true,
     })
     if (!result?.res.ok) return
-    setCompletedPublish({ previousData: data, hasBeenPublished, hadSchedule: Boolean(schedule) })
+    setCompletedPublish({ previousData: data, wasPublished: hasPublishedDoc, hadSchedule: Boolean(schedule) })
   }
 
-  // A published note with no edits since has nothing to publish. Autosave counts
-  // each saved edit as an unpublished version, and unsaved edits mark the form modified.
-  const upToDate = !future && hasPublishedDoc && !modified && unpublishedVersionCount === 0
-  const publishLabel = future ? (schedule ? (scheduleChanged ? 'Save schedule' : 'Update schedule') : 'Schedule') : hasBeenPublished ? 'Publish changes' : 'Publish'
-  const compactPublishLabel = future ? (schedule ? (scheduleChanged ? 'Save' : 'Update') : 'Schedule') : 'Publish'
+  // A published note that reads the same as it does on the site has nothing to publish.
+  // Until that note loads, go by whether there are drafts newer than it.
+  const upToDate = !future && hasPublishedDoc && !(edited ?? (modified || unpublishedVersionCount > 0))
+  const scheduleLabel = schedule ? (scheduleChanged ? 'Save schedule' : 'Update schedule') : 'Schedule'
+  const publishLabel = future ? scheduleLabel : hasPublishedDoc ? 'Save changes' : 'Publish'
+  // The first word is enough on small phones
+  const compactPublishLabel = publishLabel.split(' ')[0]
 
   return (
     <FormSubmit buttonId="action-save" type="button" size="medium" aria-label={publishLabel}

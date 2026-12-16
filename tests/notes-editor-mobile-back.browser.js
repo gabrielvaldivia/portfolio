@@ -35,8 +35,8 @@
                   </div>
                 </div>
                 <div class="form-submit">
-                  <button id="action-save" class="btn btn--style-primary btn--size-medium" type="button" aria-label="Publish changes">
-                    <span class="btn__content"><span class="notes-publish-label-full">Publish changes</span><span class="notes-publish-label-compact" aria-hidden="true">Publish</span></span>
+                  <button id="action-save" class="btn btn--style-primary btn--size-medium" type="button" aria-label="Save changes">
+                    <span class="btn__content"><span class="notes-publish-label-full">Save changes</span><span class="notes-publish-label-compact" aria-hidden="true">Save</span></span>
                   </button>
                 </div>
               </div>

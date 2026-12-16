@@ -1,6 +1,11 @@
 {
-  "throughCommit": "01b650624213e9b07309735faa132dd545788bd6",
+  "throughCommit": "54bbb86ce6137afabb45fc0f079ac7db1d92eecf",
   "commits": [
+    {
+      "hash": "54bbb86ce6137afabb45fc0f079ac7db1d92eecf",
+      "date": "2026-12-16",
+      "subject": "Keep the menu one width and hide its scrollbar"
+    },
     {
       "hash": "01b650624213e9b07309735faa132dd545788bd6",
       "date": "2026-12-16",

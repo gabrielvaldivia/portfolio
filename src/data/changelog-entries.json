@@ -3,7 +3,7 @@
   "date": "2026-12-16",
   "title": "A steadier menu",
   "changes": [
-   "gabrielvaldivia.com's menu keeps one width as you move between its lists, with no scrollbar in the way, and its Valdivia Works link opens in a new tab. The admin sidebar is simpler: Notes sits with Subscribers, Chat with Conversations, and your account scrolls with the list."
+   "gabrielvaldivia.com's menu keeps one width between lists, with no scrollbar in the way, and its Valdivia Works link opens in a new tab. In the admin, the sidebar groups related pages, and published notes have a Save changes button that is on only when something changed."
   ]
  },
  {
