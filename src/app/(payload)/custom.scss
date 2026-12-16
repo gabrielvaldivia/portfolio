@@ -4149,7 +4149,8 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
   box-sizing: border-box;
   width: auto;
   max-width: 100%;
-  flex-grow: 0;
+  // Fills spare height so the account row sits at the bottom, and never shrinks below its rows.
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: flex-start;
   margin-right: 12px;
@@ -4371,7 +4372,7 @@ body:has(.drawer--is-open) :is(.template-default__nav-toggler-container, .app-he
 }
 
 .custom-sidebar-account-menu {
-  // The last row of the list, so it scrolls with the rest. Also anchors its menu.
+  // In the flow after the list, so it scrolls with the rest when they overflow. Also anchors its menu.
   position: relative;
   z-index: 6;
   margin: 16px calc(var(--cms-nav-gutter) + 12px) 0 0;

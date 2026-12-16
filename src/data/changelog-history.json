@@ -1,6 +1,11 @@
 {
-  "throughCommit": "2fa9021bcf3a242b87e4ce667e64420b88bc7524",
+  "throughCommit": "136bf036456b640b6fb495351fcb9046867bdde1",
   "commits": [
+    {
+      "hash": "136bf036456b640b6fb495351fcb9046867bdde1",
+      "date": "2026-12-16",
+      "subject": "Show only likes on the work in valdivia.works Activity"
+    },
     {
       "hash": "2fa9021bcf3a242b87e4ce667e64420b88bc7524",
       "date": "2026-12-16",
