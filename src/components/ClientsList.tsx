@@ -22,6 +22,11 @@ type Client = {
 
 const normalizeTag = (tag: string) => tag.trim().toLocaleLowerCase()
 
+/**
+ * Clients under their first letter. From tablet up, letters and names take the size of the
+ * muted description beside them; phones hide it. The arrows' negative margin keeps them from
+ * making linked rows taller than their text.
+ */
 export function ClientsList({ clients }: { clients: Client[] }) {
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const tagsByKey = new Map<string, string>()
@@ -81,7 +86,7 @@ export function ClientsList({ clients }: { clients: Client[] }) {
         {Object.entries(grouped).sort().map(([letter, letterClients]) => (
           <div key={letter} className="flex gap-4">
             <div className="w-[40px] tablet:w-[100px] shrink-0">
-              <h2 className="heading-4 text-text-body sticky top-5 py-4">{letter}</h2>
+              <h2 className="heading-4 text-text-body sticky top-5 py-4 tablet:text-[1em]! tablet:leading-[1.4]!">{letter}</h2>
             </div>
             <div className="flex-1">
               {letterClients.map((client) => {
@@ -95,16 +100,16 @@ export function ClientsList({ clients }: { clients: Client[] }) {
                     : null
                 const linkContent = (
                   <>
-                    <h3 className="heading-4 shrink-0">{client.name}</h3>
+                    <h3 className="heading-4 shrink-0 tablet:text-[1em]!">{client.name}</h3>
                     {client.description ? (
-                      <p className="text-text-body hidden tablet:inline-flex tablet:items-baseline tablet:gap-2">
+                      <p className="text-text-muted hidden tablet:inline-flex tablet:items-baseline tablet:gap-2">
                         {client.description}
-                        <svg className="shrink-0 text-text-body opacity-0 group-hover:opacity-100 transition-opacity translate-y-[7px]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                        <svg className="-mt-2 shrink-0 text-text-body opacity-0 group-hover:opacity-100 transition-opacity translate-y-[7px]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                           <path d="M7 17L17 7M17 7H9M17 7V15" />
                         </svg>
                       </p>
                     ) : (
-                      <svg className="shrink-0 text-text-body opacity-0 group-hover:opacity-100 transition-opacity hidden tablet:block translate-y-[3px]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <svg className="-mt-2 shrink-0 text-text-body opacity-0 group-hover:opacity-100 transition-opacity hidden tablet:block translate-y-[3px]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                         <path d="M7 17L17 7M17 7H9M17 7V15" />
                       </svg>
                     )}
@@ -119,9 +124,9 @@ export function ClientsList({ clients }: { clients: Client[] }) {
                       <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-baseline gap-2 hover:opacity-60 transition-colors">{linkContent}</a>
                     ) : (
                       <>
-                        <h3 className="heading-4 shrink-0">{client.name}</h3>
+                        <h3 className="heading-4 shrink-0 tablet:text-[1em]!">{client.name}</h3>
                         {client.description && (
-                          <p className="text-text-body hidden tablet:block">{client.description}</p>
+                          <p className="text-text-muted hidden tablet:block">{client.description}</p>
                         )}
                       </>
                     )}
