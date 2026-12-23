@@ -318,7 +318,7 @@ function MorphMenu({
             // Entries arrive from the right, one after another, and slide off the same way
             const rowStyle = (index: number) => rowDelay(shown ? (cascaded ? 60 + index * 40 : 75) : index * 20)
             const rowClassName = (isActive: boolean) => cn(
-              'flex items-baseline gap-3 py-2 text-pretty transition-[color,opacity,translate] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
+              'group/row flex items-baseline gap-3 py-2 text-pretty transition-[color,opacity,translate] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0 motion-reduce:duration-0',
               menuText,
               shown ? 'translate-x-0 opacity-100 duration-300' : 'opacity-0 duration-200',
               !shown && !current && 'translate-x-3',
@@ -382,6 +382,11 @@ function MorphMenu({
                       >
                         <span className={`relative -top-px w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-current' : 'bg-transparent'}`} />
                         {item.title}
+                        {external && (
+                          <span className={cn(menuIconSlot, 'self-center', !isActive && 'opacity-40')}>
+                            <ArrowUpRight {...menuArrow} />
+                          </span>
+                        )}
                       </Link>
                     )
                   })}

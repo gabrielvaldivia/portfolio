@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-23",
+  "title": "Arrows on external menu links",
+  "changes": [
+   "Talks and interviews in the menu now carry a top-right arrow, showing they open on another site."
+  ]
+ },
+ {
   "date": "2026-12-16",
   "title": "Activity on Valdivia Works",
   "changes": [
