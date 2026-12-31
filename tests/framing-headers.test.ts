@@ -4,8 +4,8 @@ import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/se
 import nextConfig from '../next.config'
 
 const publicPolicy = process.env.NODE_ENV === 'production'
-  ? "frame-ancestors 'self' https://campground-gv.vercel.app;"
-  : "frame-ancestors 'self' https://campground-gv.vercel.app http://localhost:3158;"
+  ? "frame-ancestors 'self' https://studio.valdivia.works https://campground-gv.vercel.app;"
+  : "frame-ancestors 'self' https://studio.valdivia.works https://campground-gv.vercel.app http://localhost:3158;"
 
 async function responseFor(path: string, host = 'www.gabrielvaldivia.com') {
   return unstable_getResponseFromNextConfig({ url: `https://${host}${path}`, nextConfig })
@@ -45,9 +45,9 @@ test('existing page-specific security policies are preserved', async () => {
   assert.equal(preview.headers.get('cache-control'), 'private, no-store, max-age=0')
 })
 
-test('legacy public URLs redirect to pages with the Campground policy', async () => {
+test('legacy public URLs redirect to pages with the Studio policy', async () => {
   for (const host of ['gabrielvaldivia.com', 'www.gabrielvaldivia.com']) {
-    for (const [source, destination] of [['/photo', '/photos'], ['/photo/example', '/photos/example']]) {
+    for (const [source, destination] of [['/photo', '/photos'], ['/photo/example', '/photos/example'], ['/playground/campground', '/playground/studio']]) {
       const redirect = await responseFor(source, host)
       assert.equal(redirect.status, 308)
       assert.equal(redirect.headers.get('location'), `https://${host}${destination}`)

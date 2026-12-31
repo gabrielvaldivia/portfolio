@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-30",
+  "title": "Campground is now Studio",
+  "changes": [
+   "Studio’s Playground page has a new address, and links to the old Campground one still lead there. Studio can also preview this site’s public pages from its current address."
+  ]
+ },
+ {
   "date": "2026-12-23",
   "title": "Arrows on external menu links",
   "changes": [
