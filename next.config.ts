@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         destination: '/images/about-portrait.jpg',
         permanent: true,
       })),
+      // Studio used to be called Campground.
+      {
+        source: '/playground/campground',
+        destination: '/playground/studio',
+        permanent: true,
+      },
       {
         source: '/photo',
         destination: '/photos',
@@ -57,12 +63,12 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           {
             key: 'Content-Security-Policy',
-            // Campground can embed public pages; its local dev server only outside production.
-            value: `frame-ancestors 'self' https://campground-gv.vercel.app${process.env.NODE_ENV === 'production' ? '' : ' http://localhost:3158'};`,
+            // Studio can embed public pages; its local dev server only outside production.
+            value: `frame-ancestors 'self' https://studio.valdivia.works https://campground-gv.vercel.app${process.env.NODE_ENV === 'production' ? '' : ' http://localhost:3158'};`,
           },
         ],
       },
-      // Campground can embed public pages; keep CMS, API, draft previews, and the admin's content canvas same-origin.
+      // Studio can embed public pages; keep CMS, API, draft previews, and the admin's content canvas same-origin.
       ...['/admin/:path*', '/api/:path*', '/notes/preview/:path*', '/oauth/:path*', '/block-canvas'].map((source) => ({
         source,
         headers: [
