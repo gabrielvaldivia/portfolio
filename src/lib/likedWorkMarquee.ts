@@ -1,5 +1,6 @@
 import type { LikedWorkMarqueeItem } from '@/components/LikedWorkMarquee'
 import { splitIntoAlternatingRows } from '@/lib/likedWorkRows'
+import { getMarqueePreview } from '@/lib/marqueePreviews'
 import { getModuleLikeFeed } from '@/lib/moduleLikeActivity'
 import { slimResponsiveImageSizes } from '@/lib/responsiveImage'
 
@@ -35,7 +36,7 @@ export function buildLikedWorkMarqueeItems(items: any[]): LikedWorkMarqueeItem[]
     const frame = thumbnail.frame?.url && thumbnail.frame?.aspectRatio
       ? {
           id: String(thumbnail.frame.id || 'frame'),
-          url: String(thumbnail.frame.url),
+          url: getMarqueePreview(String(thumbnail.frame.url))?.image ?? String(thumbnail.frame.url),
           aspectRatio: String(thumbnail.frame.aspectRatio),
           screen: thumbnail.frame.screen || {},
         }
@@ -66,6 +67,7 @@ export function buildLikedWorkMarqueeItems(items: any[]): LikedWorkMarqueeItem[]
       thumbnail: {
         type,
         url,
+        preview: getMarqueePreview(url),
         alt: String(thumbnail.alt || target.label || target.sourceTitle || ''),
         width: width > 0 ? width : undefined,
         height: height > 0 ? height : undefined,

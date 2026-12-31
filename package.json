@@ -7,6 +7,7 @@
     "node": ">=22.0.0 <23"
   },
   "scripts": {
+    "marquee:previews": "node --env-file-if-exists=.env scripts/generate-marquee-previews.mjs",
     "test": "node --conditions=development --import tsx --test tests/*.test.ts tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run check:changelog && npm run typecheck && npm test && npm run build",

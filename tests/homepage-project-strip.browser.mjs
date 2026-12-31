@@ -23,6 +23,12 @@ try {
     await page.evaluate(() => document.fonts.ready)
     await page.addStyleTag({ content: '[data-agentation-root], nextjs-portal { display: none !important; }' })
 
+    const index = page.locator('[data-project-card]').last()
+    assert.equal(await index.getAttribute('href'), '/work', 'the row ends with a link to all projects')
+    assert.match(await index.textContent(), /^Index\s*View all projects$/)
+    const [indexHeight, cardHeight] = await page.locator('[data-project-card]').evaluateAll(cards => [cards.at(-1), cards[0]].map(card => card.getBoundingClientRect().height))
+    near(indexHeight, cardHeight, 'the Index tile is as tall as the project cards')
+
     if (mobile) {
       const strip = page.getByRole('region', { name: 'Scroll through featured projects' })
       const cards = page.locator('[data-project-card]')

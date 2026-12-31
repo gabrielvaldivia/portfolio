@@ -62,6 +62,26 @@ function ProjectVideo({ src, poster, className }: { src: string; poster?: string
   return <video ref={ref} muted playsInline loop disablePictureInPicture disableRemotePlayback preload="metadata" aria-hidden="true" className={cn('size-full', heroMediaClassName, 'tablet:object-[60%_50%]', className)} />
 }
 
+/** Ends the row with a way to all the projects. It stays last however the projects are shuffled. */
+function IndexCard() {
+  return (
+    <Link
+      href="/work"
+      data-project-card
+      draggable={false}
+      className="hero-project-strip-card hero-project-strip-index group relative min-w-0 shrink-0 overflow-hidden rounded-xl bg-background-alt transition-colors duration-150 ease-out hover:bg-alt-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content tablet:rounded-2xl"
+    >
+      <div className="flex aspect-square items-center justify-center pb-16 text-text-strong tablet:pb-20">
+        <svg className="w-3/5" viewBox="0 0 200 200" fill="none" aria-hidden="true"><path d="M21 31C15.477 31 11 35.477 11 41V159C11 164.523 15.477 169 21 169H179C184.523 169 189 164.523 189 159V61.361C189 55.838 184.523 51.361 179 51.361H84.081C83.022 51.361 82.006 50.94 81.256 50.192L64.947 33.921C63.072 32.05 60.532 31 57.884 31H21Z" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
+      </div>
+      <div className="pointer-events-none absolute inset-x-5 bottom-5 tablet:inset-x-8 tablet:bottom-8">
+        <h2 className="hero-project-title text-balance text-text-strong">Index</h2>
+        <p className="mt-1 text-pretty text-text-muted tablet:mt-2">View all projects</p>
+      </div>
+    </Link>
+  )
+}
+
 /** The featured projects in a row that scrolls sideways. Each card lays its title and subtitle over the image; wider screens add the pills and a testimonial. */
 export function HeroProjectStrip({ projects }: { projects: Project[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -217,6 +237,7 @@ export function HeroProjectStrip({ projects }: { projects: Project[] }) {
               </Link>
             )
           })}
+          <IndexCard />
         </div>
       </div>
 

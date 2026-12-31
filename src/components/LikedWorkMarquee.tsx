@@ -16,6 +16,7 @@ import { ActivityVideoThumbnail } from '@/components/ActivityVideoThumbnail'
 import { LazyModuleLikeButton } from '@/components/LazyModuleLikeButton'
 import { PayloadImage } from '@/components/PayloadImage'
 import { cn } from '@/lib/cn'
+import type { MarqueePreview } from '@/lib/marqueePreviews'
 import type { ResponsiveImageMedia } from '@/lib/responsiveImage'
 import {
   advanceMarquee,
@@ -31,6 +32,8 @@ type LikedWorkThumbnail = ResponsiveImageMedia & {
   type: 'image' | 'video'
   url: string
   alt: string
+  /** Small copies to show instead of the original. */
+  preview?: MarqueePreview
   fit?: 'cover' | 'contain'
   padding?: string
   backgroundColor?: string
@@ -61,22 +64,26 @@ function WorkMedia({
   thumbnail,
   className,
   imageLoading,
+  expanded,
 }: {
   thumbnail: LikedWorkThumbnail
   className: string
   imageLoading: 'eager' | 'lazy'
+  expanded: boolean
 }) {
+  const { preview } = thumbnail
   if (thumbnail.type === 'video') {
     return (
       <ActivityVideoThumbnail
-        src={thumbnail.url}
+        src={preview?.video ?? thumbnail.url}
+        poster={preview?.image}
         className={className}
         autoplayWhenVisible
       />
     )
   }
 
-  return (
+  const original = (
     <PayloadImage
       media={thumbnail}
       alt=""
@@ -86,14 +93,25 @@ function WorkMedia({
       className={className}
     />
   )
+  if (!preview) return original
+
+  return (
+    <>
+      <Image src={preview.image} alt="" fill unoptimized decoding="async" loading={imageLoading} className={className} />
+      {/* An expanded card is about twice the size, so the original sharpens it. */}
+      {expanded && original}
+    </>
+  )
 }
 
 function WorkThumbnail({
   thumbnail,
   imageLoading,
+  expanded,
 }: {
   thumbnail: LikedWorkThumbnail
   imageLoading: 'eager' | 'lazy'
+  expanded: boolean
 }) {
   const cropFromTop = Boolean(thumbnail.browser || thumbnail.cropFromTop)
   const mediaClassName = cn(
@@ -128,7 +146,7 @@ function WorkThumbnail({
             </div>
           </div>
           <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
-            <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} />
+            <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} expanded={expanded} />
           </div>
         </div>
         </div>
@@ -147,7 +165,7 @@ function WorkThumbnail({
             className="absolute z-0 overflow-hidden bg-black"
             style={thumbnail.frame.screen}
           >
-            <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} />
+            <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} expanded={expanded} />
           </div>
           <Image
             src={thumbnail.frame.url}
@@ -197,7 +215,7 @@ function WorkThumbnail({
           ),
         )}
       >
-        <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} />
+        <WorkMedia thumbnail={thumbnail} className={mediaClassName} imageLoading={imageLoading} expanded={expanded} />
       </div>
     </div>
   )
@@ -251,7 +269,7 @@ function WorkCard({
         } : undefined}
         className="block size-full cursor-inherit rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content tablet:rounded-2xl"
       >
-        {loadMedia && <WorkThumbnail thumbnail={item.thumbnail} imageLoading={imageLoading} />}
+        {loadMedia && <WorkThumbnail thumbnail={item.thumbnail} imageLoading={imageLoading} expanded={Boolean(expanded)} />}
       </Link>
       {/* The name shows on hover and stays while expanded; it opens the project. */}
       <div
@@ -342,7 +360,7 @@ export function LikedWorkMarquee({
   const isInView = useInView(marqueeRef, { amount: 0.1 })
   // Reserve the card layout immediately, but let the hero and portrait load
   // before requesting this section's media. Keep it mounted after the first visit.
-  const shouldLoadMedia = useInView(marqueeRef, { margin: '400px 0px', once: true })
+  const shouldLoadMedia = useInView(marqueeRef, { margin: '1000px 0px', once: true })
   const prefersReducedMotion = useReducedMotion()
   const [isDragging, setIsDragging] = useState(false)
   const [keyboardExpanded, setKeyboardExpanded] = useState(false)

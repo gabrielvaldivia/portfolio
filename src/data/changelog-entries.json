@@ -1,5 +1,12 @@
 [
  {
+  "date": "2026-12-31",
+  "title": "An Index tile and a faster marquee",
+  "changes": [
+   "The row of projects on valdivia.works’s home now ends with an Index tile, a folder that opens the full list. The moving rows of liked work below load in about half a second, down from over ten on a slow connection."
+  ]
+ },
+ {
   "date": "2026-12-30",
   "title": "Campground is now Studio",
   "changes": [

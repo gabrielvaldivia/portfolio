@@ -28,11 +28,14 @@ function getRandomMiddleFrameTime(duration: number) {
 
 export function ActivityVideoThumbnail({
   src,
+  poster,
   className = '',
   playOnHover = false,
   autoplayWhenVisible = false,
 }: {
   src: string
+  /** Shown until the video has a frame of its own. */
+  poster?: string
   className?: string
   playOnHover?: boolean
   autoplayWhenVisible?: boolean
@@ -164,6 +167,7 @@ export function ActivityVideoThumbnail({
   return (
     <video
       ref={videoRef}
+      poster={poster}
       muted
       playsInline
       loop={autoplayWhenVisible}

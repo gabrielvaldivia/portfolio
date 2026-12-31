@@ -1,6 +1,21 @@
 {
-  "throughCommit": "079462f941ad9f25e4de336f4dc74253e3085312",
+  "throughCommit": "273194c29c82d37f9a084631eaa0f27b9f150d83",
   "commits": [
+    {
+      "hash": "273194c29c82d37f9a084631eaa0f27b9f150d83",
+      "date": "2026-12-30",
+      "subject": "Send Campground's Playground link to Studio (#7)"
+    },
+    {
+      "hash": "e7bcccf8e81c83f3c10fc8bf0d06ab9576a54118",
+      "date": "2026-12-23",
+      "subject": "Mark external talks and interviews in the menu with an arrow"
+    },
+    {
+      "hash": "aedf18f8365c18473945f2c4a9e352b589959896",
+      "date": "2026-12-16",
+      "subject": "Always allow both sites in the R2 CORS script"
+    },
     {
       "hash": "079462f941ad9f25e4de336f4dc74253e3085312",
       "date": "2026-12-16",

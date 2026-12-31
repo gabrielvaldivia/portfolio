@@ -1040,6 +1040,13 @@ img {
   scroll-snap-align: center;
 }
 
+/* A square as tall as the landscape cards beside it. On phones they are all square. */
+@media (min-width: 810px) {
+  .hero-project-strip-index {
+    width: calc(var(--project-strip-card-width) * 2 / 3);
+  }
+}
+
 .hero-project-strip-card:first-child {
   scroll-snap-align: start;
 }
