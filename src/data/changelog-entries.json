@@ -1,9 +1,9 @@
 [
  {
   "date": "2026-12-31",
-  "title": "An Index tile and a faster marquee",
+  "title": "Pinch to zoom, an Index tile, and a faster marquee",
   "changes": [
-   "The row of projects on valdivia.works’s home now ends with an Index tile, a folder that opens the full list. The moving rows of liked work below load in about half a second, down from over ten on a slow connection."
+   "Pinch, double tap, or use a trackpad to zoom any project image, video, or device in the lightbox, then drag to look around. On valdivia.works, the project row ends with an Index tile, and the moving rows of liked work load in about a second, down from over ten."
   ]
  },
  {

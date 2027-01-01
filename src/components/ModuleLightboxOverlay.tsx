@@ -18,6 +18,7 @@ import {
   useState,
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   type PointerEvent,
   type RefObject,
 } from 'react'
@@ -26,6 +27,18 @@ import { framedBlockTypes, mediaBlockComponents } from '@/blocks/MediaBlockCompo
 import { ModuleLikeButton } from '@/components/ModuleLikeButton'
 import { PayloadImage } from '@/components/PayloadImage'
 import { cn } from '@/lib/cn'
+import {
+  anchorZoom,
+  clampZoom,
+  getFillScale,
+  glideZoom,
+  isZoomed,
+  panZoomBy,
+  resistScale,
+  type ZoomPoint,
+  type ZoomSize,
+  type ZoomValues,
+} from '@/lib/lightboxZoom'
 import type {
   LightboxRect,
   ModuleLightboxOverlayProps,
@@ -51,12 +64,6 @@ type DragIntent = NonNullable<DragState['intent']>
 
 type TransitionMode = 'zoom' | 'swipe' | 'dismiss'
 
-type PhotoZoomValues = {
-  x: number
-  y: number
-  scale: number
-}
-
 type PhotoPointerPosition = {
   pointerId: number
   x: number
@@ -67,20 +74,18 @@ type PhotoGestureState =
   | {
     mode: 'pan'
     pointerId: number
-    startX: number
-    startY: number
-    startPanX: number
-    startPanY: number
-    startScale: number
-    moved: boolean
+    lastX: number
+    lastY: number
+    lastTime: number
+    velocityX: number
+    velocityY: number
   }
   | {
     mode: 'pinch'
     pointerIds: [number, number]
     startDistance: number
-    startPanX: number
-    startPanY: number
-    startScale: number
+    startCenter: ZoomPoint
+    startZoom: ZoomValues
   }
 
 type PhotoTapCandidate = {
@@ -98,13 +103,7 @@ type PhotoLastTap = {
   y: number
 }
 
-type PhotoTrackpadGestureState = {
-  startPanX: number
-  startPanY: number
-  startScale: number
-  x: number
-  y: number
-}
+type PhotoTrackpadGestureState = { startZoom: ZoomValues; point: ZoomPoint }
 
 type PhotoNativeGestureEvent = Event & {
   scale?: number
@@ -141,8 +140,6 @@ const SWIPE_TRANSITION: Transition = {
 const ZOOM_DURATION_MS = 560
 const SOURCE_REVEAL_PROGRESS = 0.65
 const BACKDROP_FADE_DELAY_SECONDS = 0.1
-const PHOTO_MAX_SCALE = 6
-const PHOTO_ZOOM_EPSILON = 0.01
 const PHOTO_TAP_MOVE_TOLERANCE = 12
 const PHOTO_TAP_MAX_DURATION_MS = 450
 const PHOTO_DOUBLE_TAP_DELAY_MS = 320
@@ -150,6 +147,43 @@ const PHOTO_DOUBLE_TAP_DISTANCE = 44
 const PHOTO_SYNTHETIC_CLICK_SUPPRESS_MS = 520
 const PHOTO_TRACKPAD_PINCH_SENSITIVITY = 0.004
 const PHOTO_WHEEL_SETTLE_DELAY_MS = 140
+// A finger that rests this long before lifting is placing the image, not throwing it.
+const PAN_REST_BEFORE_RELEASE_MS = 60
+
+const GLIDE_TRANSITION: Transition = {
+  duration: 0.9,
+  ease: [0.16, 1, 0.3, 1],
+}
+
+const INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,summary,[data-lightbox-interactive]'
+const GESTURE_SURFACE_SELECTOR = '[data-lightbox-gesture-surface]'
+
+function isInteractiveTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest(INTERACTIVE_SELECTOR))
+}
+
+/** The element that owns a gesture: the slide's content, or the space around it. */
+function getGestureElement(event: Event) {
+  const surface = event.target instanceof Element
+    ? event.target.closest<HTMLElement>(GESTURE_SURFACE_SELECTOR)
+    : null
+  return surface || event.currentTarget as HTMLElement
+}
+
+function getViewportSize(): ZoomSize {
+  return { width: window.innerWidth, height: window.innerHeight }
+}
+
+/** The content's size before zooming, measured so that running animations cancel out. */
+function getZoomContentSize(target: HTMLElement | null): ZoomSize | null {
+  if (!target) return null
+  const targetRect = getElementRect(target)
+  const contentRect = getRenderedContentRect(target)
+  if (!targetRect || !contentRect || target.offsetWidth <= 0) return null
+
+  const renderedScale = targetRect.width / target.offsetWidth
+  return { width: contentRect.width / renderedScale, height: contentRect.height / renderedScale }
+}
 
 const INTRINSIC_LIGHTBOX_ASPECT_RATIOS: Record<string, number> = {
   dc1: 718 / 960,
@@ -241,7 +275,8 @@ function getLightboxDisplayAspectRatio(slide: ModuleLightboxSlide, sourceAspectR
   return sourceAspectRatio
 }
 
-function isZoomablePhotoSlide(slide: ModuleLightboxSlide | null | undefined) {
+/** Gallery photos get their own full-width layout; every slide can zoom. */
+function isPhotoSlide(slide: ModuleLightboxSlide | null | undefined) {
   return Boolean(slide?.zoomablePhoto && slide.block?.blockType === 'image' && slide.block?.image?.url)
 }
 
@@ -253,10 +288,6 @@ function getPhotoAspectRatio(slide: ModuleLightboxSlide) {
 
 function getConstrainedPhotoLightboxWidth(aspectRatio: number) {
   return `min(100%, calc(100dvh * ${aspectRatio}))`
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value))
 }
 
 function getDistance(a: PhotoPointerPosition, b: PhotoPointerPosition) {
@@ -754,60 +785,77 @@ function ModuleSlide({
   return component
 }
 
-function ZoomablePhotoModuleSlide({
-  slide,
-  photoZoomTargetRef,
-  photoZoomX,
-  photoZoomY,
-  photoZoomScale,
-}: {
-  slide: ModuleLightboxSlide
-  photoZoomTargetRef: RefObject<HTMLDivElement | null>
-  photoZoomX: ReturnType<typeof useMotionValue<number>>
-  photoZoomY: ReturnType<typeof useMotionValue<number>>
-  photoZoomScale: ReturnType<typeof useMotionValue<number>>
-}) {
-  const image = slide.block?.image
-  if (!image?.url) return null
-
+function PhotoModuleSlide({ slide }: { slide: ModuleLightboxSlide }) {
+  const image = slide.block.image
   const aspectRatio = getPhotoAspectRatio(slide)
-  const objectFit = slide.block?.fit === 'cover' ? 'object-cover' : 'object-contain'
 
   return (
-    <motion.div
-      ref={photoZoomTargetRef}
-      data-lightbox-photo-zoom-target
-      data-module-image-root
-      className="mx-auto w-full"
-      style={{
-        scale: photoZoomScale,
-        transformOrigin: 'center center',
-        willChange: 'transform',
-        width: getConstrainedPhotoLightboxWidth(aspectRatio),
-        x: photoZoomX,
-        y: photoZoomY,
-      }}
-    >
-      <div
-        data-module-image-frame
-        className="relative w-full overflow-hidden"
-      >
-        <div
-          data-module-image-content
-          className="relative w-full"
-          style={{ aspectRatio }}
-        >
+    <div data-module-image-root className="mx-auto w-full" style={{ width: getConstrainedPhotoLightboxWidth(aspectRatio) }}>
+      <div data-module-image-frame className="relative w-full overflow-hidden">
+        <div data-module-image-content className="relative w-full" style={{ aspectRatio }}>
           <div className="absolute inset-0 overflow-hidden">
             <PayloadImage
               media={image}
               alt={image.alt || ''}
               fill
-              className={objectFit}
+              className={slide.block.fit === 'cover' ? 'object-cover' : 'object-contain'}
               sizes="100vw"
             />
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+function ZoomTarget({
+  targetRef,
+  active,
+  zoomed,
+  x,
+  y,
+  scale,
+  children,
+}: {
+  targetRef: RefObject<HTMLDivElement | null>
+  active: boolean
+  zoomed: boolean
+  x: ReturnType<typeof useMotionValue<number>>
+  y: ReturnType<typeof useMotionValue<number>>
+  scale: ReturnType<typeof useMotionValue<number>>
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // Two slides are mounted during a swipe, so only the arriving one is the target.
+  useLayoutEffect(() => {
+    if (active) targetRef.current = ref.current
+  }, [active, targetRef])
+
+  // Ask for the largest version of each image once it is magnified.
+  const needsDetail = active && zoomed
+  const detailRequestedRef = useRef<Array<[HTMLImageElement | HTMLSourceElement, string]>>([])
+  useEffect(() => {
+    if (!needsDetail || detailRequestedRef.current.length > 0) return
+    ref.current?.querySelectorAll<HTMLImageElement | HTMLSourceElement>('img[sizes],source[sizes]').forEach((element) => {
+      detailRequestedRef.current.push([element, element.sizes])
+      element.sizes = '600vw'
+    })
+  }, [needsDetail])
+  useEffect(() => () => {
+    detailRequestedRef.current.forEach(([element, sizes]) => { element.sizes = sizes })
+    detailRequestedRef.current = []
+  }, [])
+
+  return (
+    <motion.div
+      ref={ref}
+      data-lightbox-zoom-target
+      data-lightbox-zoomed={needsDetail ? '' : undefined}
+      className="w-full"
+      style={{ x, y, scale, transformOrigin: 'center center' }}
+    >
+      {children}
     </motion.div>
   )
 }
@@ -825,7 +873,6 @@ function ModuleLightboxSlideView({
   activeSlideIsFramed,
   activeSlideUsesMeasuredAspect,
   activeSlideTransition,
-  photoZoomEnabled,
   photoZoomed,
   photoZoomTargetRef,
   photoZoomX,
@@ -838,20 +885,6 @@ function ModuleLightboxSlideView({
   dragX,
   dragY,
   dragScale,
-  handlePointerDown,
-  handlePointerMove,
-  handlePointerEnd,
-  handleMouseDown,
-  handlePhotoPointerDown,
-  handlePhotoPointerMove,
-  handlePhotoPointerEnd,
-  handlePhotoMouseDown,
-  handlePhotoDoubleClick,
-  handlePhotoClick,
-  handlePhotoWheel,
-  handlePhotoNativeGestureStart,
-  handlePhotoNativeGestureChange,
-  handlePhotoNativeGestureEnd,
 }: {
   slide: ModuleLightboxSlide
   direction: number
@@ -865,7 +898,6 @@ function ModuleLightboxSlideView({
   activeSlideIsFramed: boolean
   activeSlideUsesMeasuredAspect: boolean
   activeSlideTransition: Transition
-  photoZoomEnabled: boolean
   photoZoomed: boolean
   photoZoomTargetRef: RefObject<HTMLDivElement | null>
   photoZoomX: ReturnType<typeof useMotionValue<number>>
@@ -878,25 +910,10 @@ function ModuleLightboxSlideView({
   dragX: ReturnType<typeof useMotionValue<number>>
   dragY: ReturnType<typeof useMotionValue<number>>
   dragScale: ReturnType<typeof useTransform<number, number>>
-  handlePointerDown: (event: PointerEvent<HTMLDivElement>) => void
-  handlePointerMove: (event: PointerEvent<HTMLDivElement>) => void
-  handlePointerEnd: (event: PointerEvent<HTMLDivElement>) => void
-  handleMouseDown: (event: ReactMouseEvent<HTMLDivElement>) => void
-  handlePhotoPointerDown: (event: PointerEvent<HTMLDivElement>) => void
-  handlePhotoPointerMove: (event: PointerEvent<HTMLDivElement>) => void
-  handlePhotoPointerEnd: (event: PointerEvent<HTMLDivElement>) => void
-  handlePhotoMouseDown: (event: ReactMouseEvent<HTMLDivElement>) => void
-  handlePhotoDoubleClick: (event: ReactMouseEvent<HTMLDivElement>) => void
-  handlePhotoClick: (event: ReactMouseEvent<HTMLDivElement>) => void
-  handlePhotoWheel: (event: globalThis.WheelEvent) => void
-  handlePhotoNativeGestureStart: (event: Event) => void
-  handlePhotoNativeGestureChange: (event: Event) => void
-  handlePhotoNativeGestureEnd: (event: Event) => void
 }) {
   const slotRef = useRef<HTMLDivElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
   const zoomRef = useRef<HTMLDivElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
   const entryAnimationRef = useRef<Animation | null>(null)
   const exitAnimationRef = useRef<Animation | null>(null)
   const isPresent = useIsPresent()
@@ -904,31 +921,6 @@ function ModuleLightboxSlideView({
   const activeDragStyle = ownsDrag
     ? { x: dragX, y: dragY, scale: dragScale }
     : {}
-
-  useEffect(() => {
-    if (!photoZoomEnabled) return
-
-    const element = contentRef.current
-    if (!element) return
-
-    element.addEventListener('wheel', handlePhotoWheel, { passive: false })
-    element.addEventListener('gesturestart', handlePhotoNativeGestureStart, { passive: false })
-    element.addEventListener('gesturechange', handlePhotoNativeGestureChange, { passive: false })
-    element.addEventListener('gestureend', handlePhotoNativeGestureEnd, { passive: false })
-
-    return () => {
-      element.removeEventListener('wheel', handlePhotoWheel)
-      element.removeEventListener('gesturestart', handlePhotoNativeGestureStart)
-      element.removeEventListener('gesturechange', handlePhotoNativeGestureChange)
-      element.removeEventListener('gestureend', handlePhotoNativeGestureEnd)
-    }
-  }, [
-    handlePhotoNativeGestureChange,
-    handlePhotoNativeGestureEnd,
-    handlePhotoNativeGestureStart,
-    handlePhotoWheel,
-    photoZoomEnabled,
-  ])
 
   useLayoutEffect(() => {
     const element = zoomRef.current
@@ -968,7 +960,7 @@ function ModuleLightboxSlideView({
       }
 
       const nextTransformRect = getElementRect(element) || nextTargetRect
-      const nextContentRect = getRenderedContentRect(contentRef.current) || nextTargetRect
+      const nextContentRect = getRenderedContentRect(photoZoomTargetRef.current) || nextTargetRect
       const initialTransform = getFlipCssTransform(
         entrySourceRect,
         nextTransformRect,
@@ -1019,7 +1011,7 @@ function ModuleLightboxSlideView({
       }
       animation?.cancel()
     }
-  }, [activeSlideIsFramed, entrySourceRect, onSourceReady, prefersReducedMotion, slide.id, transitionMode])
+  }, [activeSlideIsFramed, entrySourceRect, onSourceReady, photoZoomTargetRef, prefersReducedMotion, slide.id, transitionMode])
 
   useLayoutEffect(() => {
     const zoomElement = zoomRef.current
@@ -1041,7 +1033,12 @@ function ModuleLightboxSlideView({
     const nextSlotRect = getElementRect(slotElement)
     const nextTargetRect = getElementRect(targetElement)
     const nextZoomRect = getElementRect(zoomElement)
-    const nextContentRect = getRenderedContentRect(contentRef.current)
+    // Zoom eases back to 1 alongside this animation, so measure without it.
+    const zoomTarget = photoZoomTargetRef.current
+    const zoomTransform = zoomTarget?.style.transform ?? ''
+    if (zoomTarget) zoomTarget.style.transform = 'none'
+    const nextContentRect = getRenderedContentRect(zoomTarget)
+    if (zoomTarget) zoomTarget.style.transform = zoomTransform
     if (!slotElement || !targetElement || !nextSlotRect || !nextTargetRect || !nextZoomRect || !nextContentRect) return
 
     // The drag transform is resetting while the return animation runs. Measure
@@ -1089,7 +1086,7 @@ function ModuleLightboxSlideView({
       if (exitAnimationRef.current === animation) exitAnimationRef.current = null
       animation.cancel()
     }
-  }, [activeSlideIsFramed, closing, exitSourceRect, onSourceReveal, prefersReducedMotion, slide.id, transitionMode])
+  }, [activeSlideIsFramed, closing, exitSourceRect, onSourceReveal, photoZoomTargetRef, prefersReducedMotion, slide.id, transitionMode])
 
   const slotExitTransform = transitionMode === 'dismiss' && !prefersReducedMotion
       ? { y: 220, scale: 0.86, opacity: 0 }
@@ -1153,43 +1150,40 @@ function ModuleLightboxSlideView({
             willChange: 'transform',
           }}
         >
-          <motion.div
-            ref={contentRef}
+          <div
+            data-lightbox-gesture-surface
             className={cn(
               'cursor-grab touch-none active:cursor-grabbing',
-              photoZoomEnabled && photoZoomed ? 'cursor-move active:cursor-move' : '',
+              photoZoomed ? 'cursor-move active:cursor-move' : '',
             )}
             style={{
               userSelect: 'none',
               WebkitUserSelect: 'none',
             }}
-            onPointerDown={photoZoomEnabled ? handlePhotoPointerDown : handlePointerDown}
-            onPointerMove={photoZoomEnabled ? handlePhotoPointerMove : handlePointerMove}
-            onPointerUp={photoZoomEnabled ? handlePhotoPointerEnd : handlePointerEnd}
-            onPointerCancel={photoZoomEnabled ? handlePhotoPointerEnd : handlePointerEnd}
-            onMouseDown={photoZoomEnabled ? handlePhotoMouseDown : handleMouseDown}
-            onDoubleClick={photoZoomEnabled ? handlePhotoDoubleClick : undefined}
             onDragStartCapture={(event) => event.preventDefault()}
-            onClick={photoZoomEnabled ? handlePhotoClick : (event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
-            {photoZoomEnabled ? (
-              <ZoomablePhotoModuleSlide
-                slide={slide}
-                photoZoomTargetRef={photoZoomTargetRef}
-                photoZoomX={photoZoomX}
-                photoZoomY={photoZoomY}
-                photoZoomScale={photoZoomScale}
-              />
-            ) : (
-              <ModuleSlide
-                slide={slide}
-                active
-                sourceRect={entrySourceRect || exitSourceRect}
-                sourceAspectRatio={sourceAspectRatio}
-                movableSurface={movableSurface}
-              />
-            )}
-          </motion.div>
+            <ZoomTarget
+              targetRef={photoZoomTargetRef}
+              active={isPresent}
+              zoomed={photoZoomed}
+              x={photoZoomX}
+              y={photoZoomY}
+              scale={photoZoomScale}
+            >
+              {isPhotoSlide(slide) ? (
+                <PhotoModuleSlide slide={slide} />
+              ) : (
+                <ModuleSlide
+                  slide={slide}
+                  active
+                  sourceRect={entrySourceRect || exitSourceRect}
+                  sourceAspectRatio={sourceAspectRatio}
+                  movableSurface={movableSurface}
+                />
+              )}
+            </ZoomTarget>
+          </div>
         </div>
       </motion.div>
     </motion.div>
@@ -1224,6 +1218,7 @@ export function ModuleLightboxOverlay({
   const dragState = useRef<DragState | null>(null)
   const removeMouseDragListenersRef = useRef<(() => void) | null>(null)
   const lightboxRootRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const photoZoomTargetRef = useRef<HTMLDivElement | null>(null)
   const photoPointersRef = useRef(new Map<number, PhotoPointerPosition>())
@@ -1231,6 +1226,7 @@ export function ModuleLightboxOverlay({
   const photoTrackpadGestureRef = useRef<PhotoTrackpadGestureState | null>(null)
   const photoTapCandidateRef = useRef<PhotoTapCandidate | null>(null)
   const photoLastTapRef = useRef<PhotoLastTap | null>(null)
+  const photoDoubleTapTimeRef = useRef(-Infinity)
   const suppressLightboxClickUntilRef = useRef(0)
   const sourceHiddenForDragRef = useRef(false)
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1246,7 +1242,7 @@ export function ModuleLightboxOverlay({
   const open = index >= 0
   const activeSlide = open ? slides[index] : null
   const renderedSlide = activeSlide || closingSlide
-  const activeSlideIsZoomablePhoto = isZoomablePhotoSlide(activeSlide)
+  const activeSlideIsPhoto = isPhotoSlide(activeSlide)
   const lightboxMounted = open || isClosing
   const renderedSlideIsFramed = renderedSlide
     ? framedBlockTypes.includes(renderedSlide.block?.blockType)
@@ -1258,7 +1254,6 @@ export function ModuleLightboxOverlay({
   const renderedMovableSurface = renderedSlide?.movableSurface
     ? getMovableSurface(renderedSlide.id)
     : undefined
-  const renderedSlideIsZoomablePhoto = isZoomablePhotoSlide(renderedSlide)
   const activeSlideTransition = prefersReducedMotion
     ? FADE_TRANSITION
     : transitionMode === 'swipe'
@@ -1281,6 +1276,9 @@ export function ModuleLightboxOverlay({
   }, [activeSlide?.id])
 
   useEffect(() => {
+    // While closing, the zoom eases out with the return animation instead.
+    if (!activeSlide?.id) return
+
     photoPointersRef.current.clear()
     photoGestureRef.current = null
     photoTrackpadGestureRef.current = null
@@ -1290,9 +1288,9 @@ export function ModuleLightboxOverlay({
       clearTimeout(photoWheelSettleTimeoutRef.current)
       photoWheelSettleTimeoutRef.current = null
     }
-    photoZoomX.set(0)
-    photoZoomY.set(0)
-    photoZoomScale.set(1)
+    photoZoomX.jump(0)
+    photoZoomY.jump(0)
+    photoZoomScale.jump(1)
     setPhotoZoomed(false)
   }, [activeSlide?.id, photoZoomScale, photoZoomX, photoZoomY])
 
@@ -1310,7 +1308,7 @@ export function ModuleLightboxOverlay({
     element.style.setProperty('--lightbox-phone-surface-bg-alpha', alpha.toFixed(4))
   }, [activeSlide, getMovableSurface])
 
-  const getCurrentPhotoZoom = useCallback((): PhotoZoomValues => ({
+  const getCurrentPhotoZoom = useCallback((): ZoomValues => ({
     x: photoZoomX.get(),
     y: photoZoomY.get(),
     scale: photoZoomScale.get(),
@@ -1320,58 +1318,41 @@ export function ModuleLightboxOverlay({
     suppressLightboxClickUntilRef.current = performance.now() + PHOTO_SYNTHETIC_CLICK_SUPPRESS_MS
   }, [])
 
-  const getClampedPhotoZoomValues = useCallback((values: PhotoZoomValues): PhotoZoomValues => {
-    const target = photoZoomTargetRef.current
-    if (!target || typeof window === 'undefined') {
-      return {
-        x: values.scale <= 1 + PHOTO_ZOOM_EPSILON ? 0 : values.x,
-        y: values.scale <= 1 + PHOTO_ZOOM_EPSILON ? 0 : values.y,
-        scale: Math.max(1, values.scale),
-      }
-    }
-
-    const baseWidth = target.offsetWidth
-    const baseHeight = target.offsetHeight
-    if (baseWidth <= 0 || baseHeight <= 0) {
-      return { x: 0, y: 0, scale: 1 }
-    }
-
-    const fillScale = Math.max(window.innerWidth / baseWidth, window.innerHeight / baseHeight)
-    const scale = clamp(values.scale, 1, Math.max(PHOTO_MAX_SCALE, fillScale))
-    if (scale <= 1 + PHOTO_ZOOM_EPSILON) return { x: 0, y: 0, scale: 1 }
-
-    const maxX = Math.max(0, (baseWidth * scale - window.innerWidth) / 2)
-    const maxY = Math.max(0, (baseHeight * scale - window.innerHeight) / 2)
-
-    return {
-      x: maxX > 0 ? clamp(values.x, -maxX, maxX) : 0,
-      y: maxY > 0 ? clamp(values.y, -maxY, maxY) : 0,
-      scale,
-    }
+  const getZoomBounds = useCallback(() => {
+    const viewport = getViewportSize()
+    return { content: getZoomContentSize(photoZoomTargetRef.current) || viewport, viewport }
   }, [])
 
-  const applyPhotoZoomValues = useCallback((
-    values: PhotoZoomValues,
-    { animated = false }: { animated?: boolean } = {},
-  ) => {
-    const nextValues = getClampedPhotoZoomValues(values)
-    const isZoomed = nextValues.scale > 1 + PHOTO_ZOOM_EPSILON
+  // Follows the fingers exactly, taking over from any animation still running.
+  const setZoomValues = useCallback((values: ZoomValues) => {
+    photoZoomX.stop()
+    photoZoomY.stop()
+    photoZoomScale.stop()
+    photoZoomX.set(values.x)
+    photoZoomY.set(values.y)
+    photoZoomScale.set(values.scale)
+    setPhotoZoomed(isZoomed(values.scale))
+  }, [photoZoomScale, photoZoomX, photoZoomY])
 
-    if (animated && !prefersReducedMotion) {
-      animate(photoZoomX, nextValues.x, ZOOM_TRANSITION)
-      animate(photoZoomY, nextValues.y, ZOOM_TRANSITION)
-      animate(photoZoomScale, nextValues.scale, ZOOM_TRANSITION)
-    } else {
-      photoZoomX.set(nextValues.x)
-      photoZoomY.set(nextValues.y)
-      photoZoomScale.set(nextValues.scale)
+  const applyPhotoZoomValues = useCallback((
+    values: ZoomValues,
+    { transition }: { transition?: Transition } = {},
+  ) => {
+    const { content, viewport } = getZoomBounds()
+    const nextValues = clampZoom(values, content, viewport)
+    if (!transition || prefersReducedMotion) {
+      setZoomValues(nextValues)
+      return
     }
 
-    setPhotoZoomed(isZoomed)
-  }, [getClampedPhotoZoomValues, photoZoomScale, photoZoomX, photoZoomY, prefersReducedMotion])
+    animate(photoZoomX, nextValues.x, transition)
+    animate(photoZoomY, nextValues.y, transition)
+    animate(photoZoomScale, nextValues.scale, transition)
+    setPhotoZoomed(isZoomed(nextValues.scale))
+  }, [getZoomBounds, photoZoomScale, photoZoomX, photoZoomY, prefersReducedMotion, setZoomValues])
 
-  const resetPhotoZoom = useCallback((animated = false) => {
-    applyPhotoZoomValues({ x: 0, y: 0, scale: 1 }, { animated })
+  const resetPhotoZoom = useCallback((transition?: Transition) => {
+    applyPhotoZoomValues({ x: 0, y: 0, scale: 1 }, { transition })
   }, [applyPhotoZoomValues])
 
   const cancelLightboxDragForPhotoGesture = useCallback(() => {
@@ -1386,69 +1367,37 @@ export function ModuleLightboxOverlay({
     dragY.set(0)
   }, [activeSlide, dragX, dragY, onReturnCancelled, setActivePhoneSurfaceBackgroundProgress])
 
-  const getAnchoredPhotoZoomValues = useCallback((
-    point: { x: number; y: number },
-    targetScale: number,
-    startValues: PhotoZoomValues = getCurrentPhotoZoom(),
-  ): PhotoZoomValues => {
-    if (typeof window === 'undefined') return { x: 0, y: 0, scale: targetScale }
-
-    const viewportCenterX = window.innerWidth / 2
-    const viewportCenterY = window.innerHeight / 2
-    const safeStartScale = Math.max(1, startValues.scale)
-    const scaleRatio = targetScale / safeStartScale
-    const anchorX = point.x - viewportCenterX - startValues.x
-    const anchorY = point.y - viewportCenterY - startValues.y
-
-    return {
-      x: point.x - viewportCenterX - anchorX * scaleRatio,
-      y: point.y - viewportCenterY - anchorY * scaleRatio,
-      scale: targetScale,
-    }
-  }, [getCurrentPhotoZoom])
-
   const getPhotoCoverScale = useCallback(() => {
-    const target = photoZoomTargetRef.current
-    if (!target || typeof window === 'undefined' || target.offsetWidth <= 0 || target.offsetHeight <= 0) {
-      return 2
-    }
-
-    const coverScale = Math.max(window.innerWidth / target.offsetWidth, window.innerHeight / target.offsetHeight)
-    return coverScale > 1 + PHOTO_ZOOM_EPSILON ? coverScale : 2
-  }, [])
+    const { content, viewport } = getZoomBounds()
+    const coverScale = getFillScale(content, viewport)
+    // Content that nearly fills the screen already needs a closer look than that.
+    return coverScale > 1.25 ? coverScale : 2
+  }, [getZoomBounds])
 
   const togglePhotoZoomAtPoint = useCallback((point: { x: number; y: number }) => {
     suppressSyntheticPhotoClick()
     const currentZoom = getCurrentPhotoZoom()
 
-    if (currentZoom.scale > 1 + PHOTO_ZOOM_EPSILON) {
-      resetPhotoZoom(true)
+    if (isZoomed(currentZoom.scale)) {
+      resetPhotoZoom(ZOOM_TRANSITION)
       return
     }
 
-    const targetScale = getPhotoCoverScale()
     applyPhotoZoomValues(
-      getAnchoredPhotoZoomValues(point, targetScale, currentZoom),
-      { animated: true },
+      anchorZoom(currentZoom, getPhotoCoverScale(), point, point, getViewportSize()),
+      { transition: ZOOM_TRANSITION },
     )
   }, [
     applyPhotoZoomValues,
-    getAnchoredPhotoZoomValues,
     getCurrentPhotoZoom,
     getPhotoCoverScale,
     resetPhotoZoom,
     suppressSyntheticPhotoClick,
   ])
 
-  const settlePhotoZoom = useCallback((animated = true) => {
-    const currentZoom = getCurrentPhotoZoom()
-    if (currentZoom.scale <= 1 + PHOTO_ZOOM_EPSILON) {
-      resetPhotoZoom(animated)
-      return
-    }
-
-    applyPhotoZoomValues(currentZoom, { animated })
-  }, [applyPhotoZoomValues, getCurrentPhotoZoom, resetPhotoZoom])
+  const settlePhotoZoom = useCallback(() => {
+    applyPhotoZoomValues(getCurrentPhotoZoom(), { transition: ZOOM_TRANSITION })
+  }, [applyPhotoZoomValues, getCurrentPhotoZoom])
 
   const schedulePhotoWheelSettle = useCallback(() => {
     if (photoWheelSettleTimeoutRef.current) {
@@ -1457,7 +1406,7 @@ export function ModuleLightboxOverlay({
 
     photoWheelSettleTimeoutRef.current = setTimeout(() => {
       photoWheelSettleTimeoutRef.current = null
-      settlePhotoZoom(true)
+      settlePhotoZoom()
     }, PHOTO_WHEEL_SETTLE_DELAY_MS)
   }, [settlePhotoZoom])
 
@@ -1490,7 +1439,7 @@ export function ModuleLightboxOverlay({
       clearTimeout(photoWheelSettleTimeoutRef.current)
       photoWheelSettleTimeoutRef.current = null
     }
-    resetPhotoZoom(false)
+    resetPhotoZoom(ZOOM_EXIT_TRANSITION)
     setInfoPopoverOpen(false)
 
     const nextSourceRect = mode === 'zoom' && activeSlide
@@ -1534,7 +1483,7 @@ export function ModuleLightboxOverlay({
       clearTimeout(photoWheelSettleTimeoutRef.current)
       photoWheelSettleTimeoutRef.current = null
     }
-    resetPhotoZoom(false)
+    resetPhotoZoom()
 
     if (slides.length <= 1 || index < 0) {
       resetDrag()
@@ -1588,12 +1537,9 @@ export function ModuleLightboxOverlay({
     resetDrag()
   }, [close, navigate, resetDrag, slides.length])
 
-  const handlePointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const target = event.target
-    if (target instanceof Element && target.closest('button,a,input,textarea,select,summary,[data-lightbox-interactive]')) return
-
+  const handlePointerDown = useCallback((event: globalThis.PointerEvent) => {
     setDragOwnerId(activeSlide?.id ?? null)
-    event.currentTarget.setPointerCapture(event.pointerId)
+    getGestureElement(event).setPointerCapture(event.pointerId)
     dragState.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -1608,7 +1554,7 @@ export function ModuleLightboxOverlay({
     }
   }, [activeSlide?.id])
 
-  const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = useCallback((event: globalThis.PointerEvent) => {
     const state = dragState.current
     if (!state || state.pointerId !== event.pointerId) return
 
@@ -1649,15 +1595,16 @@ export function ModuleLightboxOverlay({
     }
   }, [activeSlide, dragX, dragY, onClosing, setActivePhoneSurfaceBackgroundProgress])
 
-  const handlePointerEnd = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerEnd = useCallback((event: globalThis.PointerEvent) => {
     const state = dragState.current
     if (!state || state.pointerId !== event.pointerId) return
 
     const offsetX = event.clientX - state.startX
     const offsetY = Math.max(0, event.clientY - state.startY)
 
-    if (state.captured && event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
+    const element = getGestureElement(event)
+    if (state.captured && element.hasPointerCapture(event.pointerId)) {
+      element.releasePointerCapture(event.pointerId)
     }
 
     dragState.current = null
@@ -1666,11 +1613,10 @@ export function ModuleLightboxOverlay({
     completeDrag(state.intent, offsetX, offsetY, state.velocityX)
   }, [completeDrag])
 
-  const handleMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+  const handleMouseDown = useCallback((event: globalThis.MouseEvent) => {
     if (dragState.current || event.button !== 0) return
 
     const target = event.target
-    if (target instanceof Element && target.closest('button,a,input,textarea,select,summary,[data-lightbox-interactive]')) return
     if (!(target instanceof Element && target.closest('video'))) event.preventDefault()
 
     const state: DragState = {
@@ -1759,27 +1705,37 @@ export function ModuleLightboxOverlay({
   // Closing mid-drag (Escape, navigation) must not leave window listeners behind.
   useEffect(() => () => removeMouseDragListenersRef.current?.(), [])
 
-  const startPhotoPinchGesture = useCallback((element: HTMLDivElement) => {
-    const points = Array.from(photoPointersRef.current.values())
-    if (points.length < 2) return false
+  const startPan = useCallback((pointer: PhotoPointerPosition) => {
+    photoGestureRef.current = {
+      mode: 'pan',
+      pointerId: pointer.pointerId,
+      lastX: pointer.x,
+      lastY: pointer.y,
+      lastTime: performance.now(),
+      velocityX: 0,
+      velocityY: 0,
+    }
+  }, [])
 
-    const first = points[0]
-    const second = points[1]
+  const startPhotoPinchGesture = useCallback((element: HTMLElement) => {
+    const [first, second] = Array.from(photoPointersRef.current.values())
+    if (!first || !second) return false
+
     const startDistance = getDistance(first, second)
     if (startDistance <= 0) return false
 
-    const currentZoom = getCurrentPhotoZoom()
-
+    const startZoom = getCurrentPhotoZoom()
     cancelLightboxDragForPhotoGesture()
     suppressSyntheticPhotoClick()
+    setZoomValues(startZoom)
     photoTapCandidateRef.current = null
+    photoLastTapRef.current = null
     photoGestureRef.current = {
       mode: 'pinch',
       pointerIds: [first.pointerId, second.pointerId],
       startDistance,
-      startPanX: currentZoom.x,
-      startPanY: currentZoom.y,
-      startScale: currentZoom.scale,
+      startCenter: getCenter(first, second),
+      startZoom,
     }
 
     for (const point of [first, second]) {
@@ -1791,9 +1747,9 @@ export function ModuleLightboxOverlay({
     }
 
     return true
-  }, [cancelLightboxDragForPhotoGesture, getCurrentPhotoZoom, suppressSyntheticPhotoClick])
+  }, [cancelLightboxDragForPhotoGesture, getCurrentPhotoZoom, setZoomValues, suppressSyntheticPhotoClick])
 
-  const handlePhotoTap = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handlePhotoTap = useCallback((event: globalThis.PointerEvent) => {
     if (event.pointerType === 'mouse') return
 
     const candidate = photoTapCandidateRef.current
@@ -1814,6 +1770,7 @@ export function ModuleLightboxOverlay({
       event.preventDefault()
       event.stopPropagation()
       photoLastTapRef.current = null
+      photoDoubleTapTimeRef.current = now
       togglePhotoZoomAtPoint(endPoint)
       return
     }
@@ -1826,22 +1783,31 @@ export function ModuleLightboxOverlay({
     }
   }, [activeSlide?.id, togglePhotoZoomAtPoint])
 
-  const handlePhotoPointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    if (!activeSlideIsZoomablePhoto) {
-      handlePointerDown(event)
-      return
-    }
-
+  const handlePhotoPointerDown = useCallback((event: globalThis.PointerEvent) => {
+    if (!activeSlide) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
 
-    const target = event.target
-    if (target instanceof Element && target.closest('button,a,input,textarea,select,summary,[data-lightbox-interactive]')) return
+    const element = getGestureElement(event)
+    // Beside the content a mouse only closes; a finger there can still pinch or swipe.
+    if (element === event.currentTarget && event.pointerType !== 'touch') return
 
-    photoPointersRef.current.set(event.pointerId, {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-    })
+    const interactive = isInteractiveTarget(event.target)
+    if (interactive && event.pointerType !== 'touch') return
+
+    const pointer = { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+    photoPointersRef.current.set(event.pointerId, pointer)
+
+    if (!photoGestureRef.current || photoGestureRef.current.mode === 'pan') {
+      if (photoPointersRef.current.size >= 2 && startPhotoPinchGesture(element)) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
+    }
+
+    // One finger on a control belongs to the control; it only counts towards a pinch.
+    if (interactive || photoGestureRef.current) return
+
     photoTapCandidateRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -1850,57 +1816,39 @@ export function ModuleLightboxOverlay({
       moved: false,
     }
 
-    if (photoPointersRef.current.size >= 2 && startPhotoPinchGesture(event.currentTarget)) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
-
     const currentZoom = getCurrentPhotoZoom()
-    if (currentZoom.scale > 1 + PHOTO_ZOOM_EPSILON) {
+    if (isZoomed(currentZoom.scale)) {
       event.preventDefault()
       event.stopPropagation()
       cancelLightboxDragForPhotoGesture()
+      setZoomValues(currentZoom)
 
       try {
-        event.currentTarget.setPointerCapture(event.pointerId)
+        element.setPointerCapture(event.pointerId)
       } catch {
         // Some browsers can reject capture for synthetic or already-ended pointers.
       }
 
-      photoGestureRef.current = {
-        mode: 'pan',
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        startPanX: currentZoom.x,
-        startPanY: currentZoom.y,
-        startScale: currentZoom.scale,
-        moved: false,
-      }
+      startPan(pointer)
       return
     }
 
     handlePointerDown(event)
   }, [
-    activeSlideIsZoomablePhoto,
+    activeSlide,
     cancelLightboxDragForPhotoGesture,
     getCurrentPhotoZoom,
     handlePointerDown,
+    setZoomValues,
+    startPan,
     startPhotoPinchGesture,
   ])
 
-  const handlePhotoPointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    if (!activeSlideIsZoomablePhoto) {
-      handlePointerMove(event)
-      return
-    }
-
-    const existingPoint = photoPointersRef.current.get(event.pointerId)
-    if (existingPoint) {
-      existingPoint.x = event.clientX
-      existingPoint.y = event.clientY
-    }
+  const handlePhotoPointerMove = useCallback((event: globalThis.PointerEvent) => {
+    const pointer = photoPointersRef.current.get(event.pointerId)
+    if (!pointer) return
+    pointer.x = event.clientX
+    pointer.y = event.clientY
 
     const candidate = photoTapCandidateRef.current
     if (
@@ -1911,255 +1859,203 @@ export function ModuleLightboxOverlay({
       candidate.moved = true
     }
 
-    if (!photoGestureRef.current && photoPointersRef.current.size >= 2 && startPhotoPinchGesture(event.currentTarget)) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
-
     const gesture = photoGestureRef.current
-    if (gesture?.mode === 'pinch' && gesture.pointerIds.includes(event.pointerId)) {
+    if (gesture?.mode === 'pinch') {
       const first = photoPointersRef.current.get(gesture.pointerIds[0])
       const second = photoPointersRef.current.get(gesture.pointerIds[1])
-      if (!first || !second) return
+      if (!first || !second || !gesture.pointerIds.includes(event.pointerId)) return
 
       event.preventDefault()
       event.stopPropagation()
       suppressSyntheticPhotoClick()
 
-      const nextDistance = getDistance(first, second)
-      const nextCenter = getCenter(first, second)
-      const targetScale = gesture.startScale * (nextDistance / gesture.startDistance)
-      const nextValues = getAnchoredPhotoZoomValues(
-        nextCenter,
-        targetScale,
-        {
-          x: gesture.startPanX,
-          y: gesture.startPanY,
-          scale: gesture.startScale,
-        },
+      const { content, viewport } = getZoomBounds()
+      const scale = resistScale(
+        gesture.startZoom.scale * (getDistance(first, second) / gesture.startDistance),
+        content,
+        viewport,
       )
-
-      applyPhotoZoomValues(nextValues)
+      setZoomValues(anchorZoom(gesture.startZoom, scale, gesture.startCenter, getCenter(first, second), viewport))
       return
     }
 
-    if (gesture?.mode === 'pan' && gesture.pointerId === event.pointerId) {
-      const offsetX = event.clientX - gesture.startX
-      const offsetY = event.clientY - gesture.startY
-      if (Math.hypot(offsetX, offsetY) > 4) gesture.moved = true
+    if (gesture?.mode === 'pan') {
+      if (gesture.pointerId !== event.pointerId) return
 
       event.preventDefault()
       event.stopPropagation()
-      applyPhotoZoomValues({
-        x: gesture.startPanX + offsetX,
-        y: gesture.startPanY + offsetY,
-        scale: gesture.startScale,
-      })
-      return
-    }
+      const now = performance.now()
+      const step = { x: event.clientX - gesture.lastX, y: event.clientY - gesture.lastY }
+      const elapsed = Math.max(1, now - gesture.lastTime)
+      gesture.velocityX = gesture.velocityX * 0.4 + (step.x / elapsed) * 1000 * 0.6
+      gesture.velocityY = gesture.velocityY * 0.4 + (step.y / elapsed) * 1000 * 0.6
+      gesture.lastX = event.clientX
+      gesture.lastY = event.clientY
+      gesture.lastTime = now
 
-    if (getCurrentPhotoZoom().scale > 1 + PHOTO_ZOOM_EPSILON) {
-      event.preventDefault()
-      event.stopPropagation()
+      const { content, viewport } = getZoomBounds()
+      setZoomValues(panZoomBy(getCurrentPhotoZoom(), step, content, viewport))
       return
     }
 
     handlePointerMove(event)
   }, [
-    activeSlideIsZoomablePhoto,
-    applyPhotoZoomValues,
-    getAnchoredPhotoZoomValues,
     getCurrentPhotoZoom,
+    getZoomBounds,
     handlePointerMove,
-    startPhotoPinchGesture,
+    setZoomValues,
     suppressSyntheticPhotoClick,
   ])
 
-  const handlePhotoPointerEnd = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    if (!activeSlideIsZoomablePhoto) {
-      handlePointerEnd(event)
-      return
-    }
+  const handlePhotoPointerEnd = useCallback((event: globalThis.PointerEvent) => {
+    if (!photoPointersRef.current.delete(event.pointerId)) return
 
     const gesture = photoGestureRef.current
     const candidate = photoTapCandidateRef.current
     const isCancel = event.type === 'pointercancel'
-    const ownsGesture = gesture
-      ? gesture.mode === 'pinch'
-        ? gesture.pointerIds.includes(event.pointerId)
-        : gesture.pointerId === event.pointerId
-      : false
+    const isTap = !isCancel && candidate?.pointerId === event.pointerId && !candidate.moved
 
-    if (ownsGesture) {
-      event.preventDefault()
-      event.stopPropagation()
-
-      try {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          event.currentTarget.releasePointerCapture(event.pointerId)
-        }
-      } catch {
-        // Capture can already be gone after cancellation.
-      }
-
-      photoPointersRef.current.delete(event.pointerId)
-
-      if (gesture?.mode === 'pinch') {
-        suppressSyntheticPhotoClick()
-        const remainingPointers = Array.from(photoPointersRef.current.values())
-        const currentZoom = getCurrentPhotoZoom()
-
-        if (remainingPointers.length === 1 && currentZoom.scale > 1 + PHOTO_ZOOM_EPSILON) {
-          const remaining = remainingPointers[0]
-          photoGestureRef.current = {
-            mode: 'pan',
-            pointerId: remaining.pointerId,
-            startX: remaining.x,
-            startY: remaining.y,
-            startPanX: currentZoom.x,
-            startPanY: currentZoom.y,
-            startScale: currentZoom.scale,
-            moved: false,
-          }
-        } else {
-          photoGestureRef.current = null
-          settlePhotoZoom(true)
-        }
-
-        photoTapCandidateRef.current = null
-        return
-      }
-
-      photoGestureRef.current = null
-      settlePhotoZoom(true)
-
-      if (!isCancel && candidate && candidate.pointerId === event.pointerId && !candidate.moved && !gesture?.moved) {
-        handlePhotoTap(event)
-      }
+    if (!gesture) {
+      handlePointerEnd(event)
+      if (isTap) handlePhotoTap(event)
       photoTapCandidateRef.current = null
       return
     }
 
-    handlePointerEnd(event)
-    photoPointersRef.current.delete(event.pointerId)
+    const ownsGesture = gesture.mode === 'pinch'
+      ? gesture.pointerIds.includes(event.pointerId)
+      : gesture.pointerId === event.pointerId
+    if (!ownsGesture) return
 
-    if (!isCancel && candidate && candidate.pointerId === event.pointerId && !candidate.moved) {
+    event.preventDefault()
+    event.stopPropagation()
+    const element = getGestureElement(event)
+    if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId)
+    photoGestureRef.current = null
+
+    if (isTap) {
+      settlePhotoZoom()
       handlePhotoTap(event)
+      photoTapCandidateRef.current = null
+      return
     }
     photoTapCandidateRef.current = null
-  }, [
-    activeSlideIsZoomablePhoto,
-    getCurrentPhotoZoom,
-    handlePhotoTap,
-    handlePointerEnd,
-    settlePhotoZoom,
-    suppressSyntheticPhotoClick,
-  ])
 
-  const handlePhotoMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!activeSlideIsZoomablePhoto) {
-      handleMouseDown(event)
+    if (gesture.mode === 'pinch') {
+      suppressSyntheticPhotoClick()
+      const remainingId = gesture.pointerIds.find((pointerId) => pointerId !== event.pointerId)
+      const remaining = remainingId === undefined ? undefined : photoPointersRef.current.get(remainingId)
+      // Lifting one finger carries on as a pan, without a jump.
+      if (remaining && isZoomed(getCurrentPhotoZoom().scale)) startPan(remaining)
+      else settlePhotoZoom()
       return
     }
 
-    if (getCurrentPhotoZoom().scale > 1 + PHOTO_ZOOM_EPSILON || photoGestureRef.current) {
+    suppressSyntheticPhotoClick()
+    const thrown = !isCancel && performance.now() - gesture.lastTime < PAN_REST_BEFORE_RELEASE_MS
+    const currentZoom = getCurrentPhotoZoom()
+    const { content, viewport } = getZoomBounds()
+    const resting = clampZoom(currentZoom, content, viewport)
+    const pastEdge = resting.x !== currentZoom.x || resting.y !== currentZoom.y
+    if (!thrown || pastEdge || resting.scale !== currentZoom.scale) {
+      settlePhotoZoom()
+      return
+    }
+
+    applyPhotoZoomValues(
+      glideZoom(currentZoom, { x: gesture.velocityX, y: gesture.velocityY }),
+      { transition: GLIDE_TRANSITION },
+    )
+  }, [
+    applyPhotoZoomValues,
+    getCurrentPhotoZoom,
+    getZoomBounds,
+    handlePhotoTap,
+    handlePointerEnd,
+    settlePhotoZoom,
+    startPan,
+    suppressSyntheticPhotoClick,
+  ])
+
+  const handlePhotoMouseDown = useCallback((event: globalThis.MouseEvent) => {
+    if (!activeSlide || isInteractiveTarget(event.target) || getGestureElement(event) === event.currentTarget) return
+
+    if (isZoomed(getCurrentPhotoZoom().scale) || photoGestureRef.current) {
       event.preventDefault()
       event.stopPropagation()
       return
     }
 
     handleMouseDown(event)
-  }, [activeSlideIsZoomablePhoto, getCurrentPhotoZoom, handleMouseDown])
+  }, [activeSlide, getCurrentPhotoZoom, handleMouseDown])
 
-  const handlePhotoDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!activeSlideIsZoomablePhoto) return
+  const handlePhotoDoubleClick = useCallback((event: globalThis.MouseEvent) => {
+    if (!activeSlide || isInteractiveTarget(event.target) || getGestureElement(event) === event.currentTarget) return
+    // A touch double tap already zoomed as the finger lifted.
+    if (performance.now() - photoDoubleTapTimeRef.current < PHOTO_SYNTHETIC_CLICK_SUPPRESS_MS) return
 
     event.preventDefault()
     event.stopPropagation()
     photoTapCandidateRef.current = null
     photoLastTapRef.current = null
     togglePhotoZoomAtPoint({ x: event.clientX, y: event.clientY })
-  }, [activeSlideIsZoomablePhoto, togglePhotoZoomAtPoint])
-
-  const handlePhotoClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    if (performance.now() < suppressLightboxClickUntilRef.current) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
-
-    event.stopPropagation()
-  }, [])
+  }, [activeSlide, togglePhotoZoomAtPoint])
 
   const handlePhotoWheel = useCallback((event: globalThis.WheelEvent) => {
-    if (!activeSlideIsZoomablePhoto) return
-
-    const target = event.target
-    if (target instanceof Element && target.closest('button,a,input,textarea,select,summary,[data-lightbox-interactive]')) return
+    if (!activeSlide) return
 
     const currentZoom = getCurrentPhotoZoom()
     const shouldZoom = event.ctrlKey
-    const shouldPan = currentZoom.scale > 1 + PHOTO_ZOOM_EPSILON
-    if (!shouldZoom && !shouldPan) return
+    if (!shouldZoom && !isZoomed(currentZoom.scale)) return
 
     event.preventDefault()
     event.stopPropagation()
     cancelLightboxDragForPhotoGesture()
     suppressSyntheticPhotoClick()
 
-    if (shouldZoom) {
-      const deltaY = getNormalizedWheelDelta(event.deltaY, event.deltaMode)
-      const nextScale = currentZoom.scale * Math.exp(-deltaY * PHOTO_TRACKPAD_PINCH_SENSITIVITY)
-      applyPhotoZoomValues(
-        getAnchoredPhotoZoomValues(
-          { x: event.clientX, y: event.clientY },
-          nextScale,
-          currentZoom,
-        ),
-      )
-      schedulePhotoWheelSettle()
-      return
-    }
-
-    const deltaX = getNormalizedWheelDelta(event.deltaX, event.deltaMode)
     const deltaY = getNormalizedWheelDelta(event.deltaY, event.deltaMode)
-    applyPhotoZoomValues({
-      x: currentZoom.x - deltaX,
-      y: currentZoom.y - deltaY,
-      scale: currentZoom.scale,
-    })
+    if (shouldZoom) {
+      const { content, viewport } = getZoomBounds()
+      const point = { x: event.clientX, y: event.clientY }
+      const { scale } = clampZoom(
+        { ...currentZoom, scale: currentZoom.scale * Math.exp(-deltaY * PHOTO_TRACKPAD_PINCH_SENSITIVITY) },
+        content,
+        viewport,
+      )
+      applyPhotoZoomValues(anchorZoom(currentZoom, scale, point, point, viewport))
+    } else {
+      applyPhotoZoomValues({
+        x: currentZoom.x - getNormalizedWheelDelta(event.deltaX, event.deltaMode),
+        y: currentZoom.y - deltaY,
+        scale: currentZoom.scale,
+      })
+    }
     schedulePhotoWheelSettle()
   }, [
-    activeSlideIsZoomablePhoto,
+    activeSlide,
     applyPhotoZoomValues,
     cancelLightboxDragForPhotoGesture,
-    getAnchoredPhotoZoomValues,
     getCurrentPhotoZoom,
+    getZoomBounds,
     schedulePhotoWheelSettle,
     suppressSyntheticPhotoClick,
   ])
 
+  // Safari reports trackpad pinches as gesture events. On iPhone it sends them
+  // alongside the touches, which already drive the zoom.
   const handlePhotoNativeGestureStart = useCallback((event: Event) => {
-    if (!activeSlideIsZoomablePhoto) return
-
     event.preventDefault()
+    if (!activeSlide || photoPointersRef.current.size > 0) return
+
     event.stopPropagation()
     cancelLightboxDragForPhotoGesture()
     suppressSyntheticPhotoClick()
-
-    const gestureEvent = event as PhotoNativeGestureEvent
-    const currentZoom = getCurrentPhotoZoom()
-    const point = getPhotoGestureEventPoint(gestureEvent)
     photoTrackpadGestureRef.current = {
-      startPanX: currentZoom.x,
-      startPanY: currentZoom.y,
-      startScale: currentZoom.scale,
-      x: point.x,
-      y: point.y,
+      startZoom: getCurrentPhotoZoom(),
+      point: getPhotoGestureEventPoint(event as PhotoNativeGestureEvent),
     }
   }, [
-    activeSlideIsZoomablePhoto,
+    activeSlide,
     cancelLightboxDragForPhotoGesture,
     getCurrentPhotoZoom,
     getPhotoGestureEventPoint,
@@ -2167,51 +2063,60 @@ export function ModuleLightboxOverlay({
   ])
 
   const handlePhotoNativeGestureChange = useCallback((event: Event) => {
-    if (!activeSlideIsZoomablePhoto) return
-
-    const gestureEvent = event as PhotoNativeGestureEvent
-    const gestureScale = typeof gestureEvent.scale === 'number' ? gestureEvent.scale : 1
-    const gestureState = photoTrackpadGestureRef.current
-    if (!gestureState || gestureScale <= 0) return
-
     event.preventDefault()
+    const gesture = photoTrackpadGestureRef.current
+    const gestureScale = (event as PhotoNativeGestureEvent).scale ?? 1
+    if (!gesture || gestureScale <= 0) return
+
     event.stopPropagation()
     suppressSyntheticPhotoClick()
-
-    const point = getPhotoGestureEventPoint(gestureEvent)
-    const anchor = {
-      x: point.x || gestureState.x,
-      y: point.y || gestureState.y,
-    }
-
-    applyPhotoZoomValues(
-      getAnchoredPhotoZoomValues(
-        anchor,
-        gestureState.startScale * gestureScale,
-        {
-          x: gestureState.startPanX,
-          y: gestureState.startPanY,
-          scale: gestureState.startScale,
-        },
-      ),
-    )
-  }, [
-    activeSlideIsZoomablePhoto,
-    applyPhotoZoomValues,
-    getAnchoredPhotoZoomValues,
-    getPhotoGestureEventPoint,
-    suppressSyntheticPhotoClick,
-  ])
+    const { content, viewport } = getZoomBounds()
+    const scale = resistScale(gesture.startZoom.scale * gestureScale, content, viewport)
+    setZoomValues(anchorZoom(gesture.startZoom, scale, gesture.point, gesture.point, viewport))
+  }, [getZoomBounds, setZoomValues, suppressSyntheticPhotoClick])
 
   const handlePhotoNativeGestureEnd = useCallback((event: Event) => {
-    if (!activeSlideIsZoomablePhoto || !photoTrackpadGestureRef.current) return
-
     event.preventDefault()
+    if (!photoTrackpadGestureRef.current) return
+
     event.stopPropagation()
     suppressSyntheticPhotoClick()
     photoTrackpadGestureRef.current = null
-    settlePhotoZoom(true)
-  }, [activeSlideIsZoomablePhoto, settlePhotoZoom, suppressSyntheticPhotoClick])
+    settlePhotoZoom()
+  }, [settlePhotoZoom, suppressSyntheticPhotoClick])
+
+  // Listen on the whole stage, since fingers often land beside a wide image, and
+  // natively, since React's wheel listeners cannot stop the browser's own zoom.
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+
+    const controller = new AbortController()
+    const options = { passive: false, signal: controller.signal }
+    stage.addEventListener('pointerdown', handlePhotoPointerDown, options)
+    stage.addEventListener('pointermove', handlePhotoPointerMove, options)
+    stage.addEventListener('pointerup', handlePhotoPointerEnd, options)
+    stage.addEventListener('pointercancel', handlePhotoPointerEnd, options)
+    stage.addEventListener('mousedown', handlePhotoMouseDown, options)
+    stage.addEventListener('dblclick', handlePhotoDoubleClick, options)
+    stage.addEventListener('wheel', handlePhotoWheel, options)
+    stage.addEventListener('gesturestart', handlePhotoNativeGestureStart, options)
+    stage.addEventListener('gesturechange', handlePhotoNativeGestureChange, options)
+    stage.addEventListener('gestureend', handlePhotoNativeGestureEnd, options)
+    return () => controller.abort()
+  }, [
+    handlePhotoDoubleClick,
+    handlePhotoMouseDown,
+    handlePhotoNativeGestureChange,
+    handlePhotoNativeGestureEnd,
+    handlePhotoNativeGestureStart,
+    handlePhotoPointerDown,
+    handlePhotoPointerEnd,
+    handlePhotoPointerMove,
+    handlePhotoWheel,
+    lightboxMounted,
+    mounted,
+  ])
 
   useEffect(() => {
     if (!lightboxMounted) return
@@ -2351,7 +2256,7 @@ export function ModuleLightboxOverlay({
             <div
               className={cn(
                 'pointer-events-none absolute z-20 flex',
-                activeSlideIsZoomablePhoto
+                activeSlideIsPhoto
                   ? 'bottom-[calc(1.125rem+env(safe-area-inset-bottom))] left-0 justify-start px-5 tablet:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] tablet:px-10'
                   : 'inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] justify-center px-4 tablet:bottom-6',
               )}
@@ -2372,7 +2277,7 @@ export function ModuleLightboxOverlay({
         </>
       )}
 
-      <div className="absolute inset-0 overflow-hidden">
+      <div ref={stageRef} className="absolute inset-0 touch-none overflow-hidden">
         <AnimatePresence initial={false} mode="sync">
           {renderedSlide && (
             <ModuleLightboxSlideView
@@ -2389,7 +2294,6 @@ export function ModuleLightboxOverlay({
               activeSlideIsFramed={renderedSlideIsFramed}
               activeSlideUsesMeasuredAspect={renderedSlideUsesMeasuredAspect}
               activeSlideTransition={activeSlideTransition}
-              photoZoomEnabled={renderedSlideIsZoomablePhoto}
               photoZoomed={photoZoomed}
               photoZoomTargetRef={photoZoomTargetRef}
               photoZoomX={photoZoomX}
@@ -2402,20 +2306,6 @@ export function ModuleLightboxOverlay({
               dragX={dragX}
               dragY={dragY}
               dragScale={dragScale}
-              handlePointerDown={handlePointerDown}
-              handlePointerMove={handlePointerMove}
-              handlePointerEnd={handlePointerEnd}
-              handleMouseDown={handleMouseDown}
-              handlePhotoPointerDown={handlePhotoPointerDown}
-              handlePhotoPointerMove={handlePhotoPointerMove}
-              handlePhotoPointerEnd={handlePhotoPointerEnd}
-              handlePhotoMouseDown={handlePhotoMouseDown}
-              handlePhotoDoubleClick={handlePhotoDoubleClick}
-              handlePhotoClick={handlePhotoClick}
-              handlePhotoWheel={handlePhotoWheel}
-              handlePhotoNativeGestureStart={handlePhotoNativeGestureStart}
-              handlePhotoNativeGestureChange={handlePhotoNativeGestureChange}
-              handlePhotoNativeGestureEnd={handlePhotoNativeGestureEnd}
             />
           )}
         </AnimatePresence>

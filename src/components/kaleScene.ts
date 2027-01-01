@@ -514,6 +514,8 @@ export function createKaleScene({ container, media, caseColor, reducedMotion, on
   renderer.domElement.addEventListener('pointermove', onPointerMove)
   renderer.domElement.addEventListener('pointerup', onPointerUp)
   renderer.domElement.addEventListener('pointercancel', onPointerUp)
+  // The lightbox takes the fingers over when a drag turns into a pinch.
+  renderer.domElement.addEventListener('lostpointercapture', onPointerUp)
   renderer.domElement.addEventListener('pointerleave', onPointerLeave)
   renderer.domElement.addEventListener('dblclick', onDoubleClick)
 
@@ -659,6 +661,7 @@ export function createKaleScene({ container, media, caseColor, reducedMotion, on
     renderer.domElement.removeEventListener('pointermove', onPointerMove)
     renderer.domElement.removeEventListener('pointerup', onPointerUp)
     renderer.domElement.removeEventListener('pointercancel', onPointerUp)
+    renderer.domElement.removeEventListener('lostpointercapture', onPointerUp)
     renderer.domElement.removeEventListener('pointerleave', onPointerLeave)
     renderer.domElement.removeEventListener('dblclick', onDoubleClick)
     if (video) {

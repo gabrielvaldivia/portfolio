@@ -70,6 +70,11 @@ html[data-credits-playing='true']::-webkit-scrollbar {
   }
 }
 
+/* Controls would be magnified too, covering the detail someone zoomed in to see. */
+[data-lightbox-zoomed] .video-player-controls {
+  visibility: hidden;
+}
+
 [data-lightbox-surface-state='overlay'] [data-module-video-root] {
   display: flex;
   flex-direction: column;
