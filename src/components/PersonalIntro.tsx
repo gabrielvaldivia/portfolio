@@ -18,7 +18,7 @@ function avatarUrl(image: Portraits['image']) {
  */
 function Avatar({ image, darkImage }: Portraits) {
   return (
-    <div className="relative size-16 overflow-hidden rounded-full after:absolute after:inset-0 after:rounded-full after:border-[0.5px] after:border-border tablet:size-20">
+    <div className="relative size-16 overflow-hidden rounded-full after:absolute after:inset-0 after:rounded-full after:border-[0.5px] after:border-border min-[600px]:size-20">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcSet={avatarUrl(darkImage)} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,17 +50,17 @@ export function PersonalIntro({ siteName, text, bio, links = [], portraits, home
       <ReadingColumn>
         <h1 id="intro-heading" className="sr-only">{siteName}</h1>
         <Avatar {...portraits} />
-        <div className="personal-intro-text mt-6 tablet:mt-8"><RichText data={text} /></div>
-        {Boolean(bio) && <div className="longform-body pt-6 tablet:pt-8"><RichText data={withoutOrphans(withSmartPunctuation(bio))} /></div>}
+        <div className="personal-intro-text mt-6 min-[600px]:mt-8"><RichText data={text} /></div>
+        {Boolean(bio) && <div className="longform-body pt-6 min-[600px]:pt-8"><RichText data={withoutOrphans(withSmartPunctuation(bio))} /></div>}
         {links.length > 0 && (
           // Set like the footer's text links
-          <nav aria-label="Contact" className="flex flex-wrap gap-x-5 gap-y-2 pt-8 tablet:pt-10">
+          <nav aria-label="Contact" className="flex flex-wrap gap-x-5 gap-y-2 pt-8 min-[600px]:pt-10">
             {links.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 {...(link.external && { target: '_blank', rel: 'noopener noreferrer' })}
-                className="font-mono text-[13px] uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content tablet:text-sm"
+                className="font-mono text-[13px] uppercase tracking-[-0.03em] text-text-muted transition-colors duration-150 hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-content min-[600px]:text-sm"
               >
                 {link.label}
               </a>

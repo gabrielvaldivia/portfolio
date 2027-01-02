@@ -1182,7 +1182,14 @@ body:has([data-no-footer]) > footer {
 }
 
 @media (min-width: 810px) {
-  .note-body-list,
+  .note-body-list {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+}
+
+/* The intro takes its larger sizes from 600px, so an unfolded phone held upright matches one held sideways. */
+@media (min-width: 600px) {
   #intro .longform-body .rich-text {
     font-size: 1.25rem;
     line-height: 1.6;
@@ -1224,12 +1231,21 @@ body:has([data-no-footer]) > footer {
   color: var(--color-text-studio);
 }
 
-/* On phones the second line is "and the founder of Valdivia Works,". It is the widest, at 14.1em, so the text is sized to fit it. */
 @media (max-width: 809px) {
   .personal-intro-text {
     container-type: inline-size;
   }
+}
 
+/* Keeps the three lines larger screens have. The last is the widest, at 16.5em. */
+@media (min-width: 600px) and (max-width: 809px) {
+  .personal-intro-text :is(h1, .rich-text) {
+    font-size: min(36px, 100cqi / 16.7);
+  }
+}
+
+/* On phones the second line is "and the founder of Valdivia Works,". It is the widest, at 14.1em, so the text is sized to fit it. */
+@media (max-width: 599px) {
   .personal-intro-text :is(h1, .rich-text) {
     max-width: 14.2em;
     font-size: min(26px, 100cqi / 14.2);

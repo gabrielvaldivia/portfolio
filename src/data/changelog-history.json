@@ -1,6 +1,11 @@
 {
-  "throughCommit": "55ce97955b3e0dda626b0e1a987ddd779ae9851d",
+  "throughCommit": "758abbfb96930690e74ba52717d0b89f59912442",
   "commits": [
+    {
+      "hash": "758abbfb96930690e74ba52717d0b89f59912442",
+      "date": "2027-01-01",
+      "subject": "Add pinch to zoom to every project lightbox"
+    },
     {
       "hash": "55ce97955b3e0dda626b0e1a987ddd779ae9851d",
       "date": "2026-12-31",

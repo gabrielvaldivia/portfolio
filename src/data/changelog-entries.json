@@ -1,9 +1,23 @@
 [
  {
-  "date": "2026-12-31",
-  "title": "Pinch to zoom, an Index tile, and a faster marquee",
+  "date": "2027-01-02",
+  "title": "A bigger intro on unfolded phones",
   "changes": [
-   "Pinch, double tap, or use a trackpad to zoom any project image, video, or device in the lightbox, then drag to look around. On valdivia.works, the project row ends with an Index tile, and the moving rows of liked work load in about a second, down from over ten."
+   "Gabriel’s homepage and About intro now keep their full-size portrait, headline, and bio on an unfolded phone held upright, matching how they look held sideways."
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "title": "Pinch to zoom in the lightbox",
+  "changes": [
+   "Pinch, double tap, or use a trackpad to zoom any project image, video, or device in the lightbox, then drag to look around. Zoomed images load their sharpest version, and everything springs back into place when you let go past the limits."
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "title": "An Index tile and a faster marquee",
+  "changes": [
+   "On valdivia.works, the project row ends with an Index tile, a folder that opens the full list of work. The moving rows of liked work at the bottom of the page now load in about a second, down from over ten."
   ]
  },
  {
